@@ -2,6 +2,7 @@ import { brand, buildThemes, hslToHex } from "@osctf/tokens";
 import { ImageResponse } from "next/og";
 
 import { findPage } from "@/lib/corpus";
+import { satoshiForOg } from "@/lib/og-fonts";
 import { project } from "@/lib/site";
 
 /**
@@ -46,7 +47,7 @@ export function GET(request: Request): Response {
           justifyContent: "space-between",
           background: PAPER,
           padding: "72px 80px",
-          fontFamily: "sans-serif",
+          fontFamily: "Satoshi",
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
@@ -94,6 +95,7 @@ export function GET(request: Request): Response {
     {
       width: 1200,
       height: 630,
+      fonts: satoshiForOg(),
       headers: {
         // Deterministic for a given path and build, so it can be cached hard.
         "cache-control": "public, max-age=0, s-maxage=31536000, immutable",

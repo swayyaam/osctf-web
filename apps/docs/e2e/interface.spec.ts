@@ -161,6 +161,48 @@ test.describe("reference tables", () => {
   });
 });
 
+test.describe("typography", () => {
+  test("the real faces load, rather than falling through to the system stack", async ({
+    page,
+  }) => {
+    /*
+     * This is here because the site rendered in system-ui for weeks without anyone noticing.
+     * `packages/tokens` declared "Satoshi" and next/font registered the face under a
+     * generated name, and nothing connected the two — the token was right, the variable
+     * existed, and the page used neither. It looked close enough to be invisible.
+     *
+     * Checking the computed family is not enough: a family name that is not registered
+     * still computes. The only honest evidence is that the browser actually loaded it.
+     */
+    await page.goto("/docs/install");
+    const faces = await page.evaluate(async () => {
+      await document.fonts.ready;
+      return [...document.fonts].map((f) => ({ family: f.family, status: f.status }));
+    });
+
+    const sans = faces.find((f) => !f.family.includes("Fallback") && f.family.includes("sans"));
+    const mono = faces.find((f) => !f.family.includes("Fallback") && f.family.includes("mono"));
+    expect(sans?.status, "the sans face must actually load").toBe("loaded");
+    expect(mono?.status, "the mono face must actually load").toBe("loaded");
+
+    // And the body must resolve to it, not to a bare family name from the token file.
+    const body = await page.evaluate(() => getComputedStyle(document.body).fontFamily);
+    expect(body).toContain("Fallback");
+    expect(body).not.toMatch(/^Satoshi,/);
+  });
+
+  test("no font is fetched from a third party", async ({ page }) => {
+    const external: string[] = [];
+    page.on("request", (r) => {
+      const url = new URL(r.url());
+      if (r.resourceType() === "font" && url.host !== "127.0.0.1:3210") external.push(r.url());
+    });
+    await page.goto("/docs/install");
+    await page.evaluate(() => document.fonts.ready);
+    expect(external).toEqual([]);
+  });
+});
+
 test.describe("structure", () => {
   test("every page has exactly one h1, a skip link and structured data", async ({ page }) => {
     await page.goto("/docs/install");

@@ -62,6 +62,14 @@ reachable only through `@osctf/agent/node`. One import of the wrong module put N
 every page that can open the palette, and the build failed with `node:path` — which is the
 good outcome, but the split is what stops it recurring.
 
+**A `@theme` entry cannot reference itself.** `--font-sans: var(--font-satoshi), var(--font-sans)`
+looks like "prepend to the existing stack" and is not: Tailwind drops it and leaves the
+literal from `tokens.css`, which is a family name no browser has registered. The site
+rendered in system-ui for weeks and looked close enough that nobody noticed. `globals.css`
+now binds `--font-sans` to next/font's generated variable at `:root`, and an e2e test asserts
+`document.fonts` reports the face as *loaded* — a computed `font-family` proves nothing,
+because an unregistered name still computes.
+
 **A barrel re-export drags client modules with it.** A `"use client"` module reached through
 a package barrel becomes a client reference even for a server component that never renders
 it. The palette lives at `@osctf/ui/palette` for that reason, not in the barrel.

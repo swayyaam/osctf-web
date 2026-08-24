@@ -1,6 +1,7 @@
 import { brand, hslToHex, buildThemes } from "@osctf/tokens";
 import { ImageResponse } from "next/og";
 
+import { satoshiForOg } from "@/lib/og-fonts";
 import { project } from "@/lib/site";
 
 /**
@@ -36,7 +37,7 @@ export default function Image(): ImageResponse {
           justifyContent: "space-between",
           background: PAPER,
           padding: "72px 80px",
-          fontFamily: "sans-serif",
+          fontFamily: "Satoshi",
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
@@ -69,6 +70,6 @@ export default function Image(): ImageResponse {
         </div>
       </div>
     ),
-    size,
+    { ...size, fonts: satoshiForOg() },
   );
 }

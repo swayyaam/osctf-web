@@ -16,7 +16,7 @@ export const typography = {
   lineHeight: { tight: 1.2, snug: 1.35, base: 1.65, relaxed: 1.75 },
   /** Identifiers — env vars, paths, endpoints, flags — are always monospace. */
   families: {
-    sans: '"Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif',
+    sans: '"Satoshi", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif',
     mono: '"JetBrains Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace',
   },
 } as const;
