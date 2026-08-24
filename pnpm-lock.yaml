@@ -66,6 +66,9 @@ importers:
       '@osctf/eslint-config':
         specifier: workspace:*
         version: link:../../packages/eslint-config
+      '@osctf/extractors':
+        specifier: workspace:*
+        version: link:../../packages/extractors
       '@osctf/tsconfig':
         specifier: workspace:*
         version: link:../../packages/tsconfig

@@ -34,6 +34,28 @@ emit bare `.transition` and `.ring`. Those are inert and unavoidable;
 `scripts/check-design-invariants.mjs` therefore tests for effects that would actually be
 *drawn*, not for property names appearing anywhere in the stylesheet.
 
+## Things that have already cost time
+
+**A reference page's density is a layout problem, not a CSS-nicety problem.** A table that
+truncates needs `table-fixed` and explicit column widths; under automatic layout a cell has
+no definite width, so `truncate` never applies — long text either wraps to four lines or
+squeezes its neighbours to nothing. Both were observed before the widths became explicit.
+
+**`<p>` inside `<p>` is a hydration failure, not a cosmetic one.** MDX gives block children
+their own paragraph, so a component that wraps `children` in one produces invalid HTML and
+React refuses to hydrate the page.
+
+**Functions cannot cross the server/client boundary.** A client table takes cells that were
+already rendered on the server, not column `render` callbacks — which is better anyway,
+since it keeps the formatting logic out of the browser bundle.
+
+**Orama's `tolerance` suppresses exact hits** on long identifiers. Search runs exact first
+and falls back to fuzzy; see `packages/agent/src/search.ts`.
+
+**Do not use `next/dynamic` for something that should stay unloaded.** In the App Router its
+chunk is added to the route manifest and preloaded. A plain `import()` inside an effect is
+what actually defers.
+
 ## Before you commit
 
 ```bash

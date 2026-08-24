@@ -7,6 +7,7 @@ import { ChallengeExtractor } from "../src/extractors/challenges";
 import { ChangelogExtractor } from "../src/extractors/changelog";
 import { ConfigExtractor } from "../src/extractors/config";
 import { DiagramExtractor } from "../src/extractors/diagrams";
+import { InvariantsExtractor } from "../src/extractors/invariants";
 import { MetricsExtractor } from "../src/extractors/metrics";
 import { OpenApiExtractor } from "../src/extractors/openapi";
 import { PluginAbiExtractor } from "../src/extractors/plugin-abi";
@@ -36,6 +37,7 @@ const FIXTURE_PIPELINE = {
   schema: { minTables: 2, requiredRanges: [["instances", "host_port"] as const] },
   metrics: { minMetrics: 3 },
   pluginAbi: { requiredServices: ["Auth", "Scoring"] },
+  invariants: { minInvariants: 2 },
 };
 
 describe("ConfigExtractor", () => {
@@ -291,6 +293,50 @@ describe("OpenApiExtractor", () => {
     expect(submit?.responses.map((r) => r.status)).toEqual(["200", "429"]);
   });
 
+  it("resolves a $ref parameter rather than rendering a blank one", async () => {
+    // Shared parameters are declared once and referenced from many operations. An
+    // unresolved reference has no name and no `in`, and the page showed an empty bullet
+    // where "slug, in path, required" belonged.
+    const result = await new OpenApiExtractor().extract(repo);
+    const submit = result.operations.find((o) => o.operationId === "submitFlag");
+    expect(submit?.parameters[0]).toMatchObject({
+      name: "slug",
+      in: "path",
+      required: true,
+      description: "Challenge slug.",
+    });
+  });
+
+  it("fails on a parameter that resolved to nothing", () => {
+    expect(() => {
+      new OpenApiExtractor().validate({
+        source: "openapi/openapi.yaml",
+        title: "t",
+        version: "1.0.0",
+        paths: ["/a"],
+        tags: [],
+        securitySchemes: [],
+        pathCount: 1,
+        operationCount: 1,
+        operations: [
+          {
+            path: "/a",
+            method: "GET",
+            operationId: "a",
+            summary: "A",
+            description: "",
+            tags: [],
+            deprecated: false,
+            parameters: [{ name: "", in: "", required: false, description: "" }],
+            requestBody: null,
+            responses: [{ status: "200", description: "ok" }],
+            security: [],
+          },
+        ],
+      });
+    }).toThrow(/unresolved \$ref/);
+  });
+
   it("preserves the deprecation flag, which the v0 alias depends on", async () => {
     const result = await new OpenApiExtractor().extract(repo);
     expect(result.operations.find((o) => o.path === "/api/v0/challenges")?.deprecated).toBe(true);
@@ -344,6 +390,62 @@ describe("DiagramExtractor", () => {
         ],
       }); },
     ).toThrow(/over the 150 KB ceiling/);
+  });
+});
+
+describe("InvariantsExtractor", () => {
+  const extractor = new InvariantsExtractor(FIXTURE_PIPELINE.invariants);
+
+  it("reads each invariant with the tests that pin it", async () => {
+    const result = await extractor.extract(repo);
+    expect(result.invariants.map((i) => i.title)).toEqual([
+      "Postgres is the authority",
+      "Plugins never receive secrets",
+      "The one that is a tradeoff: async work happens after commit",
+    ]);
+    expect(result.invariants[0]?.pinnedBy).toEqual([
+      "scoreboard.TestReadRepair",
+      "runtime.TestReconcileDecisions",
+    ]);
+  });
+
+  it("skips headings that frame the document rather than stating an invariant", async () => {
+    const titles = (await extractor.extract(repo)).invariants.map((i) => i.title);
+    expect(titles).not.toContain("How to read this");
+    expect(titles).not.toContain("Keeping this honest");
+  });
+
+  it("records an unpinned invariant rather than hiding it", async () => {
+    // The tradeoff invariant carries a repair table instead of a single test, and the page
+    // says so — failing here would push the project toward deleting the honest admission.
+    const result = await extractor.extract(repo);
+    expect(result.unpinned).toEqual([
+      "The one that is a tradeoff: async work happens after commit",
+    ]);
+    expect(() => {
+      extractor.validate(result);
+    }).not.toThrow();
+  });
+
+  it("takes the Pinned by sentence out of the body it renders", async () => {
+    const result = await extractor.extract(repo);
+    expect(result.invariants[1]?.body).not.toMatch(/Pinned by/);
+    expect(result.invariants[1]?.body).toContain("never the flag");
+  });
+
+  it("fails when the whole document stops naming any test", () => {
+    expect(() => {
+      extractor.validate({
+        source: "INVARIANTS.md",
+        count: 3,
+        invariants: [
+          { title: "A", slug: "a", body: "x", pinnedBy: [], line: 1 },
+          { title: "B", slug: "b", body: "x", pinnedBy: [], line: 2 },
+          { title: "C", slug: "c", body: "x", pinnedBy: [], line: 3 },
+        ],
+        unpinned: ["A", "B", "C"],
+      });
+    }).toThrow(/no invariant names an enforcing test/);
   });
 });
 
@@ -462,6 +564,7 @@ describe("the pipeline", () => {
       "plugin-abi",
       "challenges",
       "changelog",
+      "invariants",
       "setup-prompt",
       "diagrams",
       "prose",
@@ -480,6 +583,7 @@ describe("the pipeline", () => {
       "generated/plugin-abi.json",
       "generated/challenges.json",
       "generated/changelog.json",
+      "generated/invariants.json",
       "generated/setup-prompt.json",
       "generated/diagrams.json",
       "generated/prose.json",

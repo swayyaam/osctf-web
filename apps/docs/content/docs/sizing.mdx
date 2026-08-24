@@ -1,0 +1,60 @@
+---
+title: Sizing
+description: Work out whether a host can run your event — peak containers, memory, host ports and file descriptors, measured against the limits the platform actually enforces.
+kind: reference-table
+sourceFile: docs/v0.1/10-deployment.md
+---
+
+Change the inputs. The formula is shown beside every number so you can check the
+arithmetic against your own host rather than trust it, and every limit it measures against
+is read from the platform — the port range and the resource bounds are database check
+constraints, not conventions.
+
+<Sizing />
+
+## What binds first
+
+**Ports, almost always.** Every concurrent instance takes one host port, and the range is
+enforced by a `CHECK` constraint on the instances table. Allocation past it *fails*; it does
+not degrade. This is the limit to check before buying a bigger machine.
+
+**Then memory.** Peak container memory is the peak instance count times the average
+`mem_limit_mb`. The platform stack needs about 4 GB on top at around a hundred
+participants, and Postgres and Redis are both on the scoreboard's path — so headroom is not
+optional.
+
+**CPU oversubscribes rather than fails.** `cpu_millis` is a ceiling, not a reservation, so
+exceeding the host's vCPU count degrades a CPU-bound challenge rather than refusing to
+deploy it.
+
+## The number that is not what it says
+
+<Fact variable="OSCTF_WS_MAX_CONNS" of="name" /> defaults to
+<Fact variable="OSCTF_WS_MAX_CONNS" />, and that value is **clamped at startup** to a share
+of the process's `RLIMIT_NOFILE`. Configuring 20000 on a host with a default file-descriptor
+limit does not give you 20000 connections.
+
+Raise the host limit first — `LimitNOFILE=65536` is a reasonable starting point — and size
+the cap under it. Plugin calls draw on the same budget, because a blocked call pins its
+inbound descriptor too.
+
+## Reducing the peak
+
+In rough order of how much they help and how little they cost:
+
+1. **Lower the quota.** <Fact variable="OSCTF_TEAM_INSTANCE_QUOTA" of="name" /> defaults to
+   <Fact variable="OSCTF_TEAM_INSTANCE_QUOTA" />. Dropping it to 2 removes a third of the
+   peak without removing a challenge.
+2. **Shorten the TTL.** <Fact variable="OSCTF_INSTANCE_TTL" of="name" /> defaults to
+   <Fact variable="OSCTF_INSTANCE_TTL" />; a shorter one means idle instances are reclaimed
+   rather than held for the whole event.
+3. **Make some challenges `shared`.** A challenge with no per-team state does not need a
+   per-team instance, and a shared one costs one container for the entire event.
+4. **Lower `mem_limit_mb` per challenge.** The bound is enforced by the database, and the
+   default is already modest.
+
+## Before the event
+
+Run through the pre-flight checklist in [Running an event](/docs/running-an-event). The
+sizing arithmetic above is worth doing twice: once a week out, and once after the challenge
+set is final, because the challenge count is usually the thing that changes last.

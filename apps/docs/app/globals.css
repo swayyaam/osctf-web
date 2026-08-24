@@ -140,6 +140,19 @@
     max-width: var(--measure);
   }
 
+  /*
+   * Reference pages keep the prose styles and drop the measure. Prose inside them is
+   * still capped individually, so a paragraph does not run to 1400px just because the
+   * table beside it needs to.
+   */
+  .prose-osctf-wide {
+    max-width: none;
+  }
+
+  .prose-osctf-wide > :is(p, ul, ol, blockquote, h2, h3, h4) {
+    max-width: var(--measure);
+  }
+
   .prose-osctf > * + * {
     margin-top: 1rem;
   }

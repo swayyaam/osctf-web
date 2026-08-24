@@ -1,0 +1,39 @@
+---
+title: Plugin interfaces
+description: Every service, RPC and message in the plugin ABI, rendered from the proto file — and which of them the host actually dispatches.
+kind: reference-table
+status: in-progress
+sourceFile: internal/plugin/proto/plugin.proto
+---
+
+This page is generated from the protobuf definition and from the host's plugin registrar,
+read separately. That separation is the point: **a service existing in the ABI does not mean
+the host will load a plugin that serves it**, and the `Wired` badge is the difference
+between a specified interface and a working one.
+
+<PluginInterfaces />
+
+## Reading it
+
+**Wired** means the registrar's dispatch has a case for that plugin type — the host will
+accept, configure and register a plugin serving it.
+
+**Capabilities** are the optional parts of a service. A plugin advertises them from `Info`
+at registration, and a probe that fails is treated as *no capabilities* and refuses
+registration: a provider whose capabilities could not be read is one the host cannot safely
+route to.
+
+**A plugin never receives a secret.** `CheckFlag` gets the participant's guess and the
+challenge's config, never the flag. Scoring gets curve parameters. Notifications get
+explicitly non-secret event data. That is one of the platform's
+[invariants](/docs/security/invariants), with a named test behind it.
+
+## The auth return path
+
+`Auth` is the service whose return value the core does not trust. Everything a plugin
+asserts goes through the core's external resolver before it can become a session, and the
+core keeps the parts an attacker would want — the state is minted by the core, single-use,
+short-TTL, and bound to a cookie that must match.
+
+[The ABI](/docs/plugins/abi) covers that contract in full, and
+[Authoring a plugin](/docs/plugins/authoring) covers writing against it.

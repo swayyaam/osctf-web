@@ -46,6 +46,30 @@ export function buildActions(ctx: ActionContext): PaletteAction[] {
   });
 
   registry.register({
+    id: "nav:api",
+    label: "Go to API reference",
+    group: "Navigate",
+    shortcut: "g a",
+    keywords: ["endpoints", "openapi", "rest", "http"],
+    run: () => {
+      ctx.navigate("/api");
+      return undefined;
+    },
+  });
+
+  registry.register({
+    id: "nav:changelog",
+    label: "Go to changelog",
+    group: "Navigate",
+    shortcut: "g c",
+    keywords: ["releases", "versions", "history"],
+    run: () => {
+      ctx.navigate("/changelog");
+      return undefined;
+    },
+  });
+
+  registry.register({
     id: "nav:roadmap",
     label: "Go to roadmap",
     group: "Navigate",

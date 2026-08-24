@@ -1,0 +1,30 @@
+---
+title: Invariants
+description: The properties OSCTF holds true regardless of load or failure, each rendered beside the tests that enforce it.
+kind: reference-table
+sourceFile: INVARIANTS.md
+---
+
+An invariant with no enforcing test is an intention. Each of these names the tests that
+pin it, extracted from the platform's own document — so the claim and its evidence are on
+the page together and you can go and read either.
+
+<InvariantsList />
+
+## Why this page exists
+
+Most documentation states properties. This one states properties *and* names what would
+fail if they stopped being true, which is a different and much stronger claim.
+
+It also makes one thing visible that a summary would hide: where the platform admits a
+tradeoff rather than asserting a virtue. The invariant about post-commit work is titled
+that way in the source, and it carries a table of repair mechanisms instead of a single
+test — because the honest answer is "this can be lost, and here is what puts it back",
+not "this cannot be lost".
+
+## Related
+
+[Threat model](/docs/security/threat-model) covers what is defended and what is explicitly
+accepted. [Scoreboard](/docs/architecture/scoreboard) and
+[Per-team instances](/docs/challenges/per-team-instances) are where several of these
+invariants are visible in the design rather than only in a test name.

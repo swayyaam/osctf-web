@@ -4,6 +4,16 @@ import Link from "next/link";
 import { Callout } from "./callout";
 import { Diagram } from "./diagram";
 import { Fact } from "./fact";
+import { ApiReference } from "./reference/api-reference";
+import { ChallengeExamples } from "./reference/challenge-examples";
+import { ChallengeCrossFieldChecks, ChallengeFormat } from "./reference/challenge-format";
+import { ChangelogList } from "./reference/changelog-list";
+import { ConfigTable } from "./reference/config-table";
+import { InvariantsList } from "./reference/invariants-list";
+import { MetricsTable } from "./reference/metrics-table";
+import { PluginInterfaces } from "./reference/plugin-interfaces";
+import { Sizing } from "./reference/sizing";
+import { Term, definitionFor } from "./term";
 
 /**
  * What MDX is allowed to render.
@@ -28,6 +38,20 @@ export const mdxComponents: MDXComponents = {
       </a>
     );
   },
+  /**
+   * Any inline code span naming a configuration variable or a metric becomes a term with
+   * its own definition attached.
+   *
+   * Doing it here rather than asking authors to write a component means it applies to
+   * every mention on every page automatically — including the ones nobody remembered to
+   * mark up, which are the ones a reader is most likely to be confused by.
+   */
+  code: ({ children, ...props }) => {
+    if (typeof children === "string" && definitionFor(children) !== null) {
+      return <Term name={children} />;
+    }
+    return <code {...props}>{children}</code>;
+  },
   // Reference tables break the reading measure, so they get their own scroll container
   // rather than forcing the page body to scroll sideways.
   table: ({ children, ...props }) => (
@@ -38,4 +62,17 @@ export const mdxComponents: MDXComponents = {
   Callout,
   Diagram,
   Fact,
+
+  // Generated reference surfaces. Each renders one sync artifact and nothing else, so a
+  // page that wants one writes a single tag rather than a table of numbers.
+  ApiReference,
+  ChallengeCrossFieldChecks,
+  ChallengeExamples,
+  ChallengeFormat,
+  ChangelogList,
+  ConfigTable,
+  InvariantsList,
+  MetricsTable,
+  PluginInterfaces,
+  Sizing,
 };

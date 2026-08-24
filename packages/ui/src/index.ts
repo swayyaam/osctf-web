@@ -12,6 +12,21 @@
 export { cn } from "./lib/cn";
 
 export { Badge, type BadgeProps, badgeVariants } from "./primitives/badge";
+export { Input, type InputProps } from "./primitives/input";
+export {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "./primitives/table";
+export {
+  ReferenceTable,
+  type ReferenceHeader,
+  type ReferenceRow,
+  type ReferenceTableProps,
+} from "./reference/reference-table";
 export { Button, type ButtonProps, buttonVariants } from "./primitives/button";
 export { Separator, type SeparatorProps } from "./primitives/separator";
 

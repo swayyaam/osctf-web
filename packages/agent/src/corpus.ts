@@ -154,3 +154,132 @@ export function readMdxDirectory(root: string): { slug: string; markdown: string
   walk(root);
   return out.sort((a, b) => a.slug.localeCompare(b.slug));
 }
+
+/**
+ * A row from a generated reference page — a configuration variable, an endpoint, a metric,
+ * an invariant.
+ *
+ * These are indexed as first-class documents rather than only as page text, because the
+ * useful answer to "OSCTF_INSTANCE_TTL" is that row, not the page containing it. The shape
+ * is structural on purpose: this package describes what it needs and never imports the
+ * extractors, so the two can move independently.
+ */
+export interface ReferenceEntry {
+  readonly id: string;
+  readonly title: string;
+  readonly context: string;
+  readonly body: string;
+  readonly href: string;
+  readonly group: string;
+}
+
+/**
+ * Reference rows outrank pages.
+ *
+ * Somebody typing an exact identifier is looking at it on a screen and wants the row that
+ * defines it; the page that mentions it is the second-best answer, not the first.
+ */
+const REFERENCE_WEIGHT = 120;
+
+export function buildReferenceDocuments(
+  entries: readonly ReferenceEntry[],
+): SearchDocument[] {
+  return entries.map((entry) => ({
+    id: entry.id,
+    title: entry.title,
+    context: entry.context,
+    body: entry.body,
+    href: entry.href,
+    group: entry.group,
+    weight: REFERENCE_WEIGHT,
+  }));
+}
+
+/** Shapes the reference-row builders need. Structural, so nothing is imported. */
+export interface ReferenceArtifacts {
+  readonly config: {
+    readonly variables: readonly {
+      name: string;
+      type: string;
+      default: string | null;
+      required: boolean;
+      doc: string;
+      constraints: readonly string[];
+    }[];
+  };
+  readonly metrics: {
+    readonly metrics: readonly { name: string; kind: string; help: string; labels: readonly string[] }[];
+  };
+  readonly openapi: {
+    readonly operations: readonly {
+      path: string;
+      method: string;
+      summary: string;
+      description: string;
+      operationId: string | null;
+      tags: readonly string[];
+    }[];
+  };
+  readonly invariants: {
+    readonly invariants: readonly { title: string; slug: string; body: string; pinnedBy: readonly string[] }[];
+  };
+}
+
+/**
+ * Every reference row the palette can jump to.
+ *
+ * Hrefs point at the row anchor, which is the identifier itself, so selecting a result
+ * lands on the highlighted row rather than at the top of a sixty-row table.
+ */
+export function referenceEntries(
+  artifacts: ReferenceArtifacts,
+  slugFor: (method: string, path: string) => string,
+): ReferenceEntry[] {
+  const entries: ReferenceEntry[] = [];
+
+  for (const v of artifacts.config.variables) {
+    entries.push({
+      id: `config:${v.name}`,
+      title: v.name,
+      context: `${v.type}${v.required ? " · required" : v.default === null ? "" : ` · ${v.default}`}`,
+      body: `${v.name} ${v.type} ${v.default ?? ""} ${v.doc} ${v.constraints.join(" ")}`,
+      href: `/docs/configuration#${v.name}`,
+      group: "Configuration",
+    });
+  }
+
+  for (const m of artifacts.metrics.metrics) {
+    entries.push({
+      id: `metric:${m.name}`,
+      title: m.name,
+      context: `${m.kind}${m.labels.length > 0 ? ` · ${m.labels.join(", ")}` : ""}`,
+      body: `${m.name} ${m.kind} ${m.labels.join(" ")} ${m.help}`,
+      href: `/docs/operations/monitoring#${m.name}`,
+      group: "Metrics",
+    });
+  }
+
+  for (const op of artifacts.openapi.operations) {
+    entries.push({
+      id: `api:${op.method} ${op.path}`,
+      title: `${op.method} ${op.path}`,
+      context: op.tags[0] ?? "API",
+      body: `${op.method} ${op.path} ${op.summary} ${op.description} ${op.operationId ?? ""}`,
+      href: `/api#${slugFor(op.method, op.path)}`,
+      group: "API",
+    });
+  }
+
+  for (const invariant of artifacts.invariants.invariants) {
+    entries.push({
+      id: `invariant:${invariant.slug}`,
+      title: invariant.title,
+      context: invariant.pinnedBy[0] ?? "Invariant",
+      body: `${invariant.title} ${invariant.body} ${invariant.pinnedBy.join(" ")}`,
+      href: `/docs/security/invariants#${invariant.slug}`,
+      group: "Invariants",
+    });
+  }
+
+  return entries;
+}

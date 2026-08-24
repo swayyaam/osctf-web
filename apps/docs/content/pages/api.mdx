@@ -1,0 +1,26 @@
+---
+title: API reference
+description: Every path and operation in the OSCTF HTTP API, with parameters, responses and authentication — generated from the OpenAPI document the server itself is built from.
+kind: api-operation
+sourceFile: openapi/openapi.yaml
+---
+
+<Fact count="apiPaths" /> paths and <Fact count="apiOperations" /> operations. This page is
+generated from `openapi/openapi.yaml`, which is the same document the generated server and
+the TypeScript client are built from — so it cannot describe an endpoint the platform does
+not serve.
+
+The specification itself is served verbatim at
+[`/generated/openapi.yaml`](https://github.com/swayyaam/OSCTF/blob/main/openapi/openapi.yaml)
+in the platform repository, for anyone generating a client.
+
+<Callout lead="No stability promises before v1.0.">
+  `/api/v1` is the canonical surface. `/api/v0` is a deprecated alias that advertises a
+  sunset date in a `Sunset` header — the earliest advertised removal rather than a
+  commitment to remove on that day. The platform logs a startup warning once it has passed,
+  because an advertised date nobody tracks is worse than none. The date is set by
+  <Fact variable="OSCTF_V0_SUNSET" of="name" />, defaulting to
+  <Fact variable="OSCTF_V0_SUNSET" />.
+</Callout>
+
+<ApiReference />

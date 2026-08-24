@@ -1,0 +1,37 @@
+---
+title: Example challenges
+description: The challenges bundled with OSCTF and seeded on first boot — one of each shape, with links to the source of every one.
+kind: reference-table
+sourceFile: examples/challenges
+---
+
+These are seeded on boot and are the fastest way to see a working `challenge.yaml` of each
+kind. The count is rendered from the directory rather than written down — the platform's own
+authoring guide says "the eight bundled examples" and there are
+<Fact count="exampleChallenges" />, which is precisely the failure this site exists to
+avoid.
+
+<ChallengeExamples />
+
+## Running them
+
+Standard challenges work immediately. Those of `kind: container` need their images built
+locally first:
+
+```bash
+make examples
+```
+
+They are built rather than pulled, so a fresh clone has no images until you run that. On a
+host that cannot enforce per-team network isolation the container ones are **refused** —
+see [Container challenges](/docs/challenges/container-challenges).
+
+## What to copy from which
+
+The per-team examples are the ones worth reading first: they show `instancing: per_team`
+with `flag_mode: per_instance`, which is the combination that makes flag sharing
+detectable. The hardening example shows `egress: false` and `writable_paths` on a read-only
+root filesystem.
+
+[Authoring challenges](/docs/challenges/authoring) explains the fields;
+[the format reference](/docs/challenges/format) lists what each one accepts.

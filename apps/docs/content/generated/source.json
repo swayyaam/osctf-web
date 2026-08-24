@@ -3,7 +3,7 @@
   "sha": "ad1c59c9338b9209edc0dc8bd10000261b2ce5b8",
   "shortSha": "ad1c59c",
   "tag": null,
-  "syncedAt": "2026-08-24T02:25:27.147Z",
+  "syncedAt": "2026-08-24T03:36:43.284Z",
   "dirty": false,
   "extractors": [
     "config",
@@ -14,6 +14,7 @@
     "plugin-abi",
     "challenges",
     "changelog",
+    "invariants",
     "setup-prompt",
     "diagrams",
     "prose"

@@ -17,6 +17,8 @@ const CHORD_MS = 1200;
 const GO_TO: Record<string, string | undefined> = {
   h: "/",
   d: "/docs",
+  a: "/api",
+  c: "/changelog",
   r: "/roadmap",
 };
 
@@ -64,9 +66,8 @@ export function useShortcuts(ctx: ShortcutContext): void {
       chord.current = null;
 
       if (armed === "g") {
-        // Only routes that exist. `g a` and `g c` belong here too and are added when the
-        // API reference and changelog land — a shortcut that 404s is worse than one that
-        // does nothing, because the reader assumes they mistyped.
+        // Only routes that exist. A shortcut that 404s is worse than one that does
+        // nothing, because the reader assumes they mistyped.
         const destination = GO_TO[event.key.toLowerCase()];
         if (destination !== undefined) {
           event.preventDefault();

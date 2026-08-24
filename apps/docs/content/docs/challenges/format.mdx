@@ -1,0 +1,41 @@
+---
+title: challenge.yaml format
+description: Every field a challenge file may set, what the database accepts for it, and how many of the bundled examples use it — read from the migrations and the examples together.
+kind: reference-table
+sourceFile: internal/db/migrations
+---
+
+The schema says what is accepted; the examples say what is actually used. Both are read at
+sync time, so neither column can drift from the platform.
+
+<ChallengeFormat />
+
+## Two fields with no constraint, on purpose
+
+`type` and `scoring` accept anything the **runtime registry** knows about, and one of them
+used to be constrained. A migration added a check on `scoring`; a later one dropped it.
+
+That is not an oversight. A scoring or challenge-type plugin registers a new mode at load,
+and a fixed list in the schema would make installing a plugin require a migration.
+Validation happens at write time against the live registry instead.
+
+<Callout lead="This is why the page is replayed rather than grepped.">
+  Reading the migration directory for `CHECK (…)` finds constraints that no longer exist —
+  including one restored only inside a rollback section. The extractor applies the
+  migrations in order, Up sections only, and reports the state a freshly-migrated database
+  is actually in.
+</Callout>
+
+## Cross-field checks
+
+Some rules cannot live on a single column — a container challenge needs an image and an
+internal port, a dynamic challenge needs its curve parameters. Those are table-level
+constraints:
+
+<ChallengeCrossFieldChecks />
+
+## Writing one
+
+[Authoring challenges](/docs/challenges/authoring) walks through a working file of each
+kind, and [Examples](/docs/challenges/examples) lists the
+<Fact count="exampleChallenges" /> that ship in the repository.

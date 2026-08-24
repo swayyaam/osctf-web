@@ -1,12 +1,14 @@
 import { ExtractorRegistry } from "./registry";
 import { ChallengeExtractor } from "./extractors/challenges";
 import type { ConfigExtractorOptions } from "./extractors/config";
+import type { InvariantsExtractorOptions } from "./extractors/invariants";
 import type { MetricsExtractorOptions } from "./extractors/metrics";
 import type { PluginAbiExtractorOptions } from "./extractors/plugin-abi";
 import type { SchemaExtractorOptions } from "./extractors/schema";
 import { ChangelogExtractor } from "./extractors/changelog";
 import { ConfigExtractor } from "./extractors/config";
 import { DiagramExtractor } from "./extractors/diagrams";
+import { InvariantsExtractor } from "./extractors/invariants";
 import { MetricsExtractor } from "./extractors/metrics";
 import { OpenApiExtractor } from "./extractors/openapi";
 import { PluginAbiExtractor } from "./extractors/plugin-abi";
@@ -27,6 +29,7 @@ export interface PipelineOptions {
   readonly schema?: SchemaExtractorOptions;
   readonly metrics?: MetricsExtractorOptions;
   readonly pluginAbi?: PluginAbiExtractorOptions;
+  readonly invariants?: InvariantsExtractorOptions;
 }
 
 /**
@@ -49,6 +52,7 @@ export function createPipeline(options: PipelineOptions = {}): ExtractorRegistry
     .register(new PluginAbiExtractor(options.pluginAbi))
     .register(new ChallengeExtractor())
     .register(new ChangelogExtractor())
+    .register(new InvariantsExtractor(options.invariants))
     .register(new SetupPromptExtractor())
     .register(new DiagramExtractor())
     .register(new ProseExtractor());
@@ -59,6 +63,7 @@ export {
   ChangelogExtractor,
   ConfigExtractor,
   DiagramExtractor,
+  InvariantsExtractor,
   MetricsExtractor,
   OpenApiExtractor,
   PluginAbiExtractor,

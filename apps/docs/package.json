@@ -32,6 +32,7 @@
   "devDependencies": {
     "@next/bundle-analyzer": "15.5.23",
     "@osctf/eslint-config": "workspace:*",
+    "@osctf/extractors": "workspace:*",
     "@osctf/tsconfig": "workspace:*",
     "@tailwindcss/postcss": "4.3.3",
     "@types/mdx": "2.0.13",

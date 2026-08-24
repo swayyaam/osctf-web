@@ -61,16 +61,16 @@
       "deprecated": false,
       "parameters": [
         {
-          "name": "",
-          "in": "",
+          "name": "page",
+          "in": "query",
           "required": false,
-          "description": ""
+          "description": "1-based page number."
         },
         {
-          "name": "",
-          "in": "",
+          "name": "per_page",
+          "in": "query",
           "required": false,
-          "description": ""
+          "description": "Items per page (max 200)."
         },
         {
           "name": "category",
@@ -162,10 +162,10 @@
       "deprecated": false,
       "parameters": [
         {
-          "name": "",
-          "in": "",
-          "required": false,
-          "description": ""
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Resource ID."
         },
         {
           "name": "confirm",
@@ -214,10 +214,10 @@
       "deprecated": false,
       "parameters": [
         {
-          "name": "",
-          "in": "",
-          "required": false,
-          "description": ""
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Resource ID."
         }
       ],
       "requestBody": null,
@@ -256,10 +256,10 @@
       "deprecated": false,
       "parameters": [
         {
-          "name": "",
-          "in": "",
-          "required": false,
-          "description": ""
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Resource ID."
         }
       ],
       "requestBody": "The challenge fields to change.",
@@ -306,10 +306,10 @@
       "deprecated": false,
       "parameters": [
         {
-          "name": "",
-          "in": "",
-          "required": false,
-          "description": ""
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Resource ID."
         }
       ],
       "requestBody": "The file to attach (multipart field `file`).",
@@ -356,10 +356,10 @@
       "deprecated": false,
       "parameters": [
         {
-          "name": "",
-          "in": "",
-          "required": false,
-          "description": ""
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Resource ID."
         },
         {
           "name": "aid",
@@ -404,10 +404,10 @@
       "deprecated": false,
       "parameters": [
         {
-          "name": "",
-          "in": "",
-          "required": false,
-          "description": ""
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Resource ID."
         }
       ],
       "requestBody": null,
@@ -450,10 +450,10 @@
       "deprecated": false,
       "parameters": [
         {
-          "name": "",
-          "in": "",
-          "required": false,
-          "description": ""
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Resource ID."
         }
       ],
       "requestBody": null,
@@ -492,10 +492,10 @@
       "deprecated": false,
       "parameters": [
         {
-          "name": "",
-          "in": "",
-          "required": false,
-          "description": ""
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Resource ID."
         }
       ],
       "requestBody": null,
@@ -542,10 +542,10 @@
       "deprecated": false,
       "parameters": [
         {
-          "name": "",
-          "in": "",
-          "required": false,
-          "description": ""
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Resource ID."
         },
         {
           "name": "tail",
@@ -594,10 +594,10 @@
       "deprecated": false,
       "parameters": [
         {
-          "name": "",
-          "in": "",
-          "required": false,
-          "description": ""
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Resource ID."
         }
       ],
       "requestBody": null,
@@ -737,10 +737,10 @@
       "deprecated": false,
       "parameters": [
         {
-          "name": "",
-          "in": "",
-          "required": false,
-          "description": ""
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Resource ID."
         }
       ],
       "requestBody": null,
@@ -845,16 +845,16 @@
       "deprecated": false,
       "parameters": [
         {
-          "name": "",
-          "in": "",
+          "name": "page",
+          "in": "query",
           "required": false,
-          "description": ""
+          "description": "1-based page number."
         },
         {
-          "name": "",
-          "in": "",
+          "name": "per_page",
+          "in": "query",
           "required": false,
-          "description": ""
+          "description": "Items per page (max 200)."
         },
         {
           "name": "challenge_id",
@@ -925,22 +925,22 @@
       "deprecated": false,
       "parameters": [
         {
-          "name": "",
-          "in": "",
+          "name": "page",
+          "in": "query",
           "required": false,
-          "description": ""
+          "description": "1-based page number."
         },
         {
-          "name": "",
-          "in": "",
+          "name": "per_page",
+          "in": "query",
           "required": false,
-          "description": ""
+          "description": "Items per page (max 200)."
         },
         {
-          "name": "",
-          "in": "",
+          "name": "q",
+          "in": "query",
           "required": false,
-          "description": ""
+          "description": "Search string."
         }
       ],
       "requestBody": null,
@@ -975,10 +975,10 @@
       "deprecated": false,
       "parameters": [
         {
-          "name": "",
-          "in": "",
-          "required": false,
-          "description": ""
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Resource ID."
         }
       ],
       "requestBody": "The team fields to change.",
@@ -1021,16 +1021,16 @@
       "deprecated": false,
       "parameters": [
         {
-          "name": "",
-          "in": "",
+          "name": "page",
+          "in": "query",
           "required": false,
-          "description": ""
+          "description": "1-based page number."
         },
         {
-          "name": "",
-          "in": "",
+          "name": "per_page",
+          "in": "query",
           "required": false,
-          "description": ""
+          "description": "Items per page (max 200)."
         }
       ],
       "requestBody": null,
@@ -1065,10 +1065,10 @@
       "deprecated": false,
       "parameters": [
         {
-          "name": "",
-          "in": "",
-          "required": false,
-          "description": ""
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Resource ID."
         }
       ],
       "requestBody": null,
@@ -1107,22 +1107,22 @@
       "deprecated": false,
       "parameters": [
         {
-          "name": "",
-          "in": "",
+          "name": "page",
+          "in": "query",
           "required": false,
-          "description": ""
+          "description": "1-based page number."
         },
         {
-          "name": "",
-          "in": "",
+          "name": "per_page",
+          "in": "query",
           "required": false,
-          "description": ""
+          "description": "Items per page (max 200)."
         },
         {
-          "name": "",
-          "in": "",
+          "name": "q",
+          "in": "query",
           "required": false,
-          "description": ""
+          "description": "Search string."
         },
         {
           "name": "banned",
@@ -1175,10 +1175,10 @@
       "deprecated": false,
       "parameters": [
         {
-          "name": "",
-          "in": "",
-          "required": false,
-          "description": ""
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Resource ID."
         }
       ],
       "requestBody": "The user fields to change.",
@@ -1225,10 +1225,10 @@
       "deprecated": false,
       "parameters": [
         {
-          "name": "",
-          "in": "",
-          "required": false,
-          "description": ""
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Resource ID."
         }
       ],
       "requestBody": "The replacement password.",
@@ -1271,10 +1271,10 @@
       "deprecated": false,
       "parameters": [
         {
-          "name": "",
-          "in": "",
-          "required": false,
-          "description": ""
+          "name": "provider",
+          "in": "path",
+          "required": true,
+          "description": "Auth provider id, as listed by `listAuthProviders`."
         }
       ],
       "requestBody": null,
@@ -1298,10 +1298,10 @@
       "deprecated": false,
       "parameters": [
         {
-          "name": "",
-          "in": "",
-          "required": false,
-          "description": ""
+          "name": "provider",
+          "in": "path",
+          "required": true,
+          "description": "Auth provider id, as listed by `listAuthProviders`."
         }
       ],
       "requestBody": null,
@@ -1541,10 +1541,10 @@
       "deprecated": false,
       "parameters": [
         {
-          "name": "",
-          "in": "",
-          "required": false,
-          "description": ""
+          "name": "slug",
+          "in": "path",
+          "required": true,
+          "description": "Challenge slug."
         }
       ],
       "requestBody": null,
@@ -1583,16 +1583,16 @@
       "deprecated": false,
       "parameters": [
         {
-          "name": "",
-          "in": "",
-          "required": false,
-          "description": ""
+          "name": "slug",
+          "in": "path",
+          "required": true,
+          "description": "Challenge slug."
         },
         {
-          "name": "",
-          "in": "",
-          "required": false,
-          "description": ""
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Resource ID."
         }
       ],
       "requestBody": null,
@@ -1631,10 +1631,10 @@
       "deprecated": false,
       "parameters": [
         {
-          "name": "",
-          "in": "",
-          "required": false,
-          "description": ""
+          "name": "slug",
+          "in": "path",
+          "required": true,
+          "description": "Challenge slug."
         }
       ],
       "requestBody": null,
@@ -1677,10 +1677,10 @@
       "deprecated": false,
       "parameters": [
         {
-          "name": "",
-          "in": "",
-          "required": false,
-          "description": ""
+          "name": "slug",
+          "in": "path",
+          "required": true,
+          "description": "Challenge slug."
         }
       ],
       "requestBody": null,
@@ -1731,10 +1731,10 @@
       "deprecated": false,
       "parameters": [
         {
-          "name": "",
-          "in": "",
-          "required": false,
-          "description": ""
+          "name": "slug",
+          "in": "path",
+          "required": true,
+          "description": "Challenge slug."
         }
       ],
       "requestBody": null,
@@ -1781,10 +1781,10 @@
       "deprecated": false,
       "parameters": [
         {
-          "name": "",
-          "in": "",
-          "required": false,
-          "description": ""
+          "name": "slug",
+          "in": "path",
+          "required": true,
+          "description": "Challenge slug."
         }
       ],
       "requestBody": "The flag attempt.",
@@ -1930,10 +1930,10 @@
       "deprecated": false,
       "parameters": [
         {
-          "name": "",
-          "in": "",
-          "required": false,
-          "description": ""
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Resource ID."
         }
       ],
       "requestBody": null,
@@ -1961,10 +1961,10 @@
       "deprecated": false,
       "parameters": [
         {
-          "name": "",
-          "in": "",
-          "required": false,
-          "description": ""
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Resource ID."
         }
       ],
       "requestBody": "The new team name.",
@@ -2011,10 +2011,10 @@
       "deprecated": false,
       "parameters": [
         {
-          "name": "",
-          "in": "",
-          "required": false,
-          "description": ""
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Resource ID."
         }
       ],
       "requestBody": null,
@@ -2189,10 +2189,10 @@
       "deprecated": false,
       "parameters": [
         {
-          "name": "",
-          "in": "",
-          "required": false,
-          "description": ""
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Resource ID."
         }
       ],
       "requestBody": null,
@@ -2231,10 +2231,10 @@
       "deprecated": false,
       "parameters": [
         {
-          "name": "",
-          "in": "",
-          "required": false,
-          "description": ""
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Resource ID."
         }
       ],
       "requestBody": null,

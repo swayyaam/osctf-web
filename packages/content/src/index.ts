@@ -49,3 +49,29 @@ export {
 export { type PageRenderer, createRendererRegistry } from "./renderers";
 
 export { siteNav } from "./site-nav";
+
+export {
+  type Duration,
+  compareOperations,
+  configGroup,
+  constraintSummary,
+  groupBy,
+  metricSubsystem,
+  operationSlug,
+  parseDuration,
+} from "./reference";
+
+export {
+  type InlineBlock,
+  type InlineToken,
+  parseBlocks,
+  parseInline,
+} from "./inline-markdown";
+
+export {
+  type SizingInputs,
+  type SizingLimits,
+  type SizingResult,
+  type SizingWarning,
+  calculateSizing,
+} from "./sizing";

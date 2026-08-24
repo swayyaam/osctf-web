@@ -64,7 +64,12 @@ export function MdxPage({
       */}
       <p className="mt-2 text-muted-foreground">{description}</p>
 
-      <div className="prose-osctf mt-8">
+      {/*
+        A reference page opts out of the reading measure entirely. `.prose-osctf` caps at
+        72ch, which is right for prose and wrong for a sixty-row table — the table's own
+        `max-w-none` cannot escape a capped ancestor.
+      */}
+      <div className={wide ? "prose-osctf prose-osctf-wide mt-4" : "prose-osctf mt-8"}>
         <Body components={mdxComponents} />
       </div>
 

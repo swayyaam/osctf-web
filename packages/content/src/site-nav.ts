@@ -25,6 +25,8 @@ export const siteNav: NavTree = {
         { kind: "link", title: "Quickstart", href: "/docs/quickstart" },
         { kind: "link", title: "Install", href: "/docs/install" },
         { kind: "link", title: "Running an event", href: "/docs/running-an-event" },
+        { kind: "link", title: "Configuration", href: "/docs/configuration", generated: true },
+        { kind: "link", title: "Sizing", href: "/docs/sizing", generated: true },
         { kind: "link", title: "Keyboard", href: "/docs/keyboard" },
       ],
     },
@@ -33,6 +35,8 @@ export const siteNav: NavTree = {
       title: "Challenges",
       children: [
         { kind: "link", title: "Authoring", href: "/docs/challenges/authoring" },
+        { kind: "link", title: "Format reference", href: "/docs/challenges/format", generated: true },
+        { kind: "link", title: "Examples", href: "/docs/challenges/examples", generated: true },
         { kind: "link", title: "Container challenges", href: "/docs/challenges/container-challenges" },
         { kind: "link", title: "Per-team instances", href: "/docs/challenges/per-team-instances" },
       ],
@@ -54,6 +58,7 @@ export const siteNav: NavTree = {
       children: [
         { kind: "link", title: "Overview", href: "/docs/plugins/overview" },
         { kind: "link", title: "ABI", href: "/docs/plugins/abi" },
+        { kind: "link", title: "Interfaces", href: "/docs/plugins/interfaces", generated: true },
         { kind: "link", title: "Authoring", href: "/docs/plugins/authoring" },
         { kind: "link", title: "Reference plugins", href: "/docs/plugins/reference-plugins" },
         { kind: "link", title: "Lifecycle", href: "/docs/plugins/lifecycle" },
@@ -64,6 +69,7 @@ export const siteNav: NavTree = {
       title: "Operations",
       children: [
         { kind: "link", title: "Deployment", href: "/docs/operations/deployment" },
+        { kind: "link", title: "Monitoring", href: "/docs/operations/monitoring", generated: true },
         { kind: "link", title: "Backup and restore", href: "/docs/operations/backup-restore" },
         { kind: "link", title: "Upgrading", href: "/docs/operations/upgrading" },
         { kind: "link", title: "Troubleshooting", href: "/docs/operations/troubleshooting" },
@@ -74,13 +80,18 @@ export const siteNav: NavTree = {
       title: "Security",
       children: [
         { kind: "link", title: "Threat model", href: "/docs/security/threat-model" },
+        { kind: "link", title: "Invariants", href: "/docs/security/invariants", generated: true },
         { kind: "link", title: "Disclosure", href: "/docs/security/disclosure" },
       ],
     },
     {
       kind: "section",
       title: "Project",
-      children: [{ kind: "link", title: "Roadmap", href: "/roadmap" }],
+      children: [
+        { kind: "link", title: "API reference", href: "/api", generated: true },
+        { kind: "link", title: "Changelog", href: "/changelog", generated: true },
+        { kind: "link", title: "Roadmap", href: "/roadmap" },
+      ],
     },
   ],
 };

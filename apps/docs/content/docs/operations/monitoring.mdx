@@ -1,0 +1,57 @@
+---
+title: Monitoring
+description: Every Prometheus metric OSCTF exposes, with its type, labels and description — and the handful worth watching during an event.
+kind: reference-table
+sourceFile: internal/metrics/metrics.go
+---
+
+<MetricsTable />
+
+<Fact count="metrics" /> metrics, all in the `osctf_` namespace. Filter as you type; every
+row is anchorable.
+
+## The ones worth an alert
+
+Most of these are for reading after something went wrong. These few are worth watching
+while an event runs, because each one tells you about a failure a participant will notice
+before you do.
+
+**`osctf_instances`, by state.** A growing `error` or `pending` count means the runtime is
+struggling. Stuck rows are reaped after <Fact variable="OSCTF_INSTANCE_REAP_AFTER" />,
+which frees the host ports they were holding.
+
+**`osctf_ratelimiter_unavailable_total`.** Non-zero means Redis is unreachable and rate
+limiting is failing **closed** — logins are being refused. This looks to participants like
+the platform is down.
+
+**`osctf_ws_rejections_total`, by limit.** `global` means the connection cap was reached;
+`per_key` means one noisy client; `handshake_rate` means something is reconnecting in a
+loop. Three different problems behind one counter.
+
+**`osctf_plugin_inflight_shed_total`.** Calls being shed at a full budget — a slow plugin
+rather than a dead one. `osctf_plugin_state` names which.
+
+**`osctf_flag_sharing_signals_total`.** Not an outage. A signal means the exact bytes of
+another team's instance flag were submitted, and it is evidence for an organiser rather
+than a verdict.
+
+**The `*_last_success_timestamp_seconds` gauges.** Expiry, reap and reconcile each publish
+one. A timestamp that stops advancing means a background sweep has stopped, and nothing
+else will tell you.
+
+## Why the count is what it is
+
+A grep for `"osctf_` across the platform returns 42 strings. Four of those are a session
+cookie name, a login-state cookie name, and two test token fixtures. Publishing them would
+send an operator hunting for a time series that does not exist, so the extractor matches
+Prometheus *declarations* instead — which is also why this page can say where each one is
+declared.
+
+## Scraping
+
+```bash
+docker compose --profile observability up -d
+```
+
+That brings up Prometheus and Grafana with the configurations in `deploy/`. See
+[Deployment](/docs/operations/deployment).

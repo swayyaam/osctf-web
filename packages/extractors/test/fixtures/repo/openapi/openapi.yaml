@@ -18,10 +18,7 @@ paths:
           description: The visible challenges.
   /api/v1/challenges/{slug}/submit:
     parameters:
-      - name: slug
-        in: path
-        required: true
-        description: Challenge slug.
+      - $ref: "#/components/parameters/SlugPath"
     post:
       operationId: submitFlag
       summary: Submit a flag
@@ -43,6 +40,12 @@ paths:
         "200":
           description: The visible challenges.
 components:
+  parameters:
+    SlugPath:
+      name: slug
+      in: path
+      required: true
+      description: Challenge slug.
   securitySchemes:
     sessionCookie:
       type: apiKey

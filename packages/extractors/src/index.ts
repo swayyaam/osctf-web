@@ -26,6 +26,11 @@ export { type PluginAbiArtifact, PluginAbiExtractor } from "./extractors/plugin-
 export { type ChallengesArtifact, ChallengeExtractor } from "./extractors/challenges";
 export { type OpenApiArtifact, OpenApiExtractor } from "./extractors/openapi";
 export { type ChangelogArtifact, ChangelogExtractor } from "./extractors/changelog";
+export {
+  type InvariantsArtifact,
+  type InvariantsExtractorOptions,
+  InvariantsExtractor,
+} from "./extractors/invariants";
 export { type DiagramArtifact, DiagramExtractor } from "./extractors/diagrams";
 export { type ProseArtifact, ProseExtractor, SpecCopyExtractor } from "./extractors/prose";
 export { type SetupPromptArtifact, SetupPromptExtractor } from "./extractors/setup-prompt";

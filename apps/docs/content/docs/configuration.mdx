@@ -1,0 +1,48 @@
+---
+title: Configuration
+description: Every environment variable OSCTF reads, with its type, default, validation rules and the doc comment from the source — extracted from the configuration struct, not written by hand.
+kind: reference-table
+sourceFile: internal/config/config.go
+---
+
+<ConfigTable />
+
+## Reading the table
+
+Built from the platform's configuration struct at the commit stamped in the footer — not a
+transcription. Filter as you type; every row is anchorable, so
+<code>#OSCTF_INSTANCE_TTL</code> lands on that one.
+
+**Default.** The `envDefault` tag, or `required` when the platform refuses to boot without
+it. Durations are shown as written, with the human reading beside them, because `2160h` is
+a correct default and a useless one to plan around.
+
+**Constraint.** Taken from `finalize()`, which validates cross-field rules at boot and
+reports *every* problem at once rather than stopping at the first. Those messages are
+written for an operator reading a failed startup, which makes them the right words here.
+
+**Notes.** The field's Go doc comment. Several of these are the only written record of an
+operational hazard, so they are extracted rather than paraphrased.
+
+## Variables absent from `.env.example`
+
+Some rows are marked **absent from .env.example**. Those variables are read by the platform
+but do not appear in the example file, so an operator who copies it will never discover
+them by reading it.
+
+That gap is checked on every sync as a ratchet: new drift fails the build, and a gap fixed
+upstream also fails, with a message saying to delete the entry. The list can only shrink.
+
+<Callout lead="The two that decide whether an event works.">
+  <Fact variable="OSCTF_BASE_URL" of="name" /> must match the origin players actually use —
+  it drives the session cookie&rsquo;s `Secure` flag and the CSRF origin check, and getting
+  it wrong looks like a database problem. And on Linux, `OSCTF_DOCKER_GID` is not in this
+  table at all — Docker Compose reads it rather than the platform, which is exactly why
+  `<Fact>` refuses to render it — yet without it every container challenge fails at start.
+</Callout>
+
+## Where these come from
+
+`internal/config/config.go` parses the environment into one struct. Nothing else in the
+platform configures itself, which is why this page can claim to be complete: there is one
+place to read.

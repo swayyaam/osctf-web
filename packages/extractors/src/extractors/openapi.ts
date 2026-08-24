@@ -82,6 +82,33 @@ export class OpenApiExtractor extends Extractor<OpenApiArtifact> {
     const components = asRecord(root.components);
     const globalSecurity = securityNames(root.security);
 
+    /**
+     * Resolve a `$ref` into `#/components/...`.
+     *
+     * Shared parameters are declared once and referenced from a dozen operations, and an
+     * unresolved reference has no `name` and no `in` — so the reference page rendered a
+     * blank bullet where "slug, in path, required" belonged. Failing to resolve one is an
+     * error rather than a shrug: a silently empty parameter is exactly the kind of quiet
+     * wrongness this pipeline exists to prevent.
+     */
+    const resolve = (node: unknown): Record<string, unknown> => {
+      const record = asRecord(node);
+      const ref = record.$ref;
+      if (typeof ref !== "string") return record;
+      if (!ref.startsWith("#/")) {
+        throw new Error(`${SPEC}: external $ref "${ref}" is not supported.`);
+      }
+      let current: unknown = root;
+      for (const segment of ref.slice(2).split("/")) {
+        current = asRecord(current)[segment.replace(/~1/g, "/").replace(/~0/g, "~")];
+      }
+      const resolved = asRecord(current);
+      if (Object.keys(resolved).length === 0) {
+        throw new Error(`${SPEC}: $ref "${ref}" resolves to nothing.`);
+      }
+      return resolved;
+    };
+
     const operations: ApiOperation[] = [];
     for (const [path, node] of Object.entries(paths)) {
       const item = asRecord(node);
@@ -101,7 +128,7 @@ export class OpenApiExtractor extends Extractor<OpenApiArtifact> {
           tags: asArray(op.tags).filter((t): t is string => typeof t === "string"),
           deprecated: op.deprecated === true,
           parameters: params.map((p) => {
-            const r = asRecord(p);
+            const r = resolve(p);
             return {
               name: str(r.name),
               in: str(r.in),
@@ -157,6 +184,17 @@ export class OpenApiExtractor extends Extractor<OpenApiArtifact> {
         `${String(unnamed.length)} operation(s) with neither summary nor description, starting ` +
           `with ${unnamed[0]?.method ?? ""} ${unnamed[0]?.path ?? ""}. The reference page would ` +
           `show a bare path.`,
+      );
+    }
+
+    const unnamedParameters = result.operations.flatMap((o) =>
+      o.parameters.filter((p) => p.name === "").map((_) => `${o.method} ${o.path}`),
+    );
+    if (unnamedParameters.length > 0) {
+      problems.push(
+        `${String(unnamedParameters.length)} parameter(s) with no name, on ` +
+          `${[...new Set(unnamedParameters)].slice(0, 3).join(", ")}. That is an unresolved ` +
+          `$ref — the page would render a blank bullet where a parameter belongs.`,
       );
     }
 

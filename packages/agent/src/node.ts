@@ -7,7 +7,11 @@
 export {
   type CorpusPage,
   type Heading,
+  type ReferenceArtifacts,
+  type ReferenceEntry,
+  buildReferenceDocuments,
   buildSearchDocuments,
+  referenceEntries,
   extractHeadings,
   readMdxDirectory,
   slugify,
