@@ -1,0 +1,50 @@
+openapi: 3.1.0
+info:
+  title: OSCTF Fixture API
+  version: 1.0.0
+tags:
+  - name: challenges
+    description: Challenge listing and submission.
+security:
+  - sessionCookie: []
+paths:
+  /api/v1/challenges:
+    get:
+      operationId: listChallenges
+      summary: List visible challenges
+      tags: [challenges]
+      responses:
+        "200":
+          description: The visible challenges.
+  /api/v1/challenges/{slug}/submit:
+    parameters:
+      - name: slug
+        in: path
+        required: true
+        description: Challenge slug.
+    post:
+      operationId: submitFlag
+      summary: Submit a flag
+      tags: [challenges]
+      requestBody:
+        description: The submitted flag.
+      responses:
+        "200":
+          description: Verdict.
+        "429":
+          description: Rate limited.
+  /api/v0/challenges:
+    get:
+      operationId: listChallengesV0
+      summary: Deprecated alias
+      deprecated: true
+      tags: [challenges]
+      responses:
+        "200":
+          description: The visible challenges.
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: osctf_session

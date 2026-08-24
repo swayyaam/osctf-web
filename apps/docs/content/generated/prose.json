@@ -1,0 +1,448 @@
+{
+  "sources": [
+    "docs/**/*.md",
+    "README.md",
+    "DESIGN.md",
+    "SECURITY.md",
+    "THREAT_MODEL.md",
+    "INVARIANTS.md",
+    "NOTICE"
+  ],
+  "documents": [
+    {
+      "file": "generated/prose/DESIGN.md",
+      "sourceFile": "DESIGN.md",
+      "title": "DESIGN.md",
+      "bytes": 20020,
+      "headings": 43
+    },
+    {
+      "file": "generated/prose/INVARIANTS.md",
+      "sourceFile": "INVARIANTS.md",
+      "title": "OSCTF Invariants",
+      "bytes": 10458,
+      "headings": 13
+    },
+    {
+      "file": "generated/prose/NOTICE",
+      "sourceFile": "NOTICE",
+      "title": "NOTICE",
+      "bytes": 192,
+      "headings": 0
+    },
+    {
+      "file": "generated/prose/README.md",
+      "sourceFile": "README.md",
+      "title": "OSCTF",
+      "bytes": 10390,
+      "headings": 14
+    },
+    {
+      "file": "generated/prose/SECURITY.md",
+      "sourceFile": "SECURITY.md",
+      "title": "Security Policy",
+      "bytes": 3670,
+      "headings": 7
+    },
+    {
+      "file": "generated/prose/THREAT_MODEL.md",
+      "sourceFile": "THREAT_MODEL.md",
+      "title": "OSCTF Threat Model",
+      "bytes": 27693,
+      "headings": 12
+    },
+    {
+      "file": "generated/prose/docs/README.md",
+      "sourceFile": "docs/README.md",
+      "title": "OSCTF Documentation",
+      "bytes": 2568,
+      "headings": 4
+    },
+    {
+      "file": "generated/prose/docs/TESTING-AUDIT.md",
+      "sourceFile": "docs/TESTING-AUDIT.md",
+      "title": "OSCTF Testing / Regression Audit",
+      "bytes": 33448,
+      "headings": 33
+    },
+    {
+      "file": "generated/prose/docs/ai-challenges.md",
+      "sourceFile": "docs/ai-challenges.md",
+      "title": "AI-security challenges (design — planned, not shipped)",
+      "bytes": 18775,
+      "headings": 19
+    },
+    {
+      "file": "generated/prose/docs/architecture/README.md",
+      "sourceFile": "docs/architecture/README.md",
+      "title": "Architecture diagrams",
+      "bytes": 4469,
+      "headings": 4
+    },
+    {
+      "file": "generated/prose/docs/guides/authoring.md",
+      "sourceFile": "docs/guides/authoring.md",
+      "title": "Authoring Challenges",
+      "bytes": 4945,
+      "headings": 11
+    },
+    {
+      "file": "generated/prose/docs/guides/install.md",
+      "sourceFile": "docs/guides/install.md",
+      "title": "Install & Operate OSCTF",
+      "bytes": 4019,
+      "headings": 10
+    },
+    {
+      "file": "generated/prose/docs/guides/running-an-event.md",
+      "sourceFile": "docs/guides/running-an-event.md",
+      "title": "Running an Event",
+      "bytes": 4656,
+      "headings": 9
+    },
+    {
+      "file": "generated/prose/docs/project-desc.md",
+      "sourceFile": "docs/project-desc.md",
+      "title": "Project Vision — Open Security Competition & Training Platform",
+      "bytes": 19802,
+      "headings": 31
+    },
+    {
+      "file": "generated/prose/docs/v0.1/00-overview.md",
+      "sourceFile": "docs/v0.1/00-overview.md",
+      "title": "00 — Overview & Scope",
+      "bytes": 7629,
+      "headings": 7
+    },
+    {
+      "file": "generated/prose/docs/v0.1/01-architecture.md",
+      "sourceFile": "docs/v0.1/01-architecture.md",
+      "title": "01 — Architecture",
+      "bytes": 12988,
+      "headings": 13
+    },
+    {
+      "file": "generated/prose/docs/v0.1/02-repo-layout.md",
+      "sourceFile": "docs/v0.1/02-repo-layout.md",
+      "title": "02 — Repository Layout & Conventions",
+      "bytes": 7624,
+      "headings": 6
+    },
+    {
+      "file": "generated/prose/docs/v0.1/03-tech-stack.md",
+      "sourceFile": "docs/v0.1/03-tech-stack.md",
+      "title": "03 — Tech Stack & Coding Conventions",
+      "bytes": 7024,
+      "headings": 8
+    },
+    {
+      "file": "generated/prose/docs/v0.1/04-database.md",
+      "sourceFile": "docs/v0.1/04-database.md",
+      "title": "04 — Database Schema",
+      "bytes": 11707,
+      "headings": 6
+    },
+    {
+      "file": "generated/prose/docs/v0.1/05-api.md",
+      "sourceFile": "docs/v0.1/05-api.md",
+      "title": "05 — API Specification",
+      "bytes": 11594,
+      "headings": 14
+    },
+    {
+      "file": "generated/prose/docs/v0.1/06-auth.md",
+      "sourceFile": "docs/v0.1/06-auth.md",
+      "title": "06 — Authentication & Authorization",
+      "bytes": 6474,
+      "headings": 11
+    },
+    {
+      "file": "generated/prose/docs/v0.1/07-scoring.md",
+      "sourceFile": "docs/v0.1/07-scoring.md",
+      "title": "07 — Scoring & Scoreboard",
+      "bytes": 6454,
+      "headings": 10
+    },
+    {
+      "file": "generated/prose/docs/v0.1/08-challenge-runtime.md",
+      "sourceFile": "docs/v0.1/08-challenge-runtime.md",
+      "title": "08 — Challenge Runtime (Docker)",
+      "bytes": 8310,
+      "headings": 11
+    },
+    {
+      "file": "generated/prose/docs/v0.1/09-frontend.md",
+      "sourceFile": "docs/v0.1/09-frontend.md",
+      "title": "09 — Frontend (Dashboard)",
+      "bytes": 6903,
+      "headings": 8
+    },
+    {
+      "file": "generated/prose/docs/v0.1/10-deployment.md",
+      "sourceFile": "docs/v0.1/10-deployment.md",
+      "title": "10 — Deployment",
+      "bytes": 13399,
+      "headings": 7
+    },
+    {
+      "file": "generated/prose/docs/v0.1/11-testing-ci.md",
+      "sourceFile": "docs/v0.1/11-testing-ci.md",
+      "title": "11 — Testing & CI",
+      "bytes": 5004,
+      "headings": 7
+    },
+    {
+      "file": "generated/prose/docs/v0.1/12-milestones.md",
+      "sourceFile": "docs/v0.1/12-milestones.md",
+      "title": "12 — Milestones (Build Plan)",
+      "bytes": 8638,
+      "headings": 14
+    },
+    {
+      "file": "generated/prose/docs/v0.1/13-example-challenges.md",
+      "sourceFile": "docs/v0.1/13-example-challenges.md",
+      "title": "13 — Example Challenges & `challenge.yaml`",
+      "bytes": 8142,
+      "headings": 10
+    },
+    {
+      "file": "generated/prose/docs/v0.1/README.md",
+      "sourceFile": "docs/v0.1/README.md",
+      "title": "OSCTF Build Documentation",
+      "bytes": 5249,
+      "headings": 5
+    },
+    {
+      "file": "generated/prose/docs/v0.2/00-overview.md",
+      "sourceFile": "docs/v0.2/00-overview.md",
+      "title": "00 — Overview & Scope (v0.2)",
+      "bytes": 8567,
+      "headings": 9
+    },
+    {
+      "file": "generated/prose/docs/v0.2/01-architecture.md",
+      "sourceFile": "docs/v0.2/01-architecture.md",
+      "title": "01 — Architecture (v0.2 delta)",
+      "bytes": 7511,
+      "headings": 9
+    },
+    {
+      "file": "generated/prose/docs/v0.2/02-database.md",
+      "sourceFile": "docs/v0.2/02-database.md",
+      "title": "02 — Database (migration `0002_dynamic_instances`)",
+      "bytes": 8801,
+      "headings": 7
+    },
+    {
+      "file": "generated/prose/docs/v0.2/03-runtime.md",
+      "sourceFile": "docs/v0.2/03-runtime.md",
+      "title": "03 — Runtime (per-team instances + hardening)",
+      "bytes": 12740,
+      "headings": 10
+    },
+    {
+      "file": "generated/prose/docs/v0.2/04-scheduler.md",
+      "sourceFile": "docs/v0.2/04-scheduler.md",
+      "title": "04 — The Scheduler",
+      "bytes": 9482,
+      "headings": 12
+    },
+    {
+      "file": "generated/prose/docs/v0.2/05-flags.md",
+      "sourceFile": "docs/v0.2/05-flags.md",
+      "title": "05 — Per-instance Dynamic Flags & Sharing Detection",
+      "bytes": 7015,
+      "headings": 8
+    },
+    {
+      "file": "generated/prose/docs/v0.2/06-api.md",
+      "sourceFile": "docs/v0.2/06-api.md",
+      "title": "06 — API changes",
+      "bytes": 8307,
+      "headings": 12
+    },
+    {
+      "file": "generated/prose/docs/v0.2/07-frontend.md",
+      "sourceFile": "docs/v0.2/07-frontend.md",
+      "title": "07 — Frontend",
+      "bytes": 6623,
+      "headings": 8
+    },
+    {
+      "file": "generated/prose/docs/v0.2/08-deployment.md",
+      "sourceFile": "docs/v0.2/08-deployment.md",
+      "title": "08 — Deployment & Configuration",
+      "bytes": 6030,
+      "headings": 14
+    },
+    {
+      "file": "generated/prose/docs/v0.2/09-testing-ci.md",
+      "sourceFile": "docs/v0.2/09-testing-ci.md",
+      "title": "09 — Testing & CI",
+      "bytes": 7705,
+      "headings": 10
+    },
+    {
+      "file": "generated/prose/docs/v0.2/10-milestones.md",
+      "sourceFile": "docs/v0.2/10-milestones.md",
+      "title": "10 — Milestones (Build Plan)",
+      "bytes": 8508,
+      "headings": 12
+    },
+    {
+      "file": "generated/prose/docs/v0.2/11-example-challenges.md",
+      "sourceFile": "docs/v0.2/11-example-challenges.md",
+      "title": "11 — Example Challenges (`challenge.yaml` additions)",
+      "bytes": 6974,
+      "headings": 10
+    },
+    {
+      "file": "generated/prose/docs/v0.2/README.md",
+      "sourceFile": "docs/v0.2/README.md",
+      "title": "OSCTF v0.2 Build Documentation — Dynamic Instances",
+      "bytes": 5701,
+      "headings": 6
+    },
+    {
+      "file": "generated/prose/docs/v0.3.1/00-overview.md",
+      "sourceFile": "docs/v0.3.1/00-overview.md",
+      "title": "00 — Overview & Scope (v0.3.1)",
+      "bytes": 8224,
+      "headings": 10
+    },
+    {
+      "file": "generated/prose/docs/v0.3.1/01-cli.md",
+      "sourceFile": "docs/v0.3.1/01-cli.md",
+      "title": "01 — The `osctf` CLI",
+      "bytes": 6281,
+      "headings": 12
+    },
+    {
+      "file": "generated/prose/docs/v0.3.1/02-mcp.md",
+      "sourceFile": "docs/v0.3.1/02-mcp.md",
+      "title": "02 — MCP Server",
+      "bytes": 4960,
+      "headings": 6
+    },
+    {
+      "file": "generated/prose/docs/v0.3.1/03-testing-ci.md",
+      "sourceFile": "docs/v0.3.1/03-testing-ci.md",
+      "title": "03 — Testing & CI",
+      "bytes": 4310,
+      "headings": 5
+    },
+    {
+      "file": "generated/prose/docs/v0.3.1/04-milestones.md",
+      "sourceFile": "docs/v0.3.1/04-milestones.md",
+      "title": "04 — Milestones (Build Plan)",
+      "bytes": 5260,
+      "headings": 11
+    },
+    {
+      "file": "generated/prose/docs/v0.3.1/README.md",
+      "sourceFile": "docs/v0.3.1/README.md",
+      "title": "OSCTF v0.3.1 Build Documentation — Client Tooling (CLI + MCP)",
+      "bytes": 4428,
+      "headings": 6
+    },
+    {
+      "file": "generated/prose/docs/v0.3/00-overview.md",
+      "sourceFile": "docs/v0.3/00-overview.md",
+      "title": "00 — Overview & Scope (v0.3)",
+      "bytes": 12309,
+      "headings": 9
+    },
+    {
+      "file": "generated/prose/docs/v0.3/01-architecture.md",
+      "sourceFile": "docs/v0.3/01-architecture.md",
+      "title": "01 — Architecture (v0.3 delta)",
+      "bytes": 9438,
+      "headings": 10
+    },
+    {
+      "file": "generated/prose/docs/v0.3/02-plugin-abi.md",
+      "sourceFile": "docs/v0.3/02-plugin-abi.md",
+      "title": "02 — Plugin ABI (go-plugin + gRPC)",
+      "bytes": 12966,
+      "headings": 10
+    },
+    {
+      "file": "generated/prose/docs/v0.3/03-plugin-loader.md",
+      "sourceFile": "docs/v0.3/03-plugin-loader.md",
+      "title": "03 — Plugin Loader & Lifecycle",
+      "bytes": 39683,
+      "headings": 19
+    },
+    {
+      "file": "generated/prose/docs/v0.3/04-plugin-interfaces.md",
+      "sourceFile": "docs/v0.3/04-plugin-interfaces.md",
+      "title": "04 — The Extensible Interfaces",
+      "bytes": 27601,
+      "headings": 15
+    },
+    {
+      "file": "generated/prose/docs/v0.3/05-first-party-plugins.md",
+      "sourceFile": "docs/v0.3/05-first-party-plugins.md",
+      "title": "05 — First-party Reference Plugins",
+      "bytes": 10285,
+      "headings": 8
+    },
+    {
+      "file": "generated/prose/docs/v0.3/06-api-v1.md",
+      "sourceFile": "docs/v0.3/06-api-v1.md",
+      "title": "06 — API v1 & API Tokens",
+      "bytes": 12262,
+      "headings": 11
+    },
+    {
+      "file": "generated/prose/docs/v0.3/09-testing-ci.md",
+      "sourceFile": "docs/v0.3/09-testing-ci.md",
+      "title": "09 — Testing & CI",
+      "bytes": 7662,
+      "headings": 9
+    },
+    {
+      "file": "generated/prose/docs/v0.3/10-milestones.md",
+      "sourceFile": "docs/v0.3/10-milestones.md",
+      "title": "10 — Milestones (Build Plan)",
+      "bytes": 9552,
+      "headings": 16
+    },
+    {
+      "file": "generated/prose/docs/v0.3/11-plugin-template.md",
+      "sourceFile": "docs/v0.3/11-plugin-template.md",
+      "title": "11 — Plugin Template & Author Kit",
+      "bytes": 7695,
+      "headings": 8
+    },
+    {
+      "file": "generated/prose/docs/v0.3/README.md",
+      "sourceFile": "docs/v0.3/README.md",
+      "title": "OSCTF v0.3 Build Documentation — Extensibility",
+      "bytes": 7132,
+      "headings": 6
+    },
+    {
+      "file": "generated/prose/docs/v0.4/README.md",
+      "sourceFile": "docs/v0.4/README.md",
+      "title": "v0.4 — Kubernetes Runtime (Scale, part 1)",
+      "bytes": 2402,
+      "headings": 6
+    },
+    {
+      "file": "generated/prose/docs/v0.5/README.md",
+      "sourceFile": "docs/v0.5/README.md",
+      "title": "v0.5 — Multi-Event (Scale, part 2)",
+      "bytes": 2071,
+      "headings": 6
+    },
+    {
+      "file": "generated/prose/docs/v1.0/README.md",
+      "sourceFile": "docs/v1.0/README.md",
+      "title": "v1.0 — Stability & Ecosystem",
+      "bytes": 2121,
+      "headings": 6
+    }
+  ],
+  "totalBytes": 592850
+}

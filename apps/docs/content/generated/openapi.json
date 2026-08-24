@@ -1,0 +1,2294 @@
+{
+  "source": "openapi/openapi.yaml",
+  "title": "OSCTF Platform API",
+  "version": "1.0.0",
+  "paths": [
+    "/admin/challenges",
+    "/admin/challenges/{id}",
+    "/admin/challenges/{id}/attachments",
+    "/admin/challenges/{id}/attachments/{aid}",
+    "/admin/challenges/{id}/instance",
+    "/admin/challenges/{id}/instance/logs",
+    "/admin/challenges/{id}/instance/restart",
+    "/admin/event",
+    "/admin/instances",
+    "/admin/instances/{id}",
+    "/admin/plugins",
+    "/admin/stats",
+    "/admin/submissions",
+    "/admin/teams",
+    "/admin/teams/{id}",
+    "/admin/tokens",
+    "/admin/tokens/{id}",
+    "/admin/users",
+    "/admin/users/{id}",
+    "/admin/users/{id}/password",
+    "/auth/login",
+    "/auth/logout",
+    "/auth/me",
+    "/auth/me/password",
+    "/auth/providers",
+    "/auth/register",
+    "/auth/{provider}/callback",
+    "/auth/{provider}/login",
+    "/challenges",
+    "/challenges/{slug}",
+    "/challenges/{slug}/attachments/{id}",
+    "/challenges/{slug}/instance",
+    "/challenges/{slug}/instance/extend",
+    "/challenges/{slug}/submit",
+    "/event",
+    "/scoreboard",
+    "/teams",
+    "/teams/join",
+    "/teams/leave",
+    "/teams/{id}",
+    "/teams/{id}/invite-code",
+    "/tokens",
+    "/tokens/{id}",
+    "/users/{id}"
+  ],
+  "operations": [
+    {
+      "path": "/admin/challenges",
+      "method": "GET",
+      "operationId": "adminListChallenges",
+      "summary": "List all challenges",
+      "description": "Includes invisible challenges and flags. Paginated with filters.",
+      "tags": [
+        "admin"
+      ],
+      "deprecated": false,
+      "parameters": [
+        {
+          "name": "",
+          "in": "",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "",
+          "in": "",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "category",
+          "in": "query",
+          "required": false,
+          "description": "Filter by category."
+        },
+        {
+          "name": "visible",
+          "in": "query",
+          "required": false,
+          "description": "Filter by visibility."
+        },
+        {
+          "name": "kind",
+          "in": "query",
+          "required": false,
+          "description": "Filter by challenge kind."
+        }
+      ],
+      "requestBody": null,
+      "responses": [
+        {
+          "status": "200",
+          "description": "A page of challenges."
+        },
+        {
+          "status": "401",
+          "description": ""
+        },
+        {
+          "status": "403",
+          "description": ""
+        }
+      ],
+      "security": [
+        "cookieAuth",
+        "tokenAuth"
+      ]
+    },
+    {
+      "path": "/admin/challenges",
+      "method": "POST",
+      "operationId": "adminCreateChallenge",
+      "summary": "Create a challenge",
+      "description": "Slug is derived from the title when omitted.",
+      "tags": [
+        "admin"
+      ],
+      "deprecated": false,
+      "parameters": [],
+      "requestBody": "The challenge to create.",
+      "responses": [
+        {
+          "status": "201",
+          "description": "Created."
+        },
+        {
+          "status": "401",
+          "description": ""
+        },
+        {
+          "status": "403",
+          "description": ""
+        },
+        {
+          "status": "409",
+          "description": ""
+        },
+        {
+          "status": "422",
+          "description": ""
+        }
+      ],
+      "security": [
+        "cookieAuth",
+        "tokenAuth"
+      ]
+    },
+    {
+      "path": "/admin/challenges/{id}",
+      "method": "DELETE",
+      "operationId": "adminDeleteChallenge",
+      "summary": "Delete a challenge",
+      "description": "Destroys the instance first, then deletes. Refuses (409) when the challenge is visible during a running event unless `confirm=true`.",
+      "tags": [
+        "admin"
+      ],
+      "deprecated": false,
+      "parameters": [
+        {
+          "name": "",
+          "in": "",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "confirm",
+          "in": "query",
+          "required": false,
+          "description": "Required to delete a visible challenge during a running event."
+        }
+      ],
+      "requestBody": null,
+      "responses": [
+        {
+          "status": "204",
+          "description": "Deleted."
+        },
+        {
+          "status": "401",
+          "description": ""
+        },
+        {
+          "status": "403",
+          "description": ""
+        },
+        {
+          "status": "404",
+          "description": ""
+        },
+        {
+          "status": "409",
+          "description": ""
+        }
+      ],
+      "security": [
+        "cookieAuth",
+        "tokenAuth"
+      ]
+    },
+    {
+      "path": "/admin/challenges/{id}",
+      "method": "GET",
+      "operationId": "adminGetChallenge",
+      "summary": "Challenge detail (admin)",
+      "description": "Full detail including flag, container config, and instance summary.",
+      "tags": [
+        "admin"
+      ],
+      "deprecated": false,
+      "parameters": [
+        {
+          "name": "",
+          "in": "",
+          "required": false,
+          "description": ""
+        }
+      ],
+      "requestBody": null,
+      "responses": [
+        {
+          "status": "200",
+          "description": "The challenge."
+        },
+        {
+          "status": "401",
+          "description": ""
+        },
+        {
+          "status": "403",
+          "description": ""
+        },
+        {
+          "status": "404",
+          "description": ""
+        }
+      ],
+      "security": [
+        "cookieAuth",
+        "tokenAuth"
+      ]
+    },
+    {
+      "path": "/admin/challenges/{id}",
+      "method": "PATCH",
+      "operationId": "adminUpdateChallenge",
+      "summary": "Update a challenge",
+      "description": "Partial update. Changing the flag or scoring fields triggers a scoreboard recompute.",
+      "tags": [
+        "admin"
+      ],
+      "deprecated": false,
+      "parameters": [
+        {
+          "name": "",
+          "in": "",
+          "required": false,
+          "description": ""
+        }
+      ],
+      "requestBody": "The challenge fields to change.",
+      "responses": [
+        {
+          "status": "200",
+          "description": "Updated."
+        },
+        {
+          "status": "401",
+          "description": ""
+        },
+        {
+          "status": "403",
+          "description": ""
+        },
+        {
+          "status": "404",
+          "description": ""
+        },
+        {
+          "status": "409",
+          "description": ""
+        },
+        {
+          "status": "422",
+          "description": ""
+        }
+      ],
+      "security": [
+        "cookieAuth",
+        "tokenAuth"
+      ]
+    },
+    {
+      "path": "/admin/challenges/{id}/attachments",
+      "method": "POST",
+      "operationId": "adminUploadAttachment",
+      "summary": "Upload an attachment",
+      "description": "Multipart upload (field `file`). Size capped by OSCTF_MAX_ATTACHMENT_MB. 409 on duplicate filename for the same challenge.",
+      "tags": [
+        "admin"
+      ],
+      "deprecated": false,
+      "parameters": [
+        {
+          "name": "",
+          "in": "",
+          "required": false,
+          "description": ""
+        }
+      ],
+      "requestBody": "The file to attach (multipart field `file`).",
+      "responses": [
+        {
+          "status": "201",
+          "description": "Uploaded."
+        },
+        {
+          "status": "401",
+          "description": ""
+        },
+        {
+          "status": "403",
+          "description": ""
+        },
+        {
+          "status": "404",
+          "description": ""
+        },
+        {
+          "status": "409",
+          "description": ""
+        },
+        {
+          "status": "422",
+          "description": ""
+        }
+      ],
+      "security": [
+        "cookieAuth",
+        "tokenAuth"
+      ]
+    },
+    {
+      "path": "/admin/challenges/{id}/attachments/{aid}",
+      "method": "DELETE",
+      "operationId": "adminDeleteAttachment",
+      "summary": "Delete an attachment",
+      "description": "Removes the attachment from object storage and the database.",
+      "tags": [
+        "admin"
+      ],
+      "deprecated": false,
+      "parameters": [
+        {
+          "name": "",
+          "in": "",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "aid",
+          "in": "path",
+          "required": true,
+          "description": "Attachment ID."
+        }
+      ],
+      "requestBody": null,
+      "responses": [
+        {
+          "status": "204",
+          "description": "Deleted."
+        },
+        {
+          "status": "401",
+          "description": ""
+        },
+        {
+          "status": "403",
+          "description": ""
+        },
+        {
+          "status": "404",
+          "description": ""
+        }
+      ],
+      "security": [
+        "cookieAuth",
+        "tokenAuth"
+      ]
+    },
+    {
+      "path": "/admin/challenges/{id}/instance",
+      "method": "DELETE",
+      "operationId": "adminDestroyInstance",
+      "summary": "Destroy the instance",
+      "description": "Stops and removes the container and frees its host port.",
+      "tags": [
+        "admin"
+      ],
+      "deprecated": false,
+      "parameters": [
+        {
+          "name": "",
+          "in": "",
+          "required": false,
+          "description": ""
+        }
+      ],
+      "requestBody": null,
+      "responses": [
+        {
+          "status": "204",
+          "description": "Destroyed."
+        },
+        {
+          "status": "401",
+          "description": ""
+        },
+        {
+          "status": "403",
+          "description": ""
+        },
+        {
+          "status": "404",
+          "description": ""
+        },
+        {
+          "status": "503",
+          "description": ""
+        }
+      ],
+      "security": [
+        "cookieAuth",
+        "tokenAuth"
+      ]
+    },
+    {
+      "path": "/admin/challenges/{id}/instance",
+      "method": "GET",
+      "operationId": "adminGetInstance",
+      "summary": "Instance status",
+      "description": "Current instance state, port, health, and connection info.",
+      "tags": [
+        "admin"
+      ],
+      "deprecated": false,
+      "parameters": [
+        {
+          "name": "",
+          "in": "",
+          "required": false,
+          "description": ""
+        }
+      ],
+      "requestBody": null,
+      "responses": [
+        {
+          "status": "200",
+          "description": "The instance."
+        },
+        {
+          "status": "401",
+          "description": ""
+        },
+        {
+          "status": "403",
+          "description": ""
+        },
+        {
+          "status": "404",
+          "description": ""
+        }
+      ],
+      "security": [
+        "cookieAuth",
+        "tokenAuth"
+      ]
+    },
+    {
+      "path": "/admin/challenges/{id}/instance",
+      "method": "POST",
+      "operationId": "adminDeployInstance",
+      "summary": "Deploy the challenge instance",
+      "description": "Synchronous deploy (up to 120 s; image pulls are slow). Idempotent when the instance is already running. 503-mapped error when the container runtime is unavailable.",
+      "tags": [
+        "admin"
+      ],
+      "deprecated": false,
+      "parameters": [
+        {
+          "name": "",
+          "in": "",
+          "required": false,
+          "description": ""
+        }
+      ],
+      "requestBody": null,
+      "responses": [
+        {
+          "status": "200",
+          "description": "The instance."
+        },
+        {
+          "status": "401",
+          "description": ""
+        },
+        {
+          "status": "403",
+          "description": ""
+        },
+        {
+          "status": "404",
+          "description": ""
+        },
+        {
+          "status": "409",
+          "description": ""
+        },
+        {
+          "status": "503",
+          "description": ""
+        }
+      ],
+      "security": [
+        "cookieAuth",
+        "tokenAuth"
+      ]
+    },
+    {
+      "path": "/admin/challenges/{id}/instance/logs",
+      "method": "GET",
+      "operationId": "adminGetInstanceLogs",
+      "summary": "Instance logs",
+      "description": "Recent container output (max tail 1000 lines, 256 KB cap).",
+      "tags": [
+        "admin"
+      ],
+      "deprecated": false,
+      "parameters": [
+        {
+          "name": "",
+          "in": "",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "tail",
+          "in": "query",
+          "required": false,
+          "description": "Number of log lines from the end."
+        }
+      ],
+      "requestBody": null,
+      "responses": [
+        {
+          "status": "200",
+          "description": "The logs."
+        },
+        {
+          "status": "401",
+          "description": ""
+        },
+        {
+          "status": "403",
+          "description": ""
+        },
+        {
+          "status": "404",
+          "description": ""
+        },
+        {
+          "status": "503",
+          "description": ""
+        }
+      ],
+      "security": [
+        "cookieAuth",
+        "tokenAuth"
+      ]
+    },
+    {
+      "path": "/admin/challenges/{id}/instance/restart",
+      "method": "POST",
+      "operationId": "adminRestartInstance",
+      "summary": "Restart the instance",
+      "description": "Stops and starts the same container, keeping its port.",
+      "tags": [
+        "admin"
+      ],
+      "deprecated": false,
+      "parameters": [
+        {
+          "name": "",
+          "in": "",
+          "required": false,
+          "description": ""
+        }
+      ],
+      "requestBody": null,
+      "responses": [
+        {
+          "status": "200",
+          "description": "The instance after restart."
+        },
+        {
+          "status": "401",
+          "description": ""
+        },
+        {
+          "status": "403",
+          "description": ""
+        },
+        {
+          "status": "404",
+          "description": ""
+        },
+        {
+          "status": "503",
+          "description": ""
+        }
+      ],
+      "security": [
+        "cookieAuth",
+        "tokenAuth"
+      ]
+    },
+    {
+      "path": "/admin/event",
+      "method": "GET",
+      "operationId": "adminGetEvent",
+      "summary": "Event settings",
+      "description": "Full event configuration including the freeze timestamp.",
+      "tags": [
+        "admin"
+      ],
+      "deprecated": false,
+      "parameters": [],
+      "requestBody": null,
+      "responses": [
+        {
+          "status": "200",
+          "description": "The event."
+        },
+        {
+          "status": "401",
+          "description": ""
+        },
+        {
+          "status": "403",
+          "description": ""
+        }
+      ],
+      "security": [
+        "cookieAuth",
+        "tokenAuth"
+      ]
+    },
+    {
+      "path": "/admin/event",
+      "method": "PATCH",
+      "operationId": "adminUpdateEvent",
+      "summary": "Update event settings",
+      "description": "Partial update; the window constraints are validated server-side.",
+      "tags": [
+        "admin"
+      ],
+      "deprecated": false,
+      "parameters": [],
+      "requestBody": "The event fields to change.",
+      "responses": [
+        {
+          "status": "200",
+          "description": "Updated."
+        },
+        {
+          "status": "401",
+          "description": ""
+        },
+        {
+          "status": "403",
+          "description": ""
+        },
+        {
+          "status": "422",
+          "description": ""
+        }
+      ],
+      "security": [
+        "cookieAuth",
+        "tokenAuth"
+      ]
+    },
+    {
+      "path": "/admin/instances",
+      "method": "GET",
+      "operationId": "adminListInstances",
+      "summary": "List all instances",
+      "description": "Every instance (shared and per-team) with owner, state, port, network, age, expiry, and health. Never contains flags.",
+      "tags": [
+        "admin"
+      ],
+      "deprecated": false,
+      "parameters": [],
+      "requestBody": null,
+      "responses": [
+        {
+          "status": "200",
+          "description": "The instances."
+        },
+        {
+          "status": "401",
+          "description": ""
+        },
+        {
+          "status": "403",
+          "description": ""
+        }
+      ],
+      "security": [
+        "cookieAuth",
+        "tokenAuth"
+      ]
+    },
+    {
+      "path": "/admin/instances/{id}",
+      "method": "DELETE",
+      "operationId": "adminDestroyInstanceById",
+      "summary": "Destroy any instance",
+      "description": "Stops and removes any instance by ID (shared or per-team), freeing its port.",
+      "tags": [
+        "admin"
+      ],
+      "deprecated": false,
+      "parameters": [
+        {
+          "name": "",
+          "in": "",
+          "required": false,
+          "description": ""
+        }
+      ],
+      "requestBody": null,
+      "responses": [
+        {
+          "status": "204",
+          "description": "Destroyed."
+        },
+        {
+          "status": "401",
+          "description": ""
+        },
+        {
+          "status": "403",
+          "description": ""
+        },
+        {
+          "status": "404",
+          "description": ""
+        },
+        {
+          "status": "503",
+          "description": ""
+        }
+      ],
+      "security": [
+        "cookieAuth",
+        "tokenAuth"
+      ]
+    },
+    {
+      "path": "/admin/plugins",
+      "method": "GET",
+      "operationId": "adminListPlugins",
+      "summary": "Plugin status",
+      "description": "Every tracked plugin and its lifecycle state, including plugins QUARANTINED at load (e.g. invalid config) — so an organizer can see WHY a plugin isn't working without reading boot logs. Reasons never contain a secret config value.",
+      "tags": [
+        "admin"
+      ],
+      "deprecated": false,
+      "parameters": [],
+      "requestBody": null,
+      "responses": [
+        {
+          "status": "200",
+          "description": "Plugin statuses."
+        },
+        {
+          "status": "401",
+          "description": ""
+        },
+        {
+          "status": "403",
+          "description": ""
+        }
+      ],
+      "security": [
+        "cookieAuth",
+        "tokenAuth"
+      ]
+    },
+    {
+      "path": "/admin/stats",
+      "method": "GET",
+      "operationId": "adminGetStats",
+      "summary": "Dashboard stats",
+      "description": "The admin dashboard tiles.",
+      "tags": [
+        "admin"
+      ],
+      "deprecated": false,
+      "parameters": [],
+      "requestBody": null,
+      "responses": [
+        {
+          "status": "200",
+          "description": "Counters."
+        },
+        {
+          "status": "401",
+          "description": ""
+        },
+        {
+          "status": "403",
+          "description": ""
+        }
+      ],
+      "security": [
+        "cookieAuth",
+        "tokenAuth"
+      ]
+    },
+    {
+      "path": "/admin/submissions",
+      "method": "GET",
+      "operationId": "adminListSubmissions",
+      "summary": "Submission log",
+      "description": "Every flag attempt with the provided text and source IP. Paginated.",
+      "tags": [
+        "admin"
+      ],
+      "deprecated": false,
+      "parameters": [
+        {
+          "name": "",
+          "in": "",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "",
+          "in": "",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "challenge_id",
+          "in": "query",
+          "required": false,
+          "description": "Filter by challenge."
+        },
+        {
+          "name": "team_id",
+          "in": "query",
+          "required": false,
+          "description": "Filter by team."
+        },
+        {
+          "name": "user_id",
+          "in": "query",
+          "required": false,
+          "description": "Filter by user."
+        },
+        {
+          "name": "correct",
+          "in": "query",
+          "required": false,
+          "description": "Filter by correctness."
+        },
+        {
+          "name": "since",
+          "in": "query",
+          "required": false,
+          "description": "Only submissions at or after this time."
+        },
+        {
+          "name": "until",
+          "in": "query",
+          "required": false,
+          "description": "Only submissions before this time."
+        }
+      ],
+      "requestBody": null,
+      "responses": [
+        {
+          "status": "200",
+          "description": "A page of submissions."
+        },
+        {
+          "status": "401",
+          "description": ""
+        },
+        {
+          "status": "403",
+          "description": ""
+        }
+      ],
+      "security": [
+        "cookieAuth",
+        "tokenAuth"
+      ]
+    },
+    {
+      "path": "/admin/teams",
+      "method": "GET",
+      "operationId": "adminListTeams",
+      "summary": "List teams (admin)",
+      "description": "Paginated; searchable on name.",
+      "tags": [
+        "admin"
+      ],
+      "deprecated": false,
+      "parameters": [
+        {
+          "name": "",
+          "in": "",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "",
+          "in": "",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "",
+          "in": "",
+          "required": false,
+          "description": ""
+        }
+      ],
+      "requestBody": null,
+      "responses": [
+        {
+          "status": "200",
+          "description": "A page of teams."
+        },
+        {
+          "status": "401",
+          "description": ""
+        },
+        {
+          "status": "403",
+          "description": ""
+        }
+      ],
+      "security": [
+        "cookieAuth",
+        "tokenAuth"
+      ]
+    },
+    {
+      "path": "/admin/teams/{id}",
+      "method": "PATCH",
+      "operationId": "adminUpdateTeam",
+      "summary": "Update a team",
+      "description": "Toggle banned/hidden. Both affect scoring per the scoring rules.",
+      "tags": [
+        "admin"
+      ],
+      "deprecated": false,
+      "parameters": [
+        {
+          "name": "",
+          "in": "",
+          "required": false,
+          "description": ""
+        }
+      ],
+      "requestBody": "The team fields to change.",
+      "responses": [
+        {
+          "status": "200",
+          "description": "Updated."
+        },
+        {
+          "status": "401",
+          "description": ""
+        },
+        {
+          "status": "403",
+          "description": ""
+        },
+        {
+          "status": "404",
+          "description": ""
+        },
+        {
+          "status": "422",
+          "description": ""
+        }
+      ],
+      "security": [
+        "cookieAuth",
+        "tokenAuth"
+      ]
+    },
+    {
+      "path": "/admin/tokens",
+      "method": "GET",
+      "operationId": "adminListTokens",
+      "summary": "List all API tokens",
+      "description": "Paginated view across users; metadata only (never the plaintext or hash).",
+      "tags": [
+        "admin"
+      ],
+      "deprecated": false,
+      "parameters": [
+        {
+          "name": "",
+          "in": "",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "",
+          "in": "",
+          "required": false,
+          "description": ""
+        }
+      ],
+      "requestBody": null,
+      "responses": [
+        {
+          "status": "200",
+          "description": "A page of tokens."
+        },
+        {
+          "status": "401",
+          "description": ""
+        },
+        {
+          "status": "403",
+          "description": ""
+        }
+      ],
+      "security": [
+        "cookieAuth",
+        "tokenAuth"
+      ]
+    },
+    {
+      "path": "/admin/tokens/{id}",
+      "method": "DELETE",
+      "operationId": "adminRevokeToken",
+      "summary": "Revoke any user's token",
+      "description": "Revoke any user's API token by id (admin). Session auth only.",
+      "tags": [
+        "admin"
+      ],
+      "deprecated": false,
+      "parameters": [
+        {
+          "name": "",
+          "in": "",
+          "required": false,
+          "description": ""
+        }
+      ],
+      "requestBody": null,
+      "responses": [
+        {
+          "status": "204",
+          "description": "Revoked."
+        },
+        {
+          "status": "401",
+          "description": ""
+        },
+        {
+          "status": "403",
+          "description": ""
+        },
+        {
+          "status": "404",
+          "description": ""
+        }
+      ],
+      "security": [
+        "cookieAuth",
+        "tokenAuth"
+      ]
+    },
+    {
+      "path": "/admin/users",
+      "method": "GET",
+      "operationId": "adminListUsers",
+      "summary": "List users",
+      "description": "Paginated; searchable on username/email.",
+      "tags": [
+        "admin"
+      ],
+      "deprecated": false,
+      "parameters": [
+        {
+          "name": "",
+          "in": "",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "",
+          "in": "",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "",
+          "in": "",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "banned",
+          "in": "query",
+          "required": false,
+          "description": "Filter by banned state."
+        },
+        {
+          "name": "hidden",
+          "in": "query",
+          "required": false,
+          "description": "Filter by hidden state."
+        },
+        {
+          "name": "role",
+          "in": "query",
+          "required": false,
+          "description": "Filter by role."
+        }
+      ],
+      "requestBody": null,
+      "responses": [
+        {
+          "status": "200",
+          "description": "A page of users."
+        },
+        {
+          "status": "401",
+          "description": ""
+        },
+        {
+          "status": "403",
+          "description": ""
+        }
+      ],
+      "security": [
+        "cookieAuth",
+        "tokenAuth"
+      ]
+    },
+    {
+      "path": "/admin/users/{id}",
+      "method": "PATCH",
+      "operationId": "adminUpdateUser",
+      "summary": "Update a user",
+      "description": "Toggle banned/hidden or change role. Banning revokes the user's sessions. You cannot ban or demote yourself (409).",
+      "tags": [
+        "admin"
+      ],
+      "deprecated": false,
+      "parameters": [
+        {
+          "name": "",
+          "in": "",
+          "required": false,
+          "description": ""
+        }
+      ],
+      "requestBody": "The user fields to change.",
+      "responses": [
+        {
+          "status": "200",
+          "description": "Updated."
+        },
+        {
+          "status": "401",
+          "description": ""
+        },
+        {
+          "status": "403",
+          "description": ""
+        },
+        {
+          "status": "404",
+          "description": ""
+        },
+        {
+          "status": "409",
+          "description": ""
+        },
+        {
+          "status": "422",
+          "description": ""
+        }
+      ],
+      "security": [
+        "cookieAuth",
+        "tokenAuth"
+      ]
+    },
+    {
+      "path": "/admin/users/{id}/password",
+      "method": "POST",
+      "operationId": "adminResetPassword",
+      "summary": "Reset a user's password",
+      "description": "The v0.1 password reset path. Revokes the user's sessions.",
+      "tags": [
+        "admin"
+      ],
+      "deprecated": false,
+      "parameters": [
+        {
+          "name": "",
+          "in": "",
+          "required": false,
+          "description": ""
+        }
+      ],
+      "requestBody": "The replacement password.",
+      "responses": [
+        {
+          "status": "204",
+          "description": "Password reset; sessions revoked."
+        },
+        {
+          "status": "401",
+          "description": ""
+        },
+        {
+          "status": "403",
+          "description": ""
+        },
+        {
+          "status": "404",
+          "description": ""
+        },
+        {
+          "status": "422",
+          "description": ""
+        }
+      ],
+      "security": [
+        "cookieAuth",
+        "tokenAuth"
+      ]
+    },
+    {
+      "path": "/auth/{provider}/callback",
+      "method": "GET",
+      "operationId": "completeProviderLogin",
+      "summary": "Complete an external login",
+      "description": "The provider's redirect target. Verifies the state against the stored single-use value and the bound cookie, asks the provider to complete, then maps the returned identity to a local user under the deployment's provisioning policy. Always redirects to the dashboard — on success with a session cookie set, on failure to the login page with a generic error, because a redirect target is not a place to explain why a login failed.",
+      "tags": [
+        "auth"
+      ],
+      "deprecated": false,
+      "parameters": [
+        {
+          "name": "",
+          "in": "",
+          "required": false,
+          "description": ""
+        }
+      ],
+      "requestBody": null,
+      "responses": [
+        {
+          "status": "302",
+          "description": "Redirect to the dashboard (signed in) or the login page (failed)."
+        }
+      ],
+      "security": []
+    },
+    {
+      "path": "/auth/{provider}/login",
+      "method": "GET",
+      "operationId": "beginProviderLogin",
+      "summary": "Start an external login",
+      "description": "Redirects the browser to the provider's authorize URL. The server generates and stores the CSRF state itself and sets a short-lived, HttpOnly cookie bound to it; the provider never chooses it. Only providers with the `redirect` capability answer here.",
+      "tags": [
+        "auth"
+      ],
+      "deprecated": false,
+      "parameters": [
+        {
+          "name": "",
+          "in": "",
+          "required": false,
+          "description": ""
+        }
+      ],
+      "requestBody": null,
+      "responses": [
+        {
+          "status": "302",
+          "description": "Redirect to the provider's authorize URL."
+        },
+        {
+          "status": "404",
+          "description": ""
+        },
+        {
+          "status": "503",
+          "description": ""
+        }
+      ],
+      "security": []
+    },
+    {
+      "path": "/auth/login",
+      "method": "POST",
+      "operationId": "login",
+      "summary": "Log in",
+      "description": "Verifies credentials and starts a session. Failures are a generic 401 with no detail about which part was wrong. Rate limited per IP and per account.",
+      "tags": [
+        "auth"
+      ],
+      "deprecated": false,
+      "parameters": [],
+      "requestBody": "The credentials to verify.",
+      "responses": [
+        {
+          "status": "200",
+          "description": "Logged in; session cookie set."
+        },
+        {
+          "status": "401",
+          "description": ""
+        },
+        {
+          "status": "422",
+          "description": ""
+        },
+        {
+          "status": "429",
+          "description": ""
+        }
+      ],
+      "security": []
+    },
+    {
+      "path": "/auth/logout",
+      "method": "POST",
+      "operationId": "logout",
+      "summary": "Log out",
+      "description": "Destroys the current session.",
+      "tags": [
+        "auth"
+      ],
+      "deprecated": false,
+      "parameters": [],
+      "requestBody": null,
+      "responses": [
+        {
+          "status": "204",
+          "description": "Session destroyed."
+        },
+        {
+          "status": "401",
+          "description": ""
+        }
+      ],
+      "security": [
+        "cookieAuth",
+        "tokenAuth"
+      ]
+    },
+    {
+      "path": "/auth/me",
+      "method": "GET",
+      "operationId": "getMe",
+      "summary": "Current account",
+      "description": "Returns the authenticated user with their team membership.",
+      "tags": [
+        "auth"
+      ],
+      "deprecated": false,
+      "parameters": [],
+      "requestBody": null,
+      "responses": [
+        {
+          "status": "200",
+          "description": "The current user."
+        },
+        {
+          "status": "401",
+          "description": ""
+        }
+      ],
+      "security": [
+        "cookieAuth",
+        "tokenAuth"
+      ]
+    },
+    {
+      "path": "/auth/me/password",
+      "method": "PATCH",
+      "operationId": "changePassword",
+      "summary": "Change password",
+      "description": "Requires the current password. On success all other sessions of the user are revoked; the current session stays alive.",
+      "tags": [
+        "auth"
+      ],
+      "deprecated": false,
+      "parameters": [],
+      "requestBody": "Current and new password.",
+      "responses": [
+        {
+          "status": "204",
+          "description": "Password changed; other sessions revoked."
+        },
+        {
+          "status": "401",
+          "description": ""
+        },
+        {
+          "status": "403",
+          "description": ""
+        },
+        {
+          "status": "422",
+          "description": ""
+        }
+      ],
+      "security": [
+        "cookieAuth",
+        "tokenAuth"
+      ]
+    },
+    {
+      "path": "/auth/providers",
+      "method": "GET",
+      "operationId": "listAuthProviders",
+      "summary": "List available login providers",
+      "description": "The login methods this deployment offers, so a client renders the right buttons. `email` appears only when the built-in email/password login is enabled; plugin-backed providers appear once their plugin is loaded and healthy, and disappear when it is not. Public: a client must know how to log in before it can.",
+      "tags": [
+        "auth"
+      ],
+      "deprecated": false,
+      "parameters": [],
+      "requestBody": null,
+      "responses": [
+        {
+          "status": "200",
+          "description": "The available providers."
+        }
+      ],
+      "security": []
+    },
+    {
+      "path": "/auth/register",
+      "method": "POST",
+      "operationId": "register",
+      "summary": "Register a new account",
+      "description": "Creates a user and starts a session (auto-login). Returns 409 on duplicate username/email. Returns 403 when registration is closed. Rate limited per IP.",
+      "tags": [
+        "auth"
+      ],
+      "deprecated": false,
+      "parameters": [],
+      "requestBody": "The new account's details.",
+      "responses": [
+        {
+          "status": "201",
+          "description": "Account created; session cookie set."
+        },
+        {
+          "status": "403",
+          "description": ""
+        },
+        {
+          "status": "409",
+          "description": ""
+        },
+        {
+          "status": "422",
+          "description": ""
+        },
+        {
+          "status": "429",
+          "description": ""
+        }
+      ],
+      "security": []
+    },
+    {
+      "path": "/challenges",
+      "method": "GET",
+      "operationId": "listChallenges",
+      "summary": "Challenge board",
+      "description": "Visible challenges with current point values and solve counts. 403 until the event starts (admins see it pre-start).",
+      "tags": [
+        "challenges"
+      ],
+      "deprecated": false,
+      "parameters": [],
+      "requestBody": null,
+      "responses": [
+        {
+          "status": "200",
+          "description": "The board."
+        },
+        {
+          "status": "401",
+          "description": ""
+        },
+        {
+          "status": "403",
+          "description": ""
+        }
+      ],
+      "security": [
+        "cookieAuth",
+        "tokenAuth"
+      ]
+    },
+    {
+      "path": "/challenges/{slug}",
+      "method": "GET",
+      "operationId": "getChallenge",
+      "summary": "Challenge detail",
+      "description": "Full participant-facing detail: description, attachments, attempts, and connection info when an instance is running.",
+      "tags": [
+        "challenges"
+      ],
+      "deprecated": false,
+      "parameters": [
+        {
+          "name": "",
+          "in": "",
+          "required": false,
+          "description": ""
+        }
+      ],
+      "requestBody": null,
+      "responses": [
+        {
+          "status": "200",
+          "description": "The challenge."
+        },
+        {
+          "status": "401",
+          "description": ""
+        },
+        {
+          "status": "403",
+          "description": ""
+        },
+        {
+          "status": "404",
+          "description": ""
+        }
+      ],
+      "security": [
+        "cookieAuth",
+        "tokenAuth"
+      ]
+    },
+    {
+      "path": "/challenges/{slug}/attachments/{id}",
+      "method": "GET",
+      "operationId": "downloadAttachment",
+      "summary": "Download an attachment",
+      "description": "Streams the file with a `Content-Disposition attachment` header.",
+      "tags": [
+        "challenges"
+      ],
+      "deprecated": false,
+      "parameters": [
+        {
+          "name": "",
+          "in": "",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "",
+          "in": "",
+          "required": false,
+          "description": ""
+        }
+      ],
+      "requestBody": null,
+      "responses": [
+        {
+          "status": "200",
+          "description": "The file bytes."
+        },
+        {
+          "status": "401",
+          "description": ""
+        },
+        {
+          "status": "403",
+          "description": ""
+        },
+        {
+          "status": "404",
+          "description": ""
+        }
+      ],
+      "security": [
+        "cookieAuth",
+        "tokenAuth"
+      ]
+    },
+    {
+      "path": "/challenges/{slug}/instance",
+      "method": "DELETE",
+      "operationId": "stopInstance",
+      "summary": "Stop this team's instance",
+      "description": "Stops and destroys the caller team's instance, freeing its port and quota slot.",
+      "tags": [
+        "challenges"
+      ],
+      "deprecated": false,
+      "parameters": [
+        {
+          "name": "",
+          "in": "",
+          "required": false,
+          "description": ""
+        }
+      ],
+      "requestBody": null,
+      "responses": [
+        {
+          "status": "204",
+          "description": "Stopped."
+        },
+        {
+          "status": "401",
+          "description": ""
+        },
+        {
+          "status": "403",
+          "description": ""
+        },
+        {
+          "status": "404",
+          "description": ""
+        },
+        {
+          "status": "503",
+          "description": ""
+        }
+      ],
+      "security": [
+        "cookieAuth",
+        "tokenAuth"
+      ]
+    },
+    {
+      "path": "/challenges/{slug}/instance",
+      "method": "POST",
+      "operationId": "startInstance",
+      "summary": "Start this team's instance",
+      "description": "Starts (or returns) the caller team's instance for a per_team container challenge. Requires a running event and team membership. Synchronous deploy (up to 120 s). 409 when the team is at its instance quota or the event is not running; 503 when the runtime is unavailable.",
+      "tags": [
+        "challenges"
+      ],
+      "deprecated": false,
+      "parameters": [
+        {
+          "name": "",
+          "in": "",
+          "required": false,
+          "description": ""
+        }
+      ],
+      "requestBody": null,
+      "responses": [
+        {
+          "status": "200",
+          "description": "An existing running instance (idempotent)."
+        },
+        {
+          "status": "201",
+          "description": "A newly started instance."
+        },
+        {
+          "status": "401",
+          "description": ""
+        },
+        {
+          "status": "403",
+          "description": ""
+        },
+        {
+          "status": "404",
+          "description": ""
+        },
+        {
+          "status": "409",
+          "description": ""
+        },
+        {
+          "status": "503",
+          "description": ""
+        }
+      ],
+      "security": [
+        "cookieAuth",
+        "tokenAuth"
+      ]
+    },
+    {
+      "path": "/challenges/{slug}/instance/extend",
+      "method": "POST",
+      "operationId": "extendInstance",
+      "summary": "Extend this team's instance TTL",
+      "description": "Extends the caller team's instance expiry by the configured step, capped at the maximum lifetime. 409 when already at the maximum; 404 when there is no instance.",
+      "tags": [
+        "challenges"
+      ],
+      "deprecated": false,
+      "parameters": [
+        {
+          "name": "",
+          "in": "",
+          "required": false,
+          "description": ""
+        }
+      ],
+      "requestBody": null,
+      "responses": [
+        {
+          "status": "200",
+          "description": "The instance with its new expiry."
+        },
+        {
+          "status": "401",
+          "description": ""
+        },
+        {
+          "status": "403",
+          "description": ""
+        },
+        {
+          "status": "404",
+          "description": ""
+        },
+        {
+          "status": "409",
+          "description": ""
+        },
+        {
+          "status": "503",
+          "description": ""
+        }
+      ],
+      "security": [
+        "cookieAuth",
+        "tokenAuth"
+      ]
+    },
+    {
+      "path": "/challenges/{slug}/submit",
+      "method": "POST",
+      "operationId": "submitFlag",
+      "summary": "Submit a flag",
+      "description": "Submits a flag attempt for the caller's team. Requires a running event and team membership. Every attempt is logged. 409 when already solved, 403 when attempts are exhausted or the team is banned, 429 when rate limited.",
+      "tags": [
+        "challenges"
+      ],
+      "deprecated": false,
+      "parameters": [
+        {
+          "name": "",
+          "in": "",
+          "required": false,
+          "description": ""
+        }
+      ],
+      "requestBody": "The flag attempt.",
+      "responses": [
+        {
+          "status": "200",
+          "description": "The verdict."
+        },
+        {
+          "status": "401",
+          "description": ""
+        },
+        {
+          "status": "403",
+          "description": ""
+        },
+        {
+          "status": "404",
+          "description": ""
+        },
+        {
+          "status": "409",
+          "description": ""
+        },
+        {
+          "status": "422",
+          "description": ""
+        },
+        {
+          "status": "429",
+          "description": ""
+        }
+      ],
+      "security": [
+        "cookieAuth",
+        "tokenAuth"
+      ]
+    },
+    {
+      "path": "/event",
+      "method": "GET",
+      "operationId": "getEvent",
+      "summary": "Event info",
+      "description": "Public event window and phase. The freeze timestamp itself is admin-only; `frozen` reports whether the public scoreboard is currently frozen.",
+      "tags": [
+        "event"
+      ],
+      "deprecated": false,
+      "parameters": [],
+      "requestBody": null,
+      "responses": [
+        {
+          "status": "200",
+          "description": "The event."
+        }
+      ],
+      "security": []
+    },
+    {
+      "path": "/scoreboard",
+      "method": "GET",
+      "operationId": "getScoreboard",
+      "summary": "Standings",
+      "description": "Full standings snapshot. After the freeze point non-admin callers receive the frozen snapshot; admins always receive live data.",
+      "tags": [
+        "scoreboard"
+      ],
+      "deprecated": false,
+      "parameters": [],
+      "requestBody": null,
+      "responses": [
+        {
+          "status": "200",
+          "description": "The scoreboard."
+        }
+      ],
+      "security": []
+    },
+    {
+      "path": "/teams",
+      "method": "GET",
+      "operationId": "listTeams",
+      "summary": "List teams",
+      "description": "All non-hidden teams with rank and points.",
+      "tags": [
+        "teams"
+      ],
+      "deprecated": false,
+      "parameters": [],
+      "requestBody": null,
+      "responses": [
+        {
+          "status": "200",
+          "description": "Teams ordered by rank."
+        }
+      ],
+      "security": []
+    },
+    {
+      "path": "/teams",
+      "method": "POST",
+      "operationId": "createTeam",
+      "summary": "Create a team",
+      "description": "Creates a team; the caller becomes captain and first member. 409 if the caller is already on a team or the name is taken.",
+      "tags": [
+        "teams"
+      ],
+      "deprecated": false,
+      "parameters": [],
+      "requestBody": "The team to create.",
+      "responses": [
+        {
+          "status": "201",
+          "description": "Team created (includes the invite code)."
+        },
+        {
+          "status": "401",
+          "description": ""
+        },
+        {
+          "status": "409",
+          "description": ""
+        },
+        {
+          "status": "422",
+          "description": ""
+        }
+      ],
+      "security": [
+        "cookieAuth",
+        "tokenAuth"
+      ]
+    },
+    {
+      "path": "/teams/{id}",
+      "method": "GET",
+      "operationId": "getTeam",
+      "summary": "Public team page",
+      "description": "Team detail with members and solves. `invite_code` is present only when the caller is a member of this team.",
+      "tags": [
+        "teams"
+      ],
+      "deprecated": false,
+      "parameters": [
+        {
+          "name": "",
+          "in": "",
+          "required": false,
+          "description": ""
+        }
+      ],
+      "requestBody": null,
+      "responses": [
+        {
+          "status": "200",
+          "description": "The team."
+        },
+        {
+          "status": "404",
+          "description": ""
+        }
+      ],
+      "security": []
+    },
+    {
+      "path": "/teams/{id}",
+      "method": "PATCH",
+      "operationId": "renameTeam",
+      "summary": "Rename my team (captain)",
+      "description": "Captain-only. 409 on duplicate name.",
+      "tags": [
+        "teams"
+      ],
+      "deprecated": false,
+      "parameters": [
+        {
+          "name": "",
+          "in": "",
+          "required": false,
+          "description": ""
+        }
+      ],
+      "requestBody": "The new team name.",
+      "responses": [
+        {
+          "status": "200",
+          "description": "Renamed."
+        },
+        {
+          "status": "401",
+          "description": ""
+        },
+        {
+          "status": "403",
+          "description": ""
+        },
+        {
+          "status": "404",
+          "description": ""
+        },
+        {
+          "status": "409",
+          "description": ""
+        },
+        {
+          "status": "422",
+          "description": ""
+        }
+      ],
+      "security": [
+        "cookieAuth",
+        "tokenAuth"
+      ]
+    },
+    {
+      "path": "/teams/{id}/invite-code",
+      "method": "POST",
+      "operationId": "regenerateInviteCode",
+      "summary": "Regenerate the invite code (captain)",
+      "description": "Captain-only. Invalidates the previous code.",
+      "tags": [
+        "teams"
+      ],
+      "deprecated": false,
+      "parameters": [
+        {
+          "name": "",
+          "in": "",
+          "required": false,
+          "description": ""
+        }
+      ],
+      "requestBody": null,
+      "responses": [
+        {
+          "status": "200",
+          "description": "The new invite code."
+        },
+        {
+          "status": "401",
+          "description": ""
+        },
+        {
+          "status": "403",
+          "description": ""
+        },
+        {
+          "status": "404",
+          "description": ""
+        }
+      ],
+      "security": [
+        "cookieAuth",
+        "tokenAuth"
+      ]
+    },
+    {
+      "path": "/teams/join",
+      "method": "POST",
+      "operationId": "joinTeam",
+      "summary": "Join a team by invite code",
+      "description": "409 if already on a team, the team is full, or the team is banned.",
+      "tags": [
+        "teams"
+      ],
+      "deprecated": false,
+      "parameters": [],
+      "requestBody": "The invite code to redeem.",
+      "responses": [
+        {
+          "status": "200",
+          "description": "Joined."
+        },
+        {
+          "status": "401",
+          "description": ""
+        },
+        {
+          "status": "404",
+          "description": ""
+        },
+        {
+          "status": "409",
+          "description": ""
+        },
+        {
+          "status": "422",
+          "description": ""
+        }
+      ],
+      "security": [
+        "cookieAuth",
+        "tokenAuth"
+      ]
+    },
+    {
+      "path": "/teams/leave",
+      "method": "POST",
+      "operationId": "leaveTeam",
+      "summary": "Leave my team",
+      "description": "Leaves the caller's team. If the captain leaves and members remain, captaincy transfers to the earliest joiner.",
+      "tags": [
+        "teams"
+      ],
+      "deprecated": false,
+      "parameters": [],
+      "requestBody": null,
+      "responses": [
+        {
+          "status": "204",
+          "description": "Left the team."
+        },
+        {
+          "status": "401",
+          "description": ""
+        },
+        {
+          "status": "404",
+          "description": ""
+        }
+      ],
+      "security": [
+        "cookieAuth",
+        "tokenAuth"
+      ]
+    },
+    {
+      "path": "/tokens",
+      "method": "GET",
+      "operationId": "listTokens",
+      "summary": "List the caller's API tokens",
+      "description": "Metadata only — never the plaintext or the hash. Session auth only.",
+      "tags": [
+        "tokens"
+      ],
+      "deprecated": false,
+      "parameters": [],
+      "requestBody": null,
+      "responses": [
+        {
+          "status": "200",
+          "description": "The caller's tokens."
+        },
+        {
+          "status": "401",
+          "description": ""
+        },
+        {
+          "status": "403",
+          "description": ""
+        }
+      ],
+      "security": [
+        "cookieAuth",
+        "tokenAuth"
+      ]
+    },
+    {
+      "path": "/tokens",
+      "method": "POST",
+      "operationId": "createToken",
+      "summary": "Create an API token",
+      "description": "Create a bearer API token for the calling user. The plaintext is returned ONCE in this response and never again. SESSION AUTH ONLY — a bearer token cannot mint another, so a leaked token cannot self-perpetuate past its own revocation.",
+      "tags": [
+        "tokens"
+      ],
+      "deprecated": false,
+      "parameters": [],
+      "requestBody": "Name, scopes, and optional lifetime for the new token.",
+      "responses": [
+        {
+          "status": "201",
+          "description": "The created token, including its one-time plaintext."
+        },
+        {
+          "status": "401",
+          "description": ""
+        },
+        {
+          "status": "403",
+          "description": ""
+        },
+        {
+          "status": "422",
+          "description": ""
+        }
+      ],
+      "security": [
+        "cookieAuth",
+        "tokenAuth"
+      ]
+    },
+    {
+      "path": "/tokens/{id}",
+      "method": "DELETE",
+      "operationId": "revokeToken",
+      "summary": "Revoke one of the caller's tokens",
+      "description": "Scoped to the caller. Revoking an id that isn't yours is a 404 (indistinguishable from a nonexistent id — no cross-user existence leak). Session auth only.",
+      "tags": [
+        "tokens"
+      ],
+      "deprecated": false,
+      "parameters": [
+        {
+          "name": "",
+          "in": "",
+          "required": false,
+          "description": ""
+        }
+      ],
+      "requestBody": null,
+      "responses": [
+        {
+          "status": "204",
+          "description": "Revoked."
+        },
+        {
+          "status": "401",
+          "description": ""
+        },
+        {
+          "status": "403",
+          "description": ""
+        },
+        {
+          "status": "404",
+          "description": ""
+        }
+      ],
+      "security": [
+        "cookieAuth",
+        "tokenAuth"
+      ]
+    },
+    {
+      "path": "/users/{id}",
+      "method": "GET",
+      "operationId": "getUser",
+      "summary": "Public user profile",
+      "description": "Public profile with the user's solves. Hidden users return 404 to non-admins.",
+      "tags": [
+        "users"
+      ],
+      "deprecated": false,
+      "parameters": [
+        {
+          "name": "",
+          "in": "",
+          "required": false,
+          "description": ""
+        }
+      ],
+      "requestBody": null,
+      "responses": [
+        {
+          "status": "200",
+          "description": "The profile."
+        },
+        {
+          "status": "404",
+          "description": ""
+        }
+      ],
+      "security": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "auth",
+      "description": "Registration, login, sessions, and the current account."
+    },
+    {
+      "name": "users",
+      "description": "Public user profiles."
+    },
+    {
+      "name": "teams",
+      "description": "Team creation, membership, and public team pages."
+    },
+    {
+      "name": "event",
+      "description": "The event window and phase."
+    },
+    {
+      "name": "challenges",
+      "description": "Participant-facing challenge board, downloads, and flag submission."
+    },
+    {
+      "name": "scoreboard",
+      "description": "Standings."
+    },
+    {
+      "name": "admin",
+      "description": "Organizer operations. All require the admin role."
+    },
+    {
+      "name": "tokens",
+      "description": "API tokens (bearer credentials for non-browser clients)."
+    }
+  ],
+  "securitySchemes": [
+    "cookieAuth",
+    "tokenAuth"
+  ],
+  "pathCount": 44,
+  "operationCount": 54
+}

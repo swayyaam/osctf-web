@@ -1,6 +1,6 @@
 import { Registry } from "@osctf/registry";
 
-import type { Extractor, ExtractionResult } from "./base";
+import type { ExtractionResult, Extractor } from "./base";
 import type { SourceRepo } from "./repo";
 
 /**
@@ -65,7 +65,7 @@ export class ExtractorRegistry {
           id: extractor.id,
           output: extractor.output,
           ok: true,
-          contents: extractor.serialise(value),
+          files: extractor.files(value),
           durationMs: Math.round(performance.now() - started),
         });
       } catch (cause) {

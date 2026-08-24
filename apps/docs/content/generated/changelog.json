@@ -1,0 +1,190 @@
+{
+  "source": "CHANGELOG.md",
+  "releases": [
+    {
+      "version": "Unreleased",
+      "slug": "unreleased",
+      "title": "",
+      "unreleased": true,
+      "sections": [
+        {
+          "heading": "",
+          "body": ""
+        },
+        {
+          "heading": "Security & hardening (v0.3 line)",
+          "body": "Outcomes of an architecture-review pass. The two Redis-outage bug fixes it also produced are\nbackported to **v0.2.4** (below) because they affect released versions.\n\n- **Container challenges are refused when per-team network isolation is unenforced** — on Docker\n  Desktop or an unverified daemon, a container instance no longer starts (one team could otherwise\n  reach another team's instance). Fail-closed by default, overridable only by an explicit,\n  loudly-logged `OSCTF_ALLOW_UNISOLATED_INSTANCES` for local trials; unknown/unverified isolation\n  also fails closed. Closes the silent cross-team-reachability gap on a supported path\n  (#2). Pinned by `runtime.TestIsolationGate`.\n- **A writable plugins directory is detected and warned at boot** — a compromised core dropping a\n  plugin binary for the next boot to launch is now an observed condition, not only a documented\n  risk. The recommended posture is a read-only mount. Pinned by `plugin.TestPluginsDirWritable`.\n- **Auth return-path validation recorded as a hard precondition of milestone M3** — the ABI trust\n  docs describe a \"a plugin cannot mint an admin or set roles\" defense that is not yet implemented;\n  it is safe only while the registrar's auth arm returns `nil` (no auth plugin can load), so it must\n  ship before or with auth-plugin registration, never after.\n- **`THREAT_MODEL.md` and `INVARIANTS.md` added** — an adversary-by-adversary threat model and a\n  readable invariant summary, each entry naming the test that enforces it; linked from `SECURITY.md`.\n- **The commit→async durability gap is now tested by actually killing the process** at the seam\n  (build-tagged out of the production binary), proving the repair worker recovers the exact state a\n  real crash produces — not only a state a test constructs."
+        },
+        {
+          "heading": "Changed (observability)",
+          "body": "- **WebSocket broadcast drops are now counted.** When the hub's ingress channel is full it\n  drops a broadcast frame — a scoreboard snapshot (benign; the next snapshot supersedes it) or,\n  rarer, a phase-transition frame. **These drops existed before v0.3 and were never counted**,\n  so any deployment that has run an event has had invisible broadcast drops. They are now\n  visible as `osctf_ws_broadcasts_dropped_total{kind}` (`scoreboard` / `phase`). No behaviour\n  change — only the previously-silent drop is now observable, in keeping with the plugin event\n  bus's \"a drop is never silent\" contract (new `osctf_plugin_events_dropped_total{name,event,reason}`)."
+        },
+        {
+          "heading": "Docs (roadmap)",
+          "body": "- **AI-security challenges — design landed, not a feature.** A design for a challenge family whose\n  target is a live LLM agent (prompt injection, indirect injection, tool abuse, guardrail bypass,\n  system-prompt extraction), attacked over multiple turns, as a `ChallengeType` plugin. It is written\n  to reconcile against the existing invariants rather than around them: deterministic vs graded scoring\n  (a graded value **cannot** be recomputed, so the deterministic tier is preferred as a technical\n  consequence, not a style choice); async grading as a post-commit path that ships with a repair worker\n  or not at all (INVARIANTS #11); a host-owned session transcript (a plugin holds no hidden session\n  state); a two-meter attempt model; host-cappable **turns** vs uncappable **token spend** (an accepted\n  risk with a real bill); and inert tools in place of a sandbox the platform does not provide. New:\n  [`docs/ai-challenges.md`](docs/ai-challenges.md); a planned adversary in\n  [`THREAT_MODEL.md`](THREAT_MODEL.md) §7; the ABI extension it requires (additive, capability-gated,\n  ABI-minor) in [`docs/v0.3/02-plugin-abi.md`](docs/v0.3/02-plugin-abi.md). **No code — a design, not\n  shipped functionality.**"
+        }
+      ],
+      "line": 6
+    },
+    {
+      "version": "v0.2.4",
+      "slug": "v0-2-4",
+      "title": "Redis-unavailability hardening",
+      "unreleased": false,
+      "sections": [
+        {
+          "heading": "",
+          "body": "Two production bugs, **live in v0.2.3 and every earlier release**, that surface only when Redis\nbecomes unavailable during an event. Both backport cleanly from the v0.3 line (they touch code\nunchanged since v0.2.3). **No database-schema or OpenAPI change**; the fixes are behavioural. Worth\napplying before your next event if you run one on Redis."
+        },
+        {
+          "heading": "Fixed (security)",
+          "body": "- **The API-token rate limiter failed OPEN when Redis was unavailable.** A Redis blip silently\n  removed the per-token throttle entirely — the credential built for automation losing its limit\n  exactly when the platform is already under stress — while the login/register/submit limiters\n  failed closed as a bare `500`. Now **all four (login, register, submit, token) fail closed with\n  `503` + `Retry-After`** (a `503` tells a client to come back; a `500` tells it its request was\n  wrong, and automation behaves differently on each), and the limiter-unavailable condition is\n  logged and counted distinctly (`osctf_ratelimiter_unavailable_total`) so an operator can tell\n  \"Redis is down\" from \"you're being throttled\". Pinned by\n  `handlers.TestLimitFailsClosedWhenLimiterUnavailable`."
+        },
+        {
+          "heading": "Fixed (availability)",
+          "body": "- **The scoreboard went dark (`500`) when Redis was unavailable.** A cache-read failure returned an\n  error instead of falling back to the authoritative data in Postgres. A live scoreboard read now\n  **degrades to a bounded, counted Postgres recompute** (`osctf_scoreboard_degraded_served_total`) —\n  a slightly slower board instead of no board — while a **frozen** read stays fail-closed, because a\n  frozen snapshot lives only in Redis and has no Postgres authority to fall back to (the two paths\n  behave differently under the same outage, on purpose). Pinned by\n  `scoreboard.TestScoreboardRedisOutageDegradesButFreezeFailsClosedIntegration`."
+        }
+      ],
+      "line": 58
+    },
+    {
+      "version": "v0.2.3",
+      "slug": "v0-2-3",
+      "title": "Scoreboard consistency by construction",
+      "unreleased": false,
+      "sections": [
+        {
+          "heading": "",
+          "body": "A patch release closing an intermittent scoreboard-versus-log divergence\n(#6) by making the served-equals-log\ninvariant structural rather than timing-dependent, plus two supporting reliability fixes\nfound while triaging it and the CI-tooling fixes accumulated since `v0.2.2`. **No operator\naction on upgrade;** one new read-only query, no OpenAPI or database-schema change."
+        },
+        {
+          "heading": "Fixed",
+          "body": "- **The served scoreboard could intermittently disagree with the solve log**\n  (#6; a rare `rest=0 fromscratch=500`\n  miss the soak reproduced at ~1 in 8 two-minute runs). The root cause was a **durability\n  gap**, not a race: the board's consistency rested on a single best-effort per-solve\n  recompute, and nothing guaranteed it followed the committed solve — no outbox, no retry,\n  and no periodic recompute in production — so a missed, slow, or preempted recompute left\n  the board stale until an unrelated tick. Fixed by **read-repair**: a served snapshot\n  records the valid-solve count it was computed from, and a read that finds the log has\n  moved past it recomputes before returning (bounded inline; a metric counts the rare\n  fallback and every stale detection). The served-equals-log invariant now holds *by\n  construction* rather than by how fast a recompute happens to run. A slow reconciling tick\n  remains only as a backstop for the nobody-is-reading case (WS clients get broadcasts, not\n  reads). Proven by a negative control (`-break-readrepair`): with read-repair removed the\n  mismatch reappears at ~the pre-fix rate; with it on the invariant cannot fail by\n  construction. No OpenAPI or database-schema change (one new read-only query). New metrics:\n  `osctf_scoreboard_stale_reads_total` and `osctf_scoreboard_stale_served_total`."
+        },
+        {
+          "heading": "Changed (scoreboard reliability)",
+          "body": "Two supporting improvements found while triaging #6, each independently justified:\n\n- **Scoreboard recompute no longer holds the mutex across its DB reads and the Redis\n  write.** `Recompute` held `s.mu` across two DB reads plus the Redis write, so under\n  concurrent solving recomputes serialized on the lock and queued behind each other — the\n  third \"lock held across I/O\" bug in this codebase (see `AGENTS.md`), a real latency bug\n  that grows with load. `compute()` now runs outside the lock; the lock guards only the\n  write, keyed on the valid-solve-row **count** — the same data-derived \"newer\" the\n  read-repair uses — so a slow older recompute is dropped rather than clobbering a newer\n  board. Admin actions that legitimately shrink the board (hiding or deleting a challenge)\n  use a force path that re-runs a guarded recompute so a concurrent solve isn't lost.\n- **The submit- and admin-triggered recompute no longer runs on the request context.**\n  `Submit` commits its transaction before the handler calls recompute, so a client\n  disconnecting mid-request would cancel the recompute and abandon the board update for an\n  already-committed solve. It now runs on a detached, bounded context that carries\n  request-scoped values but not the caller's cancellation."
+        },
+        {
+          "heading": "CI",
+          "body": "- **The Go module/build cache never worked.** `setup-go` looked for `go.sum` at the repo\n  root, but ours is `api/go.sum`, so every job on every run re-downloaded every dependency\n  and recompiled the `setup-tools` toolchain (buf, golangci-lint, protoc-gen-*) cold. It is\n  now keyed on `api/go.sum` with the Go version read from `api/go.mod`; the shared cache\n  also warms the tool builds. All GitHub Actions were bumped off the deprecated Node 20\n  runtime (`v4`/`v5` → `v7`).\n- **The CI-pipeline no-op fixes landed after the `v0.2.2` tag** (commit `f2622e7`): the\n  soak step now asserts its own `--- PASS: TestSoak`, the dashboard `typecheck` is no\n  longer a zero-file no-op, and `vitest` fails on zero tests. The `v0.2.2` tag therefore\n  points at a commit whose CI config still contains those no-ops — do not check out\n  `v0.2.2` and trust its pipeline to have exercised what it claims; use `main` or `v0.2.3`."
+        }
+      ],
+      "line": 87
+    },
+    {
+      "version": "v0.2.2",
+      "slug": "v0-2-2",
+      "title": "Concurrency hardening",
+      "unreleased": false,
+      "sections": [
+        {
+          "heading": "",
+          "body": "A patch release fixing a set of concurrency and data-corruption bugs, found by two\nnew test tiers built this cycle — an in-process soak harness and a randomized\nproperty-test suite — plus that test infrastructure itself. **No manual action on\nupgrade:** a startup consistency check automatically repairs any team already left\nwith a non-member captain, and every other fix applies on deploy. No OpenAPI or\ndatabase-schema change."
+        },
+        {
+          "heading": "Security",
+          "body": "- **Login blocked for a shared-NAT venue.** The login endpoint was rate-limited at\n  a hard-coded 10 attempts per 5 minutes per client IP, so a classroom/venue behind\n  one NAT could only get ~10 people logged in per 5 minutes — a venue that could now\n  register (issue #1) still couldn't all log in at event start. The per-IP login\n  limit is now generous by default and configurable (`OSCTF_LOGIN_IP_BURST=500` per\n  `OSCTF_LOGIN_IP_WINDOW=600s`, 0 disables); the per-account limit (5/5min) is\n  unchanged and remains the credential-stuffing guard. *Impact:* availability —\n  legitimate players unable to sign in (GitHub issue #4, the login sibling of #1).\n  *Operator action:* none for the default; tune `OSCTF_LOGIN_IP_*` for a\n  public-internet deployment. Surfaced by the Phase 7 soak."
+        },
+        {
+          "heading": "Fixed (reliability)",
+          "body": "- **Post-freeze solves could leak into the frozen scoreboard.** `MaybeSnapshotFreeze`\n  checked the frozen-snapshot key outside its mutex and wrote it with a plain `SET`,\n  so at the instant a freeze began two first-accesses — the public scoreboard read\n  path and the background loop — could both compute and write the board, the later\n  overwriting the frozen snapshot with one that included solves landing *after* the\n  freeze, undermining the freeze the scoring rules promise. It now re-checks under the\n  lock and writes with `SETNX`, capturing the frozen board exactly once at freeze\n  onset (the guard is Redis-side, so it holds across replicas, not just in-process).\n  *Reachable via the public scoreboard endpoint.* Surfaced by the Phase 5\n  read-check-write audit.\n- **Max team size bypassable under concurrent joins.** `Join` counted members and\n  then inserted in two separate statements with nothing serializing them, so several\n  users submitting the same invite code at once each read a stale under-limit count\n  and all joined — a team could exceed its configured maximum. Join now locks the\n  team row (`FOR UPDATE`) and does the capacity check and insert in one transaction,\n  the same anchor `submissions.Submit` uses. *Impact:* fairness — oversized teams.\n  *Reachable via the HTTP join endpoint.* Surfaced by the Phase 5 property tests.\n- **Team stranded with a non-member captain under concurrent leaves.** `Leave` read\n  the team (and its `captain_id`) outside its transaction, so two members leaving at\n  once each decided captaincy from a stale value: the second leave, still seeing the\n  pre-transfer captain, removed the member the first leave had just promoted without\n  re-transferring, leaving the team with a `captain_id` pointing to someone no longer\n  on it — no member could then perform captain-only actions. Leave now locks and\n  re-reads the team inside the transaction. Because pre-fix builds may already have\n  written this corruption, a startup consistency check reassigns captaincy to the\n  earliest-joining member of any stranded team, so an affected deployment self-heals\n  on the next boot with no manual database edit. *Impact:* availability — a team with\n  no functional captain. *Reachable via the HTTP leave endpoint.* Surfaced by the\n  Phase 5 property tests.\n- **Event-end teardown was not phase-gated.** `CleanupEnded` destroys every per-team\n  instance; it relied entirely on its caller to invoke it only in the `ended` phase,\n  so a mis-timed call (a ticker bug, a future caller) would wipe every live instance\n  mid-competition without objecting. It now checks the phase itself and is a no-op\n  before the event ends — a sweep this destructive must not depend on the caller\n  getting the timing right. Surfaced by the Phase 7 soak (whose loop was calling it\n  every tick).\n- **Host-port leak via `lost` instances.** When a running per-team instance's\n  container vanished (crash, OOM-kill, daemon restart, manual `docker rm`),\n  reconcile marked the row `lost` but did not free its `host_port`, and the\n  stale-row reaper only swept `pending`/`error` — so an abandoned lost instance\n  held its port for the rest of the event, shrinking the challenge port range\n  until it could exhaust. The reaper now reclaims `lost` rows too (a team that\n  restarts the challenge reuses its row first; the reaper's re-verify skips a row\n  that went back to running). Surfaced by the Phase 7 soak investigation."
+        }
+      ],
+      "line": 147
+    },
+    {
+      "version": "v0.2.1",
+      "slug": "v0-2-1",
+      "title": "Security and reliability hardening",
+      "unreleased": false,
+      "sections": [
+        {
+          "heading": "",
+          "body": "A patch release: security fixes, reliability fixes, and a large test-coverage\nexpansion. A v0.2.0 event upgrades in place. The only OpenAPI change is the additive,\nbackward-compatible `unadopted` / `unadopted_networks` fields noted below."
+        },
+        {
+          "heading": "Security",
+          "body": "Each item names the vulnerable behaviour, the impact, and whether operator action is\nrequired on upgrade.\n\n- **Frozen scoreboard leaked through `getTeam` / `getUser`.** Both public routes\n  returned live solves (with `solved_at`) and derived points during a freeze, so the\n  standings a freeze hides could be reconstructed by polling; the same visibility check\n  also failed **open** on a transient Events read error and was unguarded when Events\n  was unwired. Fixed to hide post-freeze solves from non-members, fail closed on a\n  missing dependency, and serve the last known freeze state on a transient error.\n  *Impact:* pre-disclosure of a frozen scoreboard. *Operator action:* none.\n- **Unauthenticated WebSocket denial of service.** The public scoreboard socket had no\n  connection cap, per-client cap, or handshake rate limit, so one client could open\n  connections until the process died. Added admission control (global + per-user/IP\n  caps + handshake rate, the global cap clamped to `RLIMIT_NOFILE`). *Impact:* DoS on a\n  single-server deployment. *Operator action:* none for defaults; for a large public\n  scoreboard raise the process ulimit and `OSCTF_WS_MAX_CONNS`, and behind a reverse\n  proxy set `OSCTF_TRUST_PROXY=true`.\n- **Instance extend after the event ended.** `Extend` had no phase gate, so a\n  participant could push a live instance's TTL past the event during the cleanup\n  window and outlive the event. Extend is now rejected outside the running phase.\n  *Impact:* instances holding ports/resources past close. *Operator action:* none.\n- **Session revocation evadable via index drift.** The `sess:user:{id}` reverse index\n  could expire while an actively-used session slid its own TTL forward, so bulk\n  revocation (ban/force-logout) could miss a live session. The index is now re-extended\n  whenever a session refreshes. *Impact:* a banned user retaining a working session.\n  *Operator action:* none (drift self-heals on next request).\n- **Per-team bridge reclaimed after upgrade.** A team bridge carrying no resolvable\n  `osctf.team_id` (any bridge created under v0.2.0) took the network-GC branch and was\n  deleted, including mid-deploy. Such bridges are now flagged unadopted, never\n  garbage-collected, and surfaced in the admin fleet view. *Impact:* a live team's\n  network torn out from under a running instance after upgrade. *Operator action:*\n  after upgrade, review unadopted networks in the fleet view and remove stale bridges\n  by hand.\n- **Per-instance flags exposed through the admin submissions view.** `submissions.provided`\n  stored the raw submitted flag, so a per-team instance flag that was submitted (a\n  team's own correct solve, or another team's via sharing) was echoed verbatim in the\n  admin submissions view. The write path now redacts real per-instance flags, and\n  migration `0004` backfills existing rows. *Impact:* per-team instance flags disclosed\n  to admin-panel viewers. *Operator action:* **REQUIRED awareness** — migration 0004\n  runs automatically on boot, but **any deployment that ran v0.2 has real per-instance\n  flags sitting in `submissions.provided`**, and any such data exported before upgrade\n  should be treated as exposed. Backfill is best-effort: a shared flag whose instance\n  was already destroyed cannot be matched by value; correct solves are always caught, so\n  a team's own flag is never left exposed.\n- **Registration blocked for venues on a shared NAT.** Anonymous sign-up was hard-capped\n  at 5 per hour per client IP, so a venue registering a hundred-plus players from one NAT\n  in the first couple of minutes failed by an order of magnitude. Registration is\n  unauthenticated (nothing to key on but the IP), so the limit is now generous by default\n  (`OSCTF_REGISTER_IP_BURST=500` per `OSCTF_REGISTER_IP_WINDOW=600s`) and configurable;\n  set the burst to 0 to disable, or `OSCTF_REGISTRATION_OPEN=false` to close registration\n  for an invite-only event. *Impact:* availability -- legitimate players unable to sign up\n  (GitHub issue #1). *Operator action:* none for the default; tune `OSCTF_REGISTER_IP_*`\n  for a public-internet deployment.\n- **A sign-in burst could OOM the host (argon2id).** argon2id is memory-hard (measured\n  ~64 MiB per hash); once the register-IP limit above permits a hundred-plus sign-ins from\n  one NAT, unbounded concurrent hashing could allocate **~6.5 GB at once** and OOM a stack\n  sized to the recommended 2 vCPU / 4 GB — turning the issue-#1 fix's clear failure (event\n  dead on arrival) into a harder-to-diagnose one (OOM under load). A semaphore now bounds\n  concurrent argon2id derivations across registration hashing, login verification, and the\n  unknown-email timing burn; the default cap is derived from the host memory limit (¼ RAM ÷\n  64 MiB, clamped 2–64 — e.g. 16 on a 4 GB box, bounding peak hashing memory to ~1 GiB).\n  Requests past the cap queue for up to `OSCTF_PASSWORD_HASH_MAX_WAIT` (5s), then are shed\n  with **503 + Retry-After** rather than allocating. *Impact:* availability -- OOM at event\n  start under a registration/login burst (GitHub issue #3). *Operator action:* none for the\n  default; set `OSCTF_PASSWORD_HASH_CONCURRENCY` explicitly on hosts with an unusual\n  RAM-to-core ratio.\n\n**Minimum security backport set (for a v0.2 deployment).** The freeze, WebSocket, extend,\nsession, registration-limit, hashing-gate, and per-instance-flag fixes apply cleanly on\ntheir own. The\nnetwork-GC fix and\nthe reconcile clock-skew fix ship inside the reconcile-rewrite commit\n(`fix(runtime): reconcile against the DB clock…`) and cannot be separated from it, so\nbackporting either requires that commit (and its fleet-view companion)."
+        },
+        {
+          "heading": "Fixed (reliability)",
+          "body": "- **Reconcile no longer no-ops under clock skew.** Grace is evaluated against the\n  database clock (`clock_timestamp()`, read in the same pass) instead of the app host's\n  clock; a row ahead of the clock is treated as an anomaly (skipped, counted, logged),\n  not ignored. A row still recording its container id is never removed regardless of\n  age, and a team's bridge is not GC'd while that team has a pending or fresh row.\n- **Instance operations no longer serialize behind one slow deploy**, and **leaked host\n  ports are reclaimed.** Per-team locks replace the single scheduler mutex; a stale-row\n  reaper removes pending/error rows (and their reserved ports) older than\n  `OSCTF_INSTANCE_REAP_AFTER`.\n- **Background workers are joined on shutdown** with per-pass timeouts, so an in-flight\n  teardown is not cut off.\n- **WS and REST cannot serve divergent scoreboards.** The hub broadcasts the same\n  `apigen.Scoreboard` wire type the REST endpoint returns. WS frames are delivered in\n  order (hello before any snapshot; phase never reordered against its snapshot) and\n  scoreboard snapshots coalesce per client, bounding a slow client to one pending\n  snapshot."
+        },
+        {
+          "heading": "Added",
+          "body": "- **`instances.flag` unique index** (`0003`) so two live instances can never share a\n  per-instance flag.\n- **Admin fleet view surfaces unresolvable Docker resources.** `AdminInstanceList` gains\n  optional `unadopted` and `unadopted_networks` arrays. **Additive, optional,\n  backward-compatible OpenAPI change.** New metrics: `osctf_unadopted_containers`,\n  `osctf_unadopted_networks`, `osctf_reconcile_actions`, `osctf_reconcile_grace_skipped`,\n  `osctf_reconcile_future_rows_total`, `osctf_ws_rejections_total`,\n  `osctf_ws_readpump_panics_total`."
+        },
+        {
+          "heading": "Tests",
+          "body": "- Fixed the CI selector and lint build-tags so the integration/dockerint tiers actually\n  run (a set of tagged tests, and one file missing its tag, had never executed).\n- A 1260-cell authorization matrix (every route × 7 identities × 4 phases, exact status\n  per cell), enumeration-safety probes (hidden ≡ nonexistent in status/body/timing), a\n  reusable flag-containment scanner (REST/WS/logs/metrics/audit), scoreboard and ws\n  white-box unit tests, and reconcile fault injection over a fake runtime.\n- Hashing-gate concurrency proof: a 12-way registration thundering-herd is bounded to the\n  gate size (peak concurrency ≤ k, memory ≤ k × 64 MiB) while all requests still succeed,\n  plus deterministic shed-when-full (503 + Retry-After) and context-cancel coverage."
+        },
+        {
+          "heading": "Upgrade notes",
+          "body": "- **Historical per-instance flag redaction.** Migration `0004` redacts real per-instance\n  flags left in `submissions.provided` by v0.2 on boot (see Security above). Best-effort;\n  treat any already-exported `submissions.provided` data as exposed.\n- **WebSocket file descriptors.** The global WS cap is clamped to a reserved fraction of\n  `RLIMIT_NOFILE`. For a large public scoreboard, raise the process ulimit and\n  `OSCTF_WS_MAX_CONNS`. See `docs/v0.1/10-deployment.md`.\n- Per-team bridges created before this release carry no `osctf.team_id` label; after\n  upgrade they are never garbage-collected and appear under `unadopted_networks` in the\n  admin fleet view for manual removal once idle. New bridges carry the label and GC\n  normally."
+        },
+        {
+          "heading": "A note on this release's history",
+          "body": "This release was assembled from a large branch as grouped, individually-referenceable\ncommits rather than one squash, so `git log` names each fix. The commits are\nself-consistent and readable in isolation, but were **not** each built or tested in\nisolation — only the release HEAD is green across every tier. Do not `git bisect`\nexpecting every intermediate commit to compile."
+        }
+      ],
+      "line": 216
+    },
+    {
+      "version": "v0.2.0",
+      "slug": "v0-2-0",
+      "title": "Dynamic per-team instances",
+      "unreleased": false,
+      "sections": [
+        {
+          "heading": "",
+          "body": "The feature that sets OSCTF apart from CTFd-class tools: **per-team isolated\nchallenge instances with an in-process scheduler.** Mark a `container` challenge\n`per_team` and each team clicks **Start** to get its own container — its own host\nport, its own unique flag, network-isolated from other teams — while the scheduler\nhandles the whole lifecycle. A v0.1 event (all `shared`/`static`) upgrades in place\nand behaves identically."
+        },
+        {
+          "heading": "Added",
+          "body": "- **Per-team instancing** — `challenges.instancing = shared | per_team`. A\n  per-team challenge is started on demand per team; the participant challenge view\n  gains a Start / Stop / Extend panel with connection info and a live TTL countdown.\n- **Scheduler** — an in-process, tick-driven component that spawns instances on\n  demand, enforces a per-team concurrent quota, expires them on a TTL, lets teams\n  extend up to a maximum lifetime, and tears down all per-team instances at event\n  end. Shared instances are left for post-event practice.\n- **Per-instance dynamic flags** — `challenges.flag_mode = static | per_instance`.\n  A per-instance challenge mints a unique `osctf{…}` flag per team instance,\n  injects it as `FLAG`, and validates submissions against the submitting team's own\n  instance. A team can never solve with another team's flag.\n- **Flag-sharing signal** — submitting a flag that matches a *different* team's\n  per-instance flag records a `flag.shared` audit entry and a metric. Detection\n  only; never revealed to the submitter and never logged with the flag value.\n- **Runtime hardening** (the v0.1-deferred pass) — every deployed container now\n  runs read-only-rootfs with `/tmp` (and declared `writable_paths`) as tmpfs, on a\n  **per-team Docker network**, with egress off (`--internal`) when the challenge\n  opts out. `no-new-privileges`, cap-drop ALL, and resource limits as before.\n- **Admin instances page** — a fleet view of every instance (shared + per-team)\n  with owner, state, port, network, age, expiry, and health, plus destroy-by-id.\n- **Example challenges** — `per-team-web` and `per-team-pwn` (per_team +\n  per_instance) and `hardening-demo` (a read-only-rootfs showcase).\n- **Config** — `OSCTF_INSTANCE_TTL` / `_EXTEND` / `_MAX_TTL`,\n  `OSCTF_TEAM_INSTANCE_QUOTA`, `OSCTF_FLAG_PREFIX`; the challenge host-port range\n  widened to `30000–32767`."
+        },
+        {
+          "heading": "Changed",
+          "body": "- Migration `0002_dynamic_instances` is additive and non-destructive: new nullable\n  columns, owner-aware partial unique indexes replacing the one-instance-per-\n  challenge constraint, and a wider host-port range. Existing rows are unchanged.\n- The API stays `/api/v0`. New endpoints (`POST/DELETE /challenges/{slug}/instance`,\n  `/instance/extend`, `GET /admin/instances`, `DELETE /admin/instances/{id}`) are\n  additive; `getChallenge` gains `instancing`, `flag_mode`, and the caller's\n  instance; challenge authoring gains the new fields (rejected for non-container)."
+        },
+        {
+          "heading": "Security",
+          "body": "- Per-instance flags are secrets from birth: never serialized in any API response\n  (participant or admin), never logged, and never placed in audit metadata or\n  metric labels — enforced by leak-scan tests.\n- Per-team network isolation (internal networks) is verified with a real\n  cross-bridge connection probe in the runtime integration tests."
+        }
+      ],
+      "line": 362
+    },
+    {
+      "version": "v0.1.0",
+      "slug": "v0-1-0",
+      "title": "MVP",
+      "unreleased": false,
+      "sections": [
+        {
+          "heading": "",
+          "body": "The first release: **one person can host a real CTF for ~100 participants on a\nsingle server.** `git clone && docker compose up` yields authentication, teams, a\nchallenge board with seeded examples, flag submission with scoring, a live\nscoreboard, and an admin panel — no cloud account, no license key."
+        },
+        {
+          "heading": "Added",
+          "body": "- **Accounts & sessions** — email/password registration and login (argon2id,\n  Redis-backed revocable sessions), logout, self-serve password change. Login\n  timing uniformity, sliding-window rate limits, and a CSRF origin check.\n- **Teams** — create (captain), join by invite code, leave (captaincy transfers),\n  rename, invite-code regeneration; one team per user; configurable max size.\n- **Event** — a single event window (start/end + optional scoreboard freeze),\n  enforced server-side, with pre/running/ended phases.\n- **Challenges** — admin CRUD for `standard` and `container` kinds; markdown\n  descriptions, categories, difficulties, visibility, optional max attempts;\n  attachments in object storage (MinIO). Participant board and detail with\n  visibility + phase gating; the flag is structurally absent from participant\n  responses.\n- **Scoring** — `static` and `dynamic` (solve-count decay) engines as pure\n  functions behind a `ScoringEngine` interface.\n- **Submissions** — rate-limited, fully logged (every attempt, with IP),\n  constant-time flag comparison, first-correct-per-team, atomic double-solve\n  prevention.\n- **Scoreboard** — computed from ground truth, Redis-cached, with optional\n  freeze; live over a throttled WebSocket with a polling fallback.\n- **Shared challenge instances** — one Docker container per `container`\n  challenge via the `ChallengeRuntime` interface (`DockerRuntime`): resource\n  limits, `no-new-privileges`, dropped capabilities, flag injection, health,\n  logs, reconcile; deploy/restart/destroy from the admin panel.\n- **Admin panel** — dashboard stats, event settings, challenge editor (incl. the\n  instance panel and attachments), user/team management (ban/hide/role/reset),\n  and a filterable submission log with auto-refresh.\n- **Web dashboard** — React 19 + TypeScript SPA (dark/light themes), embedded in\n  the Go binary and served same-origin.\n- **Operations** — `/healthz`, `/readyz`, Prometheus `/metrics`, structured JSON\n  logs with request IDs, an audit log of admin actions, and a one-command\n  compose deployment that migrates and seeds on first boot.\n- **Examples** — 8 seeded challenges across 6 categories (`make examples` builds\n  the 4 container images), doubling as the `challenge.yaml` reference.\n- **Docs** — install, challenge-authoring, and event-running guides;\n  `AGENTS.md`; the full v0.1 build spec under `docs/v0.1/`."
+        },
+        {
+          "heading": "Security notes",
+          "body": "- The platform mounts the host Docker socket to run challenge containers — this\n  is **root-equivalent on the host**. Run events on a dedicated VM. Shared Docker\n  isolation is unsuitable for kernel-level or destructive pwn challenges (per-team\n  instances and stronger isolation land in v0.2).\n- Dependency audit at release: `golang.org/x/text` and `docker/docker` bumped to\n  patched versions. Remaining advisories are not exploitable in this deployment:\n  the `docker/docker` CVEs with no upstream fix sit behind the already-dominant\n  socket-mount risk; the React Router advisory affects RSC/framework mode, which\n  this client-side SPA does not use; the `js-yaml` advisory is in build-time\n  tooling only. Build the production image with a current Go toolchain to pick up\n  `crypto/tls` fixes."
+        },
+        {
+          "heading": "Known limitations (deferred to later versions)",
+          "body": "- Per-team/per-user instances and a scheduler (v0.2).\n- Clearing a nullable challenge field via `PATCH` (send a value or leave it out).\n- Manual scoreboard point adjustments (documented workaround in the event guide).\n- Registration is rate-limited to 5/hour per IP; events behind a shared NAT\n  should set `OSCTF_TRUST_PROXY` or pre-register."
+        },
+        {
+          "heading": "License",
+          "body": "Released under the [Apache License 2.0](LICENSE)."
+        }
+      ],
+      "line": 417
+    }
+  ],
+  "latest": "v0.2.4",
+  "releaseCount": 6
+}

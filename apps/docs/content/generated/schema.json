@@ -1,0 +1,1301 @@
+{
+  "sources": [
+    "internal/db/migrations/0001_init.sql",
+    "internal/db/migrations/0002_dynamic_instances.sql",
+    "internal/db/migrations/0003_instances_flag_unique.sql",
+    "internal/db/migrations/0004_redact_historical_provided_flags.sql",
+    "internal/db/migrations/0005_challenge_type.sql",
+    "internal/db/migrations/0006_api_tokens.sql",
+    "internal/db/migrations/0007_plugin_scoring.sql",
+    "internal/db/migrations/0008_challenge_type_config.sql",
+    "internal/db/migrations/0009_auth_identities.sql"
+  ],
+  "tables": [
+    {
+      "name": "api_tokens",
+      "since": "internal/db/migrations/0006_api_tokens.sql",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "notNull": false,
+          "default": null,
+          "check": null,
+          "since": "internal/db/migrations/0006_api_tokens.sql"
+        },
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "notNull": true,
+          "default": null,
+          "check": null,
+          "since": "internal/db/migrations/0006_api_tokens.sql"
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "notNull": true,
+          "default": null,
+          "check": null,
+          "since": "internal/db/migrations/0006_api_tokens.sql"
+        },
+        {
+          "name": "token_hash",
+          "type": "text",
+          "notNull": true,
+          "default": null,
+          "check": null,
+          "since": "internal/db/migrations/0006_api_tokens.sql"
+        },
+        {
+          "name": "prefix",
+          "type": "text",
+          "notNull": true,
+          "default": null,
+          "check": null,
+          "since": "internal/db/migrations/0006_api_tokens.sql"
+        },
+        {
+          "name": "scopes",
+          "type": "text[]",
+          "notNull": true,
+          "default": "'{}'",
+          "check": null,
+          "since": "internal/db/migrations/0006_api_tokens.sql"
+        },
+        {
+          "name": "last_used_at",
+          "type": "timestamptz",
+          "notNull": false,
+          "default": null,
+          "check": null,
+          "since": "internal/db/migrations/0006_api_tokens.sql"
+        },
+        {
+          "name": "expires_at",
+          "type": "timestamptz",
+          "notNull": false,
+          "default": null,
+          "check": null,
+          "since": "internal/db/migrations/0006_api_tokens.sql"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "notNull": true,
+          "default": "now()",
+          "check": null,
+          "since": "internal/db/migrations/0006_api_tokens.sql"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "uq_api_tokens_hash",
+          "table": "api_tokens",
+          "kind": "unique",
+          "definition": "UNIQUE (token_hash)",
+          "since": "internal/db/migrations/0006_api_tokens.sql"
+        }
+      ]
+    },
+    {
+      "name": "audit_log",
+      "since": "internal/db/migrations/0001_init.sql",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "notNull": false,
+          "default": null,
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "actor_id",
+          "type": "uuid",
+          "notNull": false,
+          "default": null,
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "action",
+          "type": "text",
+          "notNull": true,
+          "default": null,
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "subject_type",
+          "type": "text",
+          "notNull": true,
+          "default": null,
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "subject_id",
+          "type": "text",
+          "notNull": true,
+          "default": null,
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "meta",
+          "type": "jsonb",
+          "notNull": true,
+          "default": "'{}'",
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "notNull": true,
+          "default": "now()",
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        }
+      ],
+      "constraints": []
+    },
+    {
+      "name": "auth_identities",
+      "since": "internal/db/migrations/0009_auth_identities.sql",
+      "columns": [
+        {
+          "name": "provider",
+          "type": "text",
+          "notNull": true,
+          "default": null,
+          "check": null,
+          "since": "internal/db/migrations/0009_auth_identities.sql"
+        },
+        {
+          "name": "subject",
+          "type": "text",
+          "notNull": true,
+          "default": null,
+          "check": null,
+          "since": "internal/db/migrations/0009_auth_identities.sql"
+        },
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "notNull": true,
+          "default": null,
+          "check": null,
+          "since": "internal/db/migrations/0009_auth_identities.sql"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "notNull": true,
+          "default": "now()",
+          "check": null,
+          "since": "internal/db/migrations/0009_auth_identities.sql"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "auth_identities_0_primary_key",
+          "table": "auth_identities",
+          "kind": "primary key",
+          "definition": "PRIMARY KEY (provider, subject)",
+          "since": "internal/db/migrations/0009_auth_identities.sql"
+        }
+      ]
+    },
+    {
+      "name": "challenge_attachments",
+      "since": "internal/db/migrations/0001_init.sql",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "notNull": false,
+          "default": null,
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "challenge_id",
+          "type": "uuid",
+          "notNull": true,
+          "default": null,
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "filename",
+          "type": "text",
+          "notNull": true,
+          "default": null,
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "size_bytes",
+          "type": "bigint",
+          "notNull": true,
+          "default": null,
+          "check": "size_bytes >= 0",
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "content_type",
+          "type": "text",
+          "notNull": true,
+          "default": "'application/octet-stream'",
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "object_key",
+          "type": "text",
+          "notNull": true,
+          "default": null,
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "notNull": true,
+          "default": "now()",
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "uq_attachments_challenge_filename",
+          "table": "challenge_attachments",
+          "kind": "unique",
+          "definition": "UNIQUE (challenge_id, filename)",
+          "since": "internal/db/migrations/0001_init.sql"
+        }
+      ]
+    },
+    {
+      "name": "challenges",
+      "since": "internal/db/migrations/0001_init.sql",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "notNull": false,
+          "default": null,
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "slug",
+          "type": "text",
+          "notNull": true,
+          "default": null,
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "title",
+          "type": "text",
+          "notNull": true,
+          "default": null,
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "category",
+          "type": "text",
+          "notNull": true,
+          "default": null,
+          "check": "category IN ('web','pwn','crypto','rev','forensics','misc')",
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "notNull": true,
+          "default": "''",
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "difficulty",
+          "type": "text",
+          "notNull": false,
+          "default": null,
+          "check": "difficulty IN ('intro','easy','medium','hard','insane')",
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "kind",
+          "type": "text",
+          "notNull": true,
+          "default": "'standard'",
+          "check": "kind IN ('standard','container')",
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "flag",
+          "type": "text",
+          "notNull": true,
+          "default": null,
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "flag_case_insensitive",
+          "type": "boolean",
+          "notNull": true,
+          "default": "false",
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "scoring",
+          "type": "text",
+          "notNull": true,
+          "default": "'dynamic'",
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "points_initial",
+          "type": "integer",
+          "notNull": true,
+          "default": null,
+          "check": "points_initial > 0",
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "points_min",
+          "type": "integer",
+          "notNull": false,
+          "default": null,
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "decay",
+          "type": "integer",
+          "notNull": false,
+          "default": null,
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "max_attempts",
+          "type": "integer",
+          "notNull": false,
+          "default": null,
+          "check": "max_attempts IS NULL OR max_attempts > 0",
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "visible",
+          "type": "boolean",
+          "notNull": true,
+          "default": "false",
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "image",
+          "type": "text",
+          "notNull": false,
+          "default": null,
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "internal_port",
+          "type": "integer",
+          "notNull": false,
+          "default": null,
+          "check": "internal_port IS NULL OR internal_port BETWEEN 1 AND 65535",
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "mem_limit_mb",
+          "type": "integer",
+          "notNull": true,
+          "default": "256",
+          "check": "mem_limit_mb BETWEEN 16 AND 8192",
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "cpu_millis",
+          "type": "integer",
+          "notNull": true,
+          "default": "500",
+          "check": "cpu_millis BETWEEN 100 AND 8000",
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "container_env",
+          "type": "jsonb",
+          "notNull": true,
+          "default": "'{}'",
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "connection_template",
+          "type": "text",
+          "notNull": false,
+          "default": null,
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "notNull": true,
+          "default": "now()",
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "notNull": true,
+          "default": "now()",
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "instancing",
+          "type": "text",
+          "notNull": true,
+          "default": "'shared'",
+          "check": "instancing IN ('shared','per_team')",
+          "since": "internal/db/migrations/0002_dynamic_instances.sql"
+        },
+        {
+          "name": "flag_mode",
+          "type": "text",
+          "notNull": true,
+          "default": "'static'",
+          "check": "flag_mode IN ('static','per_instance')",
+          "since": "internal/db/migrations/0002_dynamic_instances.sql"
+        },
+        {
+          "name": "instance_ttl_seconds",
+          "type": "integer",
+          "notNull": false,
+          "default": null,
+          "check": "instance_ttl_seconds IS NULL OR instance_ttl_seconds >= 0",
+          "since": "internal/db/migrations/0002_dynamic_instances.sql"
+        },
+        {
+          "name": "egress",
+          "type": "boolean",
+          "notNull": true,
+          "default": "true",
+          "check": null,
+          "since": "internal/db/migrations/0002_dynamic_instances.sql"
+        },
+        {
+          "name": "writable_paths",
+          "type": "jsonb",
+          "notNull": true,
+          "default": "'[]'",
+          "check": null,
+          "since": "internal/db/migrations/0002_dynamic_instances.sql"
+        },
+        {
+          "name": "type",
+          "type": "text",
+          "notNull": true,
+          "default": "'standard'",
+          "check": null,
+          "since": "internal/db/migrations/0005_challenge_type.sql"
+        },
+        {
+          "name": "type_config",
+          "type": "jsonb",
+          "notNull": true,
+          "default": "'{}'",
+          "check": null,
+          "since": "internal/db/migrations/0008_challenge_type_config.sql"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "uq_challenges_slug",
+          "table": "challenges",
+          "kind": "unique",
+          "definition": "UNIQUE (slug)",
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "chk_challenges_dynamic_fields",
+          "table": "challenges",
+          "kind": "check",
+          "definition": "CHECK ( scoring <> 'dynamic' OR (points_min IS NOT NULL AND decay IS NOT NULL AND points_min > 0 AND points_min <= points_initial AND decay > 0))",
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "chk_challenges_container_fields",
+          "table": "challenges",
+          "kind": "check",
+          "definition": "CHECK ( kind <> 'container' OR (image IS NOT NULL AND internal_port IS NOT NULL))",
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "chk_challenges_instancing_kind",
+          "table": "challenges",
+          "kind": "check",
+          "definition": "CHECK ( kind = 'container' OR (instancing = 'shared' AND flag_mode = 'static' AND instance_ttl_seconds IS NULL AND egress = true AND writable_paths = '[]'::jsonb))",
+          "since": "internal/db/migrations/0002_dynamic_instances.sql"
+        }
+      ]
+    },
+    {
+      "name": "events",
+      "since": "internal/db/migrations/0001_init.sql",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "notNull": false,
+          "default": null,
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "notNull": true,
+          "default": null,
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "notNull": true,
+          "default": "''",
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "starts_at",
+          "type": "timestamptz",
+          "notNull": true,
+          "default": null,
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "ends_at",
+          "type": "timestamptz",
+          "notNull": true,
+          "default": null,
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "freeze_at",
+          "type": "timestamptz",
+          "notNull": false,
+          "default": null,
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "notNull": true,
+          "default": "now()",
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "notNull": true,
+          "default": "now()",
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "chk_events_window",
+          "table": "events",
+          "kind": "check",
+          "definition": "CHECK (starts_at < ends_at)",
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "chk_events_freeze",
+          "table": "events",
+          "kind": "check",
+          "definition": "CHECK (freeze_at IS NULL OR (freeze_at > starts_at AND freeze_at <= ends_at))",
+          "since": "internal/db/migrations/0001_init.sql"
+        }
+      ]
+    },
+    {
+      "name": "instances",
+      "since": "internal/db/migrations/0001_init.sql",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "notNull": false,
+          "default": null,
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "challenge_id",
+          "type": "uuid",
+          "notNull": true,
+          "default": null,
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "state",
+          "type": "text",
+          "notNull": true,
+          "default": null,
+          "check": "state IN ('pending','starting','running','unhealthy','stopped','error','lost')",
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "container_id",
+          "type": "text",
+          "notNull": false,
+          "default": null,
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "host_port",
+          "type": "integer",
+          "notNull": false,
+          "default": null,
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "error",
+          "type": "text",
+          "notNull": false,
+          "default": null,
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "started_at",
+          "type": "timestamptz",
+          "notNull": false,
+          "default": null,
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "last_health_at",
+          "type": "timestamptz",
+          "notNull": false,
+          "default": null,
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "notNull": true,
+          "default": "now()",
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "notNull": true,
+          "default": "now()",
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "team_id",
+          "type": "uuid",
+          "notNull": false,
+          "default": null,
+          "check": null,
+          "since": "internal/db/migrations/0002_dynamic_instances.sql"
+        },
+        {
+          "name": "flag",
+          "type": "text",
+          "notNull": false,
+          "default": null,
+          "check": null,
+          "since": "internal/db/migrations/0002_dynamic_instances.sql"
+        },
+        {
+          "name": "expires_at",
+          "type": "timestamptz",
+          "notNull": false,
+          "default": null,
+          "check": null,
+          "since": "internal/db/migrations/0002_dynamic_instances.sql"
+        },
+        {
+          "name": "network",
+          "type": "text",
+          "notNull": false,
+          "default": null,
+          "check": null,
+          "since": "internal/db/migrations/0002_dynamic_instances.sql"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "uq_instances_host_port",
+          "table": "instances",
+          "kind": "unique",
+          "definition": "UNIQUE (host_port)",
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "chk_instances_host_port_range",
+          "table": "instances",
+          "kind": "check",
+          "definition": "CHECK (host_port IS NULL OR host_port BETWEEN 30000 AND 32767)",
+          "since": "internal/db/migrations/0002_dynamic_instances.sql"
+        }
+      ]
+    },
+    {
+      "name": "submissions",
+      "since": "internal/db/migrations/0001_init.sql",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "notNull": false,
+          "default": null,
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "challenge_id",
+          "type": "uuid",
+          "notNull": true,
+          "default": null,
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "team_id",
+          "type": "uuid",
+          "notNull": true,
+          "default": null,
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "notNull": true,
+          "default": null,
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "provided",
+          "type": "text",
+          "notNull": true,
+          "default": null,
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "correct",
+          "type": "boolean",
+          "notNull": true,
+          "default": null,
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "ip",
+          "type": "inet",
+          "notNull": false,
+          "default": null,
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "notNull": true,
+          "default": "now()",
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "scored_value",
+          "type": "integer",
+          "notNull": false,
+          "default": null,
+          "check": null,
+          "since": "internal/db/migrations/0007_plugin_scoring.sql"
+        },
+        {
+          "name": "scored_by",
+          "type": "text",
+          "notNull": false,
+          "default": null,
+          "check": null,
+          "since": "internal/db/migrations/0007_plugin_scoring.sql"
+        }
+      ],
+      "constraints": []
+    },
+    {
+      "name": "team_members",
+      "since": "internal/db/migrations/0001_init.sql",
+      "columns": [
+        {
+          "name": "team_id",
+          "type": "uuid",
+          "notNull": true,
+          "default": null,
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "notNull": true,
+          "default": null,
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "joined_at",
+          "type": "timestamptz",
+          "notNull": true,
+          "default": "now()",
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "team_members_0_primary_key",
+          "table": "team_members",
+          "kind": "primary key",
+          "definition": "PRIMARY KEY (team_id, user_id)",
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "uq_team_members_user",
+          "table": "team_members",
+          "kind": "unique",
+          "definition": "UNIQUE (user_id)",
+          "since": "internal/db/migrations/0001_init.sql"
+        }
+      ]
+    },
+    {
+      "name": "teams",
+      "since": "internal/db/migrations/0001_init.sql",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "notNull": false,
+          "default": null,
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "name",
+          "type": "citext",
+          "notNull": true,
+          "default": null,
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "invite_code",
+          "type": "text",
+          "notNull": true,
+          "default": null,
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "captain_id",
+          "type": "uuid",
+          "notNull": true,
+          "default": null,
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "banned",
+          "type": "boolean",
+          "notNull": true,
+          "default": "false",
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "hidden",
+          "type": "boolean",
+          "notNull": true,
+          "default": "false",
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "notNull": true,
+          "default": "now()",
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "notNull": true,
+          "default": "now()",
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "uq_teams_name",
+          "table": "teams",
+          "kind": "unique",
+          "definition": "UNIQUE (name)",
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "uq_teams_invite_code",
+          "table": "teams",
+          "kind": "unique",
+          "definition": "UNIQUE (invite_code)",
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "chk_teams_name_len",
+          "table": "teams",
+          "kind": "check",
+          "definition": "CHECK (char_length(name) BETWEEN 3 AND 48)",
+          "since": "internal/db/migrations/0001_init.sql"
+        }
+      ]
+    },
+    {
+      "name": "users",
+      "since": "internal/db/migrations/0001_init.sql",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "notNull": false,
+          "default": null,
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "username",
+          "type": "citext",
+          "notNull": true,
+          "default": null,
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "email",
+          "type": "citext",
+          "notNull": true,
+          "default": null,
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "password_hash",
+          "type": "text",
+          "notNull": true,
+          "default": null,
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "role",
+          "type": "text",
+          "notNull": true,
+          "default": "'user'",
+          "check": "role IN ('user','admin')",
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "banned",
+          "type": "boolean",
+          "notNull": true,
+          "default": "false",
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "hidden",
+          "type": "boolean",
+          "notNull": true,
+          "default": "false",
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "notNull": true,
+          "default": "now()",
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "notNull": true,
+          "default": "now()",
+          "check": null,
+          "since": "internal/db/migrations/0001_init.sql"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "uq_users_username",
+          "table": "users",
+          "kind": "unique",
+          "definition": "UNIQUE (username)",
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "uq_users_email",
+          "table": "users",
+          "kind": "unique",
+          "definition": "UNIQUE (email)",
+          "since": "internal/db/migrations/0001_init.sql"
+        },
+        {
+          "name": "chk_users_username_len",
+          "table": "users",
+          "kind": "check",
+          "definition": "CHECK (char_length(username) BETWEEN 3 AND 32)",
+          "since": "internal/db/migrations/0001_init.sql"
+        }
+      ]
+    }
+  ],
+  "enums": [
+    {
+      "table": "challenges",
+      "column": "category",
+      "values": [
+        "web",
+        "pwn",
+        "crypto",
+        "rev",
+        "forensics",
+        "misc"
+      ],
+      "since": "internal/db/migrations/0001_init.sql"
+    },
+    {
+      "table": "challenges",
+      "column": "difficulty",
+      "values": [
+        "intro",
+        "easy",
+        "medium",
+        "hard",
+        "insane"
+      ],
+      "since": "internal/db/migrations/0001_init.sql"
+    },
+    {
+      "table": "challenges",
+      "column": "flag_mode",
+      "values": [
+        "static",
+        "per_instance"
+      ],
+      "since": "internal/db/migrations/0002_dynamic_instances.sql"
+    },
+    {
+      "table": "challenges",
+      "column": "instancing",
+      "values": [
+        "shared",
+        "per_team"
+      ],
+      "since": "internal/db/migrations/0002_dynamic_instances.sql"
+    },
+    {
+      "table": "challenges",
+      "column": "kind",
+      "values": [
+        "standard",
+        "container"
+      ],
+      "since": "internal/db/migrations/0001_init.sql"
+    },
+    {
+      "table": "instances",
+      "column": "state",
+      "values": [
+        "pending",
+        "starting",
+        "running",
+        "unhealthy",
+        "stopped",
+        "error",
+        "lost"
+      ],
+      "since": "internal/db/migrations/0001_init.sql"
+    },
+    {
+      "table": "users",
+      "column": "role",
+      "values": [
+        "user",
+        "admin"
+      ],
+      "since": "internal/db/migrations/0001_init.sql"
+    }
+  ],
+  "ranges": [
+    {
+      "table": "challenges",
+      "column": "cpu_millis",
+      "min": 100,
+      "max": 8000,
+      "default": "500",
+      "since": "internal/db/migrations/0001_init.sql"
+    },
+    {
+      "table": "challenges",
+      "column": "internal_port",
+      "min": 1,
+      "max": 65535,
+      "default": null,
+      "since": "internal/db/migrations/0001_init.sql"
+    },
+    {
+      "table": "challenges",
+      "column": "mem_limit_mb",
+      "min": 16,
+      "max": 8192,
+      "default": "256",
+      "since": "internal/db/migrations/0001_init.sql"
+    },
+    {
+      "table": "instances",
+      "column": "host_port",
+      "min": 30000,
+      "max": 32767,
+      "default": null,
+      "since": "internal/db/migrations/0002_dynamic_instances.sql"
+    },
+    {
+      "table": "teams",
+      "column": "char_length",
+      "min": 3,
+      "max": 48,
+      "default": null,
+      "since": "internal/db/migrations/0001_init.sql"
+    },
+    {
+      "table": "users",
+      "column": "char_length",
+      "min": 3,
+      "max": 32,
+      "default": null,
+      "since": "internal/db/migrations/0001_init.sql"
+    }
+  ],
+  "checks": [
+    {
+      "table": "challenge_attachments",
+      "name": "challenge_attachments_size_bytes_check",
+      "definition": "size_bytes >= 0",
+      "since": "internal/db/migrations/0001_init.sql"
+    },
+    {
+      "table": "challenges",
+      "name": "challenges_instance_ttl_seconds_check",
+      "definition": "instance_ttl_seconds IS NULL OR instance_ttl_seconds >= 0",
+      "since": "internal/db/migrations/0002_dynamic_instances.sql"
+    },
+    {
+      "table": "challenges",
+      "name": "challenges_max_attempts_check",
+      "definition": "max_attempts IS NULL OR max_attempts > 0",
+      "since": "internal/db/migrations/0001_init.sql"
+    },
+    {
+      "table": "challenges",
+      "name": "challenges_points_initial_check",
+      "definition": "points_initial > 0",
+      "since": "internal/db/migrations/0001_init.sql"
+    },
+    {
+      "table": "challenges",
+      "name": "chk_challenges_container_fields",
+      "definition": "kind <> 'container' OR (image IS NOT NULL AND internal_port IS NOT NULL)",
+      "since": "internal/db/migrations/0001_init.sql"
+    },
+    {
+      "table": "challenges",
+      "name": "chk_challenges_dynamic_fields",
+      "definition": "scoring <> 'dynamic' OR (points_min IS NOT NULL AND decay IS NOT NULL AND points_min > 0 AND points_min <= points_initial AND decay > 0)",
+      "since": "internal/db/migrations/0001_init.sql"
+    },
+    {
+      "table": "challenges",
+      "name": "chk_challenges_instancing_kind",
+      "definition": "kind = 'container' OR (instancing = 'shared' AND flag_mode = 'static' AND instance_ttl_seconds IS NULL AND egress = true AND writable_paths = '[]'::jsonb)",
+      "since": "internal/db/migrations/0002_dynamic_instances.sql"
+    },
+    {
+      "table": "events",
+      "name": "chk_events_freeze",
+      "definition": "freeze_at IS NULL OR (freeze_at > starts_at AND freeze_at <= ends_at)",
+      "since": "internal/db/migrations/0001_init.sql"
+    },
+    {
+      "table": "events",
+      "name": "chk_events_window",
+      "definition": "starts_at < ends_at",
+      "since": "internal/db/migrations/0001_init.sql"
+    }
+  ],
+  "runtimeValidated": [
+    {
+      "table": "challenges",
+      "column": "scoring",
+      "note": "0007 drops challenges_scoring_check so a scoring plugin can register a new mode. Validation happens at write time against the live registry instead."
+    },
+    {
+      "table": "challenges",
+      "column": "type",
+      "note": "The set of valid challenge types is the runtime plugin registry, not a fixed list. 0005 declines to add a CHECK for exactly this reason."
+    }
+  ]
+}

@@ -1,0 +1,503 @@
+{
+  "source": "internal/plugin/proto/plugin.proto",
+  "proto": {
+    "package": "osctf.plugin.v1",
+    "services": [
+      {
+        "name": "Auth",
+        "rpcs": [
+          {
+            "name": "Info",
+            "input": "InfoRequest",
+            "output": "InfoResponse",
+            "comment": "",
+            "line": 46
+          },
+          {
+            "name": "Authenticate",
+            "input": "AuthenticateRequest",
+            "output": "Identity",
+            "comment": "capability \"password\"",
+            "line": 47
+          },
+          {
+            "name": "Begin",
+            "input": "BeginRequest",
+            "output": "BeginResponse",
+            "comment": "capability \"redirect\"",
+            "line": 48
+          },
+          {
+            "name": "Complete",
+            "input": "CompleteRequest",
+            "output": "Identity",
+            "comment": "capability \"redirect\"",
+            "line": 49
+          }
+        ],
+        "comment": "------------------------------------------------------------------ Auth",
+        "line": 45
+      },
+      {
+        "name": "Scoring",
+        "rpcs": [
+          {
+            "name": "Info",
+            "input": "InfoRequest",
+            "output": "InfoResponse",
+            "comment": "",
+            "line": 86
+          },
+          {
+            "name": "Value",
+            "input": "ScoreRequest",
+            "output": "ScoreResponse",
+            "comment": "pure, deterministic",
+            "line": 87
+          }
+        ],
+        "comment": "------------------------------------------------------------------ Scoring",
+        "line": 85
+      },
+      {
+        "name": "Notification",
+        "rpcs": [
+          {
+            "name": "Info",
+            "input": "InfoRequest",
+            "output": "InfoResponse",
+            "comment": "",
+            "line": 100
+          },
+          {
+            "name": "Subscriptions",
+            "input": "InfoRequest",
+            "output": "SubscriptionList",
+            "comment": "which events it wants",
+            "line": 101
+          },
+          {
+            "name": "Notify",
+            "input": "Event",
+            "output": "NotifyAck",
+            "comment": "fire-and-forget",
+            "line": 102
+          }
+        ],
+        "comment": "------------------------------------------------------------------ Notification",
+        "line": 99
+      },
+      {
+        "name": "ChallengeType",
+        "rpcs": [
+          {
+            "name": "Info",
+            "input": "InfoRequest",
+            "output": "InfoResponse",
+            "comment": "",
+            "line": 115
+          },
+          {
+            "name": "ValidateConfig",
+            "input": "ValidateRequest",
+            "output": "ValidateResponse",
+            "comment": "author-time",
+            "line": 116
+          },
+          {
+            "name": "CheckFlag",
+            "input": "CheckRequest",
+            "output": "CheckResponse",
+            "comment": "capability \"check\"",
+            "line": 117
+          }
+        ],
+        "comment": "------------------------------------------------------------------ ChallengeType",
+        "line": 114
+      }
+    ],
+    "messages": [
+      {
+        "name": "InfoRequest",
+        "fields": [],
+        "comment": "Info is served by every plugin and read at load time.",
+        "line": 35
+      },
+      {
+        "name": "InfoResponse",
+        "fields": [
+          {
+            "name": "name",
+            "type": "string",
+            "number": 1,
+            "repeated": false,
+            "comment": "must match the manifest name"
+          },
+          {
+            "name": "type",
+            "type": "PluginType",
+            "number": 2,
+            "repeated": false,
+            "comment": ""
+          },
+          {
+            "name": "abi",
+            "type": "string",
+            "number": 3,
+            "repeated": false,
+            "comment": "\"1.<minor>\""
+          },
+          {
+            "name": "version",
+            "type": "string",
+            "number": 4,
+            "repeated": false,
+            "comment": "the plugin's own semver, for display"
+          },
+          {
+            "name": "capabilities",
+            "type": "string",
+            "number": 5,
+            "repeated": true,
+            "comment": "optional feature flags within the type (e.g. \"password\")"
+          }
+        ],
+        "comment": "",
+        "line": 36
+      },
+      {
+        "name": "AuthenticateRequest",
+        "fields": [
+          {
+            "name": "identifier",
+            "type": "string",
+            "number": 1,
+            "repeated": false,
+            "comment": ""
+          },
+          {
+            "name": "secret",
+            "type": "string",
+            "number": 2,
+            "repeated": false,
+            "comment": ""
+          }
+        ],
+        "comment": "",
+        "line": 52
+      },
+      {
+        "name": "BeginRequest",
+        "fields": [
+          {
+            "name": "redirect_uri",
+            "type": "string",
+            "number": 1,
+            "repeated": false,
+            "comment": ""
+          }
+        ],
+        "comment": "",
+        "line": 58
+      },
+      {
+        "name": "BeginResponse",
+        "fields": [
+          {
+            "name": "authorize_url",
+            "type": "string",
+            "number": 1,
+            "repeated": false,
+            "comment": ""
+          },
+          {
+            "name": "state",
+            "type": "string",
+            "number": 2,
+            "repeated": false,
+            "comment": ""
+          }
+        ],
+        "comment": "",
+        "line": 59
+      },
+      {
+        "name": "CompleteRequest",
+        "fields": [
+          {
+            "name": "params",
+            "type": "map<string,string>",
+            "number": 1,
+            "repeated": false,
+            "comment": "callback query params"
+          },
+          {
+            "name": "state",
+            "type": "string",
+            "number": 2,
+            "repeated": false,
+            "comment": ""
+          }
+        ],
+        "comment": "",
+        "line": 63
+      },
+      {
+        "name": "Identity",
+        "fields": [
+          {
+            "name": "subject",
+            "type": "string",
+            "number": 1,
+            "repeated": false,
+            "comment": "stable IdP-unique id"
+          },
+          {
+            "name": "email",
+            "type": "string",
+            "number": 2,
+            "repeated": false,
+            "comment": ""
+          },
+          {
+            "name": "username",
+            "type": "string",
+            "number": 3,
+            "repeated": false,
+            "comment": "suggested handle"
+          },
+          {
+            "name": "claims",
+            "type": "map<string,string>",
+            "number": 4,
+            "repeated": false,
+            "comment": ""
+          },
+          {
+            "name": "email_verified",
+            "type": "bool",
+            "number": 5,
+            "repeated": false,
+            "comment": ""
+          }
+        ],
+        "comment": "The external identity the plugin vouches for. `email` is the plugin's OUTPUT (its knowledge of the subject, for host-side provisioning) — not host-provided PII. The host maps subject -> local user, then issues its OWN session.",
+        "line": 70
+      },
+      {
+        "name": "ScoreRequest",
+        "fields": [
+          {
+            "name": "initial",
+            "type": "int32",
+            "number": 1,
+            "repeated": false,
+            "comment": ""
+          },
+          {
+            "name": "min",
+            "type": "int32",
+            "number": 2,
+            "repeated": false,
+            "comment": ""
+          },
+          {
+            "name": "decay",
+            "type": "int32",
+            "number": 3,
+            "repeated": false,
+            "comment": ""
+          },
+          {
+            "name": "solves",
+            "type": "int32",
+            "number": 4,
+            "repeated": false,
+            "comment": ""
+          },
+          {
+            "name": "params",
+            "type": "map<string,string>",
+            "number": 5,
+            "repeated": false,
+            "comment": "extra curve knobs, from config"
+          }
+        ],
+        "comment": "",
+        "line": 89
+      },
+      {
+        "name": "ScoreResponse",
+        "fields": [
+          {
+            "name": "value",
+            "type": "int32",
+            "number": 1,
+            "repeated": false,
+            "comment": ""
+          }
+        ],
+        "comment": "",
+        "line": 96
+      },
+      {
+        "name": "SubscriptionList",
+        "fields": [
+          {
+            "name": "event_names",
+            "type": "string",
+            "number": 1,
+            "repeated": true,
+            "comment": ""
+          }
+        ],
+        "comment": "",
+        "line": 104
+      },
+      {
+        "name": "Event",
+        "fields": [
+          {
+            "name": "name",
+            "type": "string",
+            "number": 1,
+            "repeated": false,
+            "comment": "\"challenge.solved\""
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "number": 2,
+            "repeated": false,
+            "comment": "unique event id (dedup)"
+          },
+          {
+            "name": "occurred_at",
+            "type": "string",
+            "number": 3,
+            "repeated": false,
+            "comment": "RFC3339"
+          },
+          {
+            "name": "data",
+            "type": "map<string,string>",
+            "number": 4,
+            "repeated": false,
+            "comment": "flat, non-secret AND non-PII"
+          }
+        ],
+        "comment": "",
+        "line": 105
+      },
+      {
+        "name": "NotifyAck",
+        "fields": [
+          {
+            "name": "handled",
+            "type": "bool",
+            "number": 1,
+            "repeated": false,
+            "comment": ""
+          }
+        ],
+        "comment": "",
+        "line": 111
+      },
+      {
+        "name": "ValidateRequest",
+        "fields": [
+          {
+            "name": "config",
+            "type": "map<string,string>",
+            "number": 1,
+            "repeated": false,
+            "comment": ""
+          }
+        ],
+        "comment": "",
+        "line": 119
+      },
+      {
+        "name": "ValidateResponse",
+        "fields": [
+          {
+            "name": "ok",
+            "type": "bool",
+            "number": 1,
+            "repeated": false,
+            "comment": ""
+          },
+          {
+            "name": "field_errors",
+            "type": "map<string,string>",
+            "number": 2,
+            "repeated": false,
+            "comment": ""
+          },
+          {
+            "name": "normalized",
+            "type": "map<string,string>",
+            "number": 3,
+            "repeated": false,
+            "comment": ""
+          }
+        ],
+        "comment": "",
+        "line": 120
+      },
+      {
+        "name": "CheckRequest",
+        "fields": [
+          {
+            "name": "submitted",
+            "type": "string",
+            "number": 1,
+            "repeated": false,
+            "comment": "the user's guess (never the flag)"
+          },
+          {
+            "name": "config",
+            "type": "map<string,string>",
+            "number": 2,
+            "repeated": false,
+            "comment": "author config (host injects no flag)"
+          },
+          {
+            "name": "instance",
+            "type": "map<string,string>",
+            "number": 3,
+            "repeated": false,
+            "comment": "per-instance metadata (no flag)"
+          }
+        ],
+        "comment": "",
+        "line": 125
+      },
+      {
+        "name": "CheckResponse",
+        "fields": [
+          {
+            "name": "correct",
+            "type": "bool",
+            "number": 1,
+            "repeated": false,
+            "comment": ""
+          }
+        ],
+        "comment": "",
+        "line": 130
+      }
+    ]
+  },
+  "wiredTypes": [
+    "auth",
+    "challenge_type",
+    "notification",
+    "scoring"
+  ],
+  "capabilities": [
+    "check",
+    "password",
+    "redirect"
+  ]
+}

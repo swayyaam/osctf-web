@@ -1,0 +1,432 @@
+{
+  "sources": [
+    "internal/**/*.go"
+  ],
+  "metrics": [
+    {
+      "name": "osctf_expiry_last_success_timestamp_seconds",
+      "kind": "Gauge",
+      "vector": false,
+      "labels": [],
+      "help": "Unix time the TTL-expiry pass last completed.",
+      "variable": "ExpiryLastSuccess",
+      "file": "internal/metrics/metrics.go",
+      "line": 151
+    },
+    {
+      "name": "osctf_flag_sharing_signals_total",
+      "kind": "Counter",
+      "vector": false,
+      "labels": [],
+      "help": "Flag-sharing signals raised (another team's per-instance flag submitted).",
+      "variable": "FlagSharingSignals",
+      "file": "internal/metrics/metrics.go",
+      "line": 106
+    },
+    {
+      "name": "osctf_http_request_duration_seconds",
+      "kind": "Histogram",
+      "vector": true,
+      "labels": [
+        "route",
+        "method"
+      ],
+      "help": "HTTP request duration in seconds by route and method.",
+      "variable": "HTTPDuration",
+      "file": "internal/metrics/metrics.go",
+      "line": 27
+    },
+    {
+      "name": "osctf_http_requests_total",
+      "kind": "Counter",
+      "vector": true,
+      "labels": [
+        "route",
+        "method",
+        "status"
+      ],
+      "help": "Total HTTP requests by route, method, and status.",
+      "variable": "HTTPRequests",
+      "file": "internal/metrics/metrics.go",
+      "line": 21
+    },
+    {
+      "name": "osctf_instance_cleanups_total",
+      "kind": "Counter",
+      "vector": true,
+      "labels": [
+        "reason"
+      ],
+      "help": "Per-team instances destroyed, by reason.",
+      "variable": "InstanceCleanups",
+      "file": "internal/metrics/metrics.go",
+      "line": 100
+    },
+    {
+      "name": "osctf_instance_expiries_total",
+      "kind": "Counter",
+      "vector": false,
+      "labels": [],
+      "help": "Per-team instances destroyed by TTL expiry.",
+      "variable": "InstanceExpiries",
+      "file": "internal/metrics/metrics.go",
+      "line": 94
+    },
+    {
+      "name": "osctf_instance_spawns_total",
+      "kind": "Counter",
+      "vector": false,
+      "labels": [],
+      "help": "Per-team instance starts.",
+      "variable": "InstanceSpawns",
+      "file": "internal/metrics/metrics.go",
+      "line": 88
+    },
+    {
+      "name": "osctf_instances",
+      "kind": "Gauge",
+      "vector": true,
+      "labels": [
+        "state"
+      ],
+      "help": "Challenge instances by state.",
+      "variable": "Instances",
+      "file": "internal/metrics/metrics.go",
+      "line": 60
+    },
+    {
+      "name": "osctf_plugin_call_duration_seconds",
+      "kind": "Histogram",
+      "vector": true,
+      "labels": [
+        "plugin",
+        "method"
+      ],
+      "help": "Host→plugin call duration in seconds by plugin and method (tail-resolving buckets).",
+      "variable": "PluginCallDuration",
+      "file": "internal/metrics/metrics.go",
+      "line": 186
+    },
+    {
+      "name": "osctf_plugin_events_dropped_total",
+      "kind": "Counter",
+      "vector": true,
+      "labels": [
+        "name",
+        "event",
+        "reason"
+      ],
+      "help": "Notification-bus events dropped, by subscriber, event, and reason (backpressure, delivery, shutdown).",
+      "variable": "PluginEventsDropped",
+      "file": "internal/metrics/metrics.go",
+      "line": 267
+    },
+    {
+      "name": "osctf_plugin_events_unhandled_total",
+      "kind": "Counter",
+      "vector": true,
+      "labels": [
+        "name",
+        "event"
+      ],
+      "help": "Notification deliveries a plugin ACKed but reported unhandled (handled=false), by subscriber and event.",
+      "variable": "PluginEventsUnhandled",
+      "file": "internal/metrics/metrics.go",
+      "line": 277
+    },
+    {
+      "name": "osctf_plugin_inflight",
+      "kind": "Gauge",
+      "vector": true,
+      "labels": [
+        "plugin"
+      ],
+      "help": "Current concurrent host→plugin calls, by plugin.",
+      "variable": "PluginInflight",
+      "file": "internal/metrics/metrics.go",
+      "line": 195
+    },
+    {
+      "name": "osctf_plugin_inflight_shed_total",
+      "kind": "Counter",
+      "vector": true,
+      "labels": [
+        "plugin",
+        "level"
+      ],
+      "help": "Host→plugin calls shed at an in-flight cap, by plugin and cap level (per_plugin, global).",
+      "variable": "PluginInflightShed",
+      "file": "internal/metrics/metrics.go",
+      "line": 203
+    },
+    {
+      "name": "osctf_plugin_load_failed",
+      "kind": "Gauge",
+      "vector": true,
+      "labels": [
+        "plugin"
+      ],
+      "help": "Plugins quarantined at load (1 = failed to load, e.g. invalid config), by plugin.",
+      "variable": "PluginLoadFailed",
+      "file": "internal/metrics/metrics.go",
+      "line": 223
+    },
+    {
+      "name": "osctf_plugin_log_dropped_total",
+      "kind": "Counter",
+      "vector": false,
+      "labels": [],
+      "help": "Plugin log lines dropped by the host rate limiter (a plugin logging past its budget).",
+      "variable": "PluginLogDropped",
+      "file": "internal/metrics/metrics.go",
+      "line": 213
+    },
+    {
+      "name": "osctf_plugin_score_record_failures_total",
+      "kind": "Counter",
+      "vector": false,
+      "labels": [],
+      "help": "Post-commit plugin-scoring record writes that failed (leaving a missing record).",
+      "variable": "PluginScoreRecordFailures",
+      "file": "internal/metrics/metrics.go",
+      "line": 231
+    },
+    {
+      "name": "osctf_plugin_scores_missing",
+      "kind": "Gauge",
+      "vector": false,
+      "labels": [],
+      "help": "Valid plugin-scored solves with a missing scoring record (absent write) — alert if sustained.",
+      "variable": "PluginScoresMissing",
+      "file": "internal/metrics/metrics.go",
+      "line": 241
+    },
+    {
+      "name": "osctf_plugin_scores_pending",
+      "kind": "Gauge",
+      "vector": false,
+      "labels": [],
+      "help": "Plugin-scored solves recorded as pending (deferred value), expected to clear on plugin recovery.",
+      "variable": "PluginScoresPending",
+      "file": "internal/metrics/metrics.go",
+      "line": 249
+    },
+    {
+      "name": "osctf_plugin_scores_repaired_total",
+      "kind": "Counter",
+      "vector": false,
+      "labels": [],
+      "help": "Missing/pending plugin-scoring records backfilled by the repair worker.",
+      "variable": "PluginScoresRepaired",
+      "file": "internal/metrics/metrics.go",
+      "line": 256
+    },
+    {
+      "name": "osctf_ratelimit_rejections_total",
+      "kind": "Counter",
+      "vector": true,
+      "labels": [
+        "scope"
+      ],
+      "help": "Rate-limit rejections by scope.",
+      "variable": "RateLimitRejections",
+      "file": "internal/metrics/metrics.go",
+      "line": 66
+    },
+    {
+      "name": "osctf_ratelimiter_unavailable_total",
+      "kind": "Counter",
+      "vector": true,
+      "labels": [
+        "scope"
+      ],
+      "help": "Requests refused (503) because the rate limiter's backing store was unavailable, by scope.",
+      "variable": "RateLimiterUnavailable",
+      "file": "internal/metrics/metrics.go",
+      "line": 76
+    },
+    {
+      "name": "osctf_reap_last_success_timestamp_seconds",
+      "kind": "Gauge",
+      "vector": false,
+      "labels": [],
+      "help": "Unix time the stale-row reaper last completed.",
+      "variable": "ReapLastSuccess",
+      "file": "internal/metrics/metrics.go",
+      "line": 152
+    },
+    {
+      "name": "osctf_reconcile_actions",
+      "kind": "Gauge",
+      "vector": false,
+      "labels": [],
+      "help": "Actions emitted by the last reconcile pass.",
+      "variable": "ReconcileActions",
+      "file": "internal/metrics/metrics.go",
+      "line": 130
+    },
+    {
+      "name": "osctf_reconcile_actions_total",
+      "kind": "Counter",
+      "vector": true,
+      "labels": [
+        "kind"
+      ],
+      "help": "Reconcile actions applied, by kind.",
+      "variable": "ReconcileActionsTotal",
+      "file": "internal/metrics/metrics.go",
+      "line": 135
+    },
+    {
+      "name": "osctf_reconcile_future_rows_total",
+      "kind": "Counter",
+      "vector": false,
+      "labels": [],
+      "help": "Rows observed with updated_at ahead of the reconcile clock (skew anomaly).",
+      "variable": "ReconcileFutureRows",
+      "file": "internal/metrics/metrics.go",
+      "line": 142
+    },
+    {
+      "name": "osctf_reconcile_grace_skipped",
+      "kind": "Gauge",
+      "vector": false,
+      "labels": [],
+      "help": "Rows the last reconcile pass skipped due to grace.",
+      "variable": "ReconcileGraceSkipped",
+      "file": "internal/metrics/metrics.go",
+      "line": 131
+    },
+    {
+      "name": "osctf_reconcile_last_success_timestamp_seconds",
+      "kind": "Gauge",
+      "vector": false,
+      "labels": [],
+      "help": "Unix time the reconcile pass last completed.",
+      "variable": "ReconcileLastSuccess",
+      "file": "internal/metrics/metrics.go",
+      "line": 150
+    },
+    {
+      "name": "osctf_scoreboard_degraded_served_total",
+      "kind": "Counter",
+      "vector": false,
+      "labels": [],
+      "help": "Scoreboard reads served by a direct Postgres recompute because the Redis cache was unavailable.",
+      "variable": "ScoreboardDegradedServed",
+      "file": "internal/metrics/metrics.go",
+      "line": 176
+    },
+    {
+      "name": "osctf_scoreboard_stale_reads_total",
+      "kind": "Counter",
+      "vector": false,
+      "labels": [],
+      "help": "Scoreboard reads that detected a stale cache and recomputed before serving.",
+      "variable": "ScoreboardStaleReads",
+      "file": "internal/metrics/metrics.go",
+      "line": 158
+    },
+    {
+      "name": "osctf_scoreboard_stale_served_total",
+      "kind": "Counter",
+      "vector": false,
+      "labels": [],
+      "help": "Scoreboard reads served stale because inline read-repair exceeded its budget.",
+      "variable": "ScoreboardStaleServed",
+      "file": "internal/metrics/metrics.go",
+      "line": 166
+    },
+    {
+      "name": "osctf_submissions_total",
+      "kind": "Counter",
+      "vector": true,
+      "labels": [
+        "correct"
+      ],
+      "help": "Total flag submissions by correctness.",
+      "variable": "Submissions",
+      "file": "internal/metrics/metrics.go",
+      "line": 34
+    },
+    {
+      "name": "osctf_team_instances",
+      "kind": "Gauge",
+      "vector": true,
+      "labels": [
+        "state"
+      ],
+      "help": "Per-team challenge instances by state.",
+      "variable": "TeamInstances",
+      "file": "internal/metrics/metrics.go",
+      "line": 82
+    },
+    {
+      "name": "osctf_unadopted_containers",
+      "kind": "Gauge",
+      "vector": false,
+      "labels": [],
+      "help": "Managed containers with an unresolvable instance_id label (held ports, no row).",
+      "variable": "UnadoptedContainers",
+      "file": "internal/metrics/metrics.go",
+      "line": 114
+    },
+    {
+      "name": "osctf_unadopted_networks",
+      "kind": "Gauge",
+      "vector": false,
+      "labels": [],
+      "help": "Per-team bridges with no resolvable team_id (never GC'd).",
+      "variable": "UnadoptedNetworks",
+      "file": "internal/metrics/metrics.go",
+      "line": 121
+    },
+    {
+      "name": "osctf_ws_broadcasts_dropped_total",
+      "kind": "Counter",
+      "vector": true,
+      "labels": [
+        "kind"
+      ],
+      "help": "WebSocket broadcasts dropped at the hub ingress (full channel), by frame kind (scoreboard, phase).",
+      "variable": "WSBroadcastsDropped",
+      "file": "internal/metrics/metrics.go",
+      "line": 286
+    },
+    {
+      "name": "osctf_ws_connections",
+      "kind": "Gauge",
+      "vector": false,
+      "labels": [],
+      "help": "Current number of open WebSocket connections.",
+      "variable": "WSConnections",
+      "file": "internal/metrics/metrics.go",
+      "line": 40
+    },
+    {
+      "name": "osctf_ws_readpump_panics_total",
+      "kind": "Counter",
+      "vector": false,
+      "labels": [],
+      "help": "Panics recovered in a WebSocket read pump (should always be 0).",
+      "variable": "WSReadPumpPanics",
+      "file": "internal/metrics/metrics.go",
+      "line": 54
+    },
+    {
+      "name": "osctf_ws_rejections_total",
+      "kind": "Counter",
+      "vector": true,
+      "labels": [
+        "limit"
+      ],
+      "help": "WebSocket handshakes rejected, by limit (global, per_key, handshake_rate).",
+      "variable": "WSRejections",
+      "file": "internal/metrics/metrics.go",
+      "line": 47
+    }
+  ],
+  "declaringFiles": [
+    "internal/metrics/metrics.go"
+  ]
+}

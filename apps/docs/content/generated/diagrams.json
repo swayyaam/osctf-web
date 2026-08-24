@@ -1,0 +1,52 @@
+{
+  "source": "docs/architecture/*.excalidraw",
+  "diagrams": [
+    {
+      "file": "diagrams/00-overview.svg",
+      "sourceFile": "docs/architecture/00-overview.excalidraw",
+      "title": "OSCTF — how it works",
+      "width": 2932,
+      "height": 2582,
+      "bytes": 44359,
+      "elements": 212
+    },
+    {
+      "file": "diagrams/01-flow-submission.svg",
+      "sourceFile": "docs/architecture/01-flow-submission.excalidraw",
+      "title": "Flow 1 — Flag submission",
+      "width": 2992,
+      "height": 1440,
+      "bytes": 23119,
+      "elements": 98
+    },
+    {
+      "file": "diagrams/02-flow-scoreboard.svg",
+      "sourceFile": "docs/architecture/02-flow-scoreboard.excalidraw",
+      "title": "Flow 2 — Scoreboard read",
+      "width": 3002,
+      "height": 1272,
+      "bytes": 20031,
+      "elements": 82
+    },
+    {
+      "file": "diagrams/03-flow-instance.svg",
+      "sourceFile": "docs/architecture/03-flow-instance.excalidraw",
+      "title": "Flow 3 — Per-team instance lifecycle",
+      "width": 2812,
+      "height": 1172,
+      "bytes": 16165,
+      "elements": 68
+    },
+    {
+      "file": "diagrams/04-flow-plugin.svg",
+      "sourceFile": "docs/architecture/04-flow-plugin.excalidraw",
+      "title": "Flow 4 — Plugin lifecycle",
+      "width": 2822,
+      "height": 1562,
+      "bytes": 22401,
+      "elements": 96
+    }
+  ],
+  "pngBytesAvoided": 11637028,
+  "svgBytesTotal": 126075
+}

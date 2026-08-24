@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: typecheck, lint, test, invariants
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # The generated artifacts are committed, so this needs no platform checkout,
+      # no token and no network — which is the property they exist to provide.
+      - run: pnpm check
+
+      - run: pnpm build
+
+      # Design invariants that only exist once the stylesheet is compiled: no gradient,
+      # no backdrop-filter, and one shadow used by floating layers only.
+      - run: pnpm check:built

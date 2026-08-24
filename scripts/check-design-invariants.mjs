@@ -182,14 +182,55 @@ if (CHECK_BUILT) {
     for (const name of readdirSync(cssDir).filter((n) => n.endsWith(".css"))) {
       const file = join(cssDir, name);
       const css = readFileSync(file, "utf8");
-      for (const banned of ["linear-gradient", "radial-gradient", "conic-gradient", "backdrop-filter"]) {
-        if (css.includes(banned)) report("no-decoration", file, 1, banned);
+
+      // A `transition-property` list NAMES properties; it does not apply them. Tailwind's
+      // bare `transition` utility lists a dozen, including backdrop-filter and box-shadow,
+      // and it gets emitted because `transition-colors` and `outline-ring` decompose into
+      // `transition` and `ring` candidates during extraction. Neither utility is used in
+      // any markup, and neither paints anything. Matching on the property NAME reported
+      // those as violations, which trained the check to be ignored — so it now looks at
+      // declarations that would actually draw.
+      const painting = css.replace(/transition-property:[^;}]*/g, "");
+
+      for (const [property, pattern] of [
+        ["gradient", /(linear|radial|conic)-gradient\s*\(/g],
+        ["backdrop blur", /backdrop-filter\s*:\s*(?!none)[^;}]+/g],
+        ["blur", /(?<!backdrop-)filter\s*:\s*[^;}]*blur\s*\(/g],
+      ]) {
+        for (const m of painting.matchAll(pattern)) {
+          report("no-decoration", file, 1, `${property}: ${m[0].slice(0, 60)}`);
+        }
       }
-      // The only shadow permitted is the overlay token, used by floating layers.
-      for (const m of css.matchAll(/box-shadow\s*:\s*([^;}]+)/g)) {
+
+      // The only shadow this design has is --shadow-overlay, on floating layers.
+      //
+      // Tailwind composes shadows through --tw-* custom properties, so a bare
+      // `box-shadow: var(--tw-inset-shadow), …` chain paints NOTHING until one of those
+      // variables is set to a real value. What matters is therefore whether anything sets
+      // one — which is what the second loop checks.
+      for (const m of painting.matchAll(/box-shadow\s*:\s*([^;}]+)/g)) {
         const value = (m[1] ?? "").trim();
-        const ok = value.includes("--shadow-overlay") || value === "none" || value === "0 0 #0000";
-        if (!ok) report("one-shadow-only", file, 1, `box-shadow: ${value.slice(0, 60)}`);
+        const composed = value.replace(/var\(--tw-[a-z-]+\)/g, "").replace(/[\s,]/g, "");
+        const ok =
+          value === "none" ||
+          value === "0 0 #0000" ||
+          value.includes("--overlay-shadow") ||
+          composed === "";
+        if (!ok) report("one-shadow-only", file, 1, `box-shadow: ${value.slice(0, 70)}`);
+      }
+
+      for (const m of painting.matchAll(/(--tw-(?:inset-)?shadow)\s*:\s*([^;}]+)/g)) {
+        const value = (m[2] ?? "").trim();
+        // `0 0 #0000` is Tailwind's "unset" sentinel for the composition chain.
+        if (value !== "0 0 #0000" && !value.includes("--overlay-shadow")) {
+          report(
+            "one-shadow-only",
+            file,
+            1,
+            `${m[1] ?? ""} is set to a real shadow (${value.slice(0, 50)}) — something in the ` +
+              `markup draws one`,
+          );
+        }
       }
     }
   }

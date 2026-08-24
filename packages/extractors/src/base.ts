@@ -34,6 +34,25 @@ export abstract class Extractor<T> {
   serialise(result: T): string {
     return `${JSON.stringify(result, null, 2)}\n`;
   }
+
+  /**
+   * The files this extractor produces, relative to the content root.
+   *
+   * Most extractors write one artifact and never touch this. Copying prose and
+   * rendering diagrams produce many files, so the unit the registry writes is a LIST —
+   * rather than each of those extractors reaching for the filesystem itself, which
+   * would put write access in eight places instead of one.
+   */
+  files(result: T): ArtifactFile[] {
+    return [{ path: this.output, contents: this.serialise(result) }];
+  }
+}
+
+/** One file an extractor produced. */
+export interface ArtifactFile {
+  /** Path relative to the content root, e.g. `generated/config.json`. */
+  readonly path: string;
+  readonly contents: string;
 }
 
 /** One extractor's outcome, as reported by the registry. */
@@ -42,7 +61,7 @@ export interface ExtractionResult {
   readonly output: string;
   readonly ok: boolean;
   readonly error?: Error;
-  readonly contents?: string;
+  readonly files?: readonly ArtifactFile[];
   /** Wall-clock milliseconds, for the sync log. */
   readonly durationMs: number;
 }

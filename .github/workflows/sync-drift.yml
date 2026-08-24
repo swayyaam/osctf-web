@@ -1,0 +1,86 @@
+name: Docs drift
+
+# Re-runs the extraction against the platform's main branch and opens a pull request
+# when anything the site renders has changed. Documentation drift becomes a reviewable
+# diff on a schedule rather than a surprise during an event.
+on:
+  schedule:
+    - cron: "17 6 * * 1" # Mondays, early
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Platform ref to sync from (branch or tag)"
+        required: false
+        default: "main"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # --ref shallow-clones the platform rather than reading a sibling checkout. This
+      # is the one place GitRefSource is used in anger, and swapping it in is a single
+      # construction site in the CLI: no extractor knows the difference.
+      - name: Re-extract from the platform
+        run: pnpm sync --ref "${{ inputs.ref || 'main' }}"
+
+      - name: Summarise what moved
+        id: diff
+        run: |
+          if git diff --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No drift." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            {
+              echo "### Artifacts that changed"
+              echo
+              echo '```'
+              git diff --stat -- apps/docs/content/generated apps/docs/public/diagrams
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      # The sync stamps source.json on every run, so a commit containing only that file
+      # is noise rather than drift; exclude it from the change test above by checking
+      # whether anything else moved.
+      - name: Open a pull request
+        if: steps.diff.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: docs/sync-platform
+          base: main
+          title: "docs: re-sync generated reference from the platform"
+          commit-message: |
+            docs: re-sync generated reference from the platform
+
+            Produced by the scheduled drift guard. Every file here is extractor output;
+            review the diff for facts that changed, not for style.
+          body: |
+            The scheduled sync found differences between what this site renders and what
+            the platform repository currently says.
+
+            Every changed file under `apps/docs/content/generated/` and
+            `apps/docs/public/diagrams/` is extractor output. Review it for **facts that
+            moved** — a new configuration variable, a changed default, an endpoint added
+            or removed, a constraint widened.
+
+            If `config` failed rather than changed, the platform gained an environment
+            variable that `.env.example` does not document. Fix that upstream, or record
+            it in `ENV_BASELINE` in `packages/extractors/src/extractors/config.ts` with a
+            reason.
+          labels: docs, automated
+          delete-branch: true

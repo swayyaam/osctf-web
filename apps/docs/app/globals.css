@@ -9,7 +9,14 @@
  */
 @source "../../../packages/ui/src";
 @source "../components";
-@source "../content";
+/*
+ * AUTHORED content only. `content/generated/` holds ~580 KB of prose copied out of the
+ * platform repo, and Tailwind scans plain text for class candidates — the words
+ * "shadow" and "backdrop-filter" occur in that prose often enough to emit both
+ * utilities, which is how a documentation page about hardening ended up shipping a
+ * blur. Generated content is data to render, never a source of class names.
+ */
+@source "../content/docs";
 
 /*
  * Dark mode is a class on <html>, set before first paint by THEME_INIT_SCRIPT. The

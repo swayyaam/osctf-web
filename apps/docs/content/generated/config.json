@@ -1,0 +1,685 @@
+{
+  "source": "internal/config/config.go",
+  "variables": [
+    {
+      "name": "OSCTF_BASE_URL",
+      "field": "BaseURL",
+      "type": "string",
+      "default": null,
+      "required": true,
+      "doc": "public origin",
+      "constraints": [
+        "OSCTF_BASE_URL must be an absolute URL like http://localhost:8080"
+      ],
+      "line": 18
+    },
+    {
+      "name": "OSCTF_PUBLIC_HOST",
+      "field": "PublicHost",
+      "type": "string",
+      "default": null,
+      "required": false,
+      "doc": "host used in connection info; derived if empty",
+      "constraints": [],
+      "line": 19
+    },
+    {
+      "name": "OSCTF_HTTP_ADDR",
+      "field": "HTTPAddr",
+      "type": "string",
+      "default": ":8080",
+      "required": false,
+      "doc": "",
+      "constraints": [],
+      "line": 20
+    },
+    {
+      "name": "OSCTF_DATABASE_URL",
+      "field": "DatabaseURL",
+      "type": "string",
+      "default": null,
+      "required": true,
+      "doc": "",
+      "constraints": [],
+      "line": 22
+    },
+    {
+      "name": "OSCTF_REDIS_URL",
+      "field": "RedisURL",
+      "type": "string",
+      "default": null,
+      "required": true,
+      "doc": "",
+      "constraints": [],
+      "line": 23
+    },
+    {
+      "name": "OSCTF_S3_ENDPOINT",
+      "field": "S3Endpoint",
+      "type": "string",
+      "default": null,
+      "required": true,
+      "doc": "",
+      "constraints": [],
+      "line": 25
+    },
+    {
+      "name": "OSCTF_S3_ACCESS_KEY",
+      "field": "S3AccessKey",
+      "type": "string",
+      "default": null,
+      "required": true,
+      "doc": "",
+      "constraints": [],
+      "line": 26
+    },
+    {
+      "name": "OSCTF_S3_SECRET_KEY",
+      "field": "S3SecretKey",
+      "type": "string",
+      "default": null,
+      "required": true,
+      "doc": "",
+      "constraints": [],
+      "line": 27
+    },
+    {
+      "name": "OSCTF_S3_BUCKET",
+      "field": "S3Bucket",
+      "type": "string",
+      "default": "osctf",
+      "required": false,
+      "doc": "",
+      "constraints": [],
+      "line": 28
+    },
+    {
+      "name": "OSCTF_S3_USE_SSL",
+      "field": "S3UseSSL",
+      "type": "bool",
+      "default": "false",
+      "required": false,
+      "doc": "",
+      "constraints": [],
+      "line": 29
+    },
+    {
+      "name": "OSCTF_ADMIN_EMAIL",
+      "field": "AdminEmail",
+      "type": "string",
+      "default": null,
+      "required": false,
+      "doc": "Admin seed credentials: required on first boot, validated by the seeder (not at parse time, so `platform migrate` runs without them).",
+      "constraints": [],
+      "line": 33
+    },
+    {
+      "name": "OSCTF_ADMIN_PASSWORD",
+      "field": "AdminPassword",
+      "type": "string",
+      "default": null,
+      "required": false,
+      "doc": "",
+      "constraints": [],
+      "line": 34
+    },
+    {
+      "name": "OSCTF_SESSION_TTL",
+      "field": "SessionTTL",
+      "type": "time.Duration",
+      "default": "168h",
+      "required": false,
+      "doc": "",
+      "constraints": [],
+      "line": 36
+    },
+    {
+      "name": "OSCTF_REGISTRATION_OPEN",
+      "field": "RegistrationOpen",
+      "type": "bool",
+      "default": "true",
+      "required": false,
+      "doc": "",
+      "constraints": [],
+      "line": 37
+    },
+    {
+      "name": "OSCTF_V0_SUNSET",
+      "field": "APIV0Sunset",
+      "type": "time.Time",
+      "default": "2027-02-01T00:00:00Z",
+      "required": false,
+      "doc": "APIV0Sunset is the date advertised in the /api/v0 Sunset header (RFC 3339; formatted to an HTTP-date at response time so the weekday is always correct). /api/v0 is the deprecated alias of /api/v1 and is removed no earlier than v0.4; this is the earliest advertised removal, not a promise to remove on that day. The default is deliberately a date the project can plausibly honour. If it passes while v0 is still mounted the server logs a startup warning — an advertised date nobody tracks is worse than none.",
+      "constraints": [],
+      "line": 45
+    },
+    {
+      "name": "OSCTF_AUTH_EMAIL_LOGIN",
+      "field": "AuthEmailLogin",
+      "type": "bool",
+      "default": "true",
+      "required": false,
+      "doc": "AuthEmailLogin enables the built-in email/password login. Set false for an SSO-only deployment. On by default as a fail-closed break-glass path; the platform refuses to boot if this is false and no other auth provider is registered, since booting with no way to log in is worse than refusing to boot. Disabling it while relying solely on an external IdP means an IdP outage locks everyone out — keep a break-glass path (re-enable this via env in an emergency).",
+      "constraints": [],
+      "line": 53
+    },
+    {
+      "name": "OSCTF_AUTH_PROVISION",
+      "field": "AuthProvision",
+      "type": "string",
+      "default": "invite-only",
+      "required": false,
+      "doc": "AuthProvision is the provisioning policy for a first external (plugin) login that carries no existing binding: \"open\", \"invite-only\", or \"off\". Parsed at startup via auth.ParseProvisionPolicy, which rejects anything else rather than defaulting — guessing would choose a security posture for the operator.\n\nThe default is invite-only: an external login attaches to an account an admin already created, and never creates one, so a compromised or careless provider cannot manufacture accounts. Set \"open\" for a public event where the identity provider is the front door.",
+      "constraints": [],
+      "line": 63
+    },
+    {
+      "name": "OSCTF_REGISTER_IP_BURST",
+      "field": "RegisterIPBurst",
+      "type": "int",
+      "default": "500",
+      "required": false,
+      "doc": "Registration is unauthenticated, so its abuse limit can only key on the client IP -- and a venue is a hundred-plus players on one NAT registering in the first couple of minutes. The default is therefore generous per IP; tighten it for a public- internet deployment, or set the burst to 0 to disable the limit (and use OSCTF_REGISTRATION_OPEN=false to close registration for an invite-only event).\n\nregistrations per window per IP (0 = disabled)",
+      "constraints": [
+        "OSCTF_REGISTER_IP_BURST must be >= 0 (0 disables the limit)",
+        "OSCTF_REGISTER_IP_WINDOW must be > 0 when OSCTF_REGISTER_IP_BURST is set"
+      ],
+      "line": 70
+    },
+    {
+      "name": "OSCTF_REGISTER_IP_WINDOW",
+      "field": "RegisterIPWindow",
+      "type": "time.Duration",
+      "default": "600s",
+      "required": false,
+      "doc": "",
+      "constraints": [
+        "OSCTF_REGISTER_IP_WINDOW must be > 0 when OSCTF_REGISTER_IP_BURST is set"
+      ],
+      "line": 71
+    },
+    {
+      "name": "OSCTF_LOGIN_IP_BURST",
+      "field": "LoginIPBurst",
+      "type": "int",
+      "default": "500",
+      "required": false,
+      "doc": "Login is per-IP rate-limited too, so a shared-NAT venue logging in at event start is not throttled to a handful (GitHub issue #4, the login sibling of #1). Generous by default; the per-account login limit (5/5min) is the real credential-stuffing guard. 0 disables the per-IP login limit.\n\nlogins per window per IP (0 = disabled)",
+      "constraints": [
+        "OSCTF_LOGIN_IP_BURST must be >= 0 (0 disables the limit)",
+        "OSCTF_LOGIN_IP_WINDOW must be > 0 when OSCTF_LOGIN_IP_BURST is set"
+      ],
+      "line": 76
+    },
+    {
+      "name": "OSCTF_LOGIN_IP_WINDOW",
+      "field": "LoginIPWindow",
+      "type": "time.Duration",
+      "default": "600s",
+      "required": false,
+      "doc": "",
+      "constraints": [
+        "OSCTF_LOGIN_IP_WINDOW must be > 0 when OSCTF_LOGIN_IP_BURST is set"
+      ],
+      "line": 77
+    },
+    {
+      "name": "OSCTF_PASSWORD_HASH_CONCURRENCY",
+      "field": "PasswordHashConcurrency",
+      "type": "int",
+      "default": "0",
+      "required": false,
+      "doc": "PasswordHashConcurrency bounds concurrent argon2id derivations (registration hashing + login verification + the unknown-email timing burn). Each costs ~64 MiB, so an unbounded burst can OOM a small host; the gate queues excess requests, then sheds them with 503 + Retry-After. 0 = derive from the host memory limit at startup (a quarter of memory / 64 MiB, clamped to [2,64]). Peak hashing memory ≈ value × 64 MiB (issue #3).",
+      "constraints": [
+        "OSCTF_PASSWORD_HASH_CONCURRENCY must be >= 0 (0 derives from the host memory limit)"
+      ],
+      "line": 84
+    },
+    {
+      "name": "OSCTF_PASSWORD_HASH_MAX_WAIT",
+      "field": "PasswordHashMaxWait",
+      "type": "time.Duration",
+      "default": "5s",
+      "required": false,
+      "doc": "",
+      "constraints": [
+        "OSCTF_PASSWORD_HASH_MAX_WAIT must be > 0"
+      ],
+      "line": 85
+    },
+    {
+      "name": "OSCTF_TEAM_MAX_SIZE",
+      "field": "TeamMaxSize",
+      "type": "int",
+      "default": "4",
+      "required": false,
+      "doc": "",
+      "constraints": [
+        "OSCTF_TEAM_MAX_SIZE must be >= 1"
+      ],
+      "line": 86
+    },
+    {
+      "name": "OSCTF_MAX_ATTACHMENT_MB",
+      "field": "MaxAttachmentMB",
+      "type": "int",
+      "default": "100",
+      "required": false,
+      "doc": "",
+      "constraints": [
+        "OSCTF_MAX_ATTACHMENT_MB must be >= 1"
+      ],
+      "line": 87
+    },
+    {
+      "name": "OSCTF_PORT_RANGE_START",
+      "field": "PortRangeStart",
+      "type": "int",
+      "default": "30000",
+      "required": false,
+      "doc": "",
+      "constraints": [
+        "OSCTF_PORT_RANGE_START/END must satisfy 1 <= start <= end <= 65535"
+      ],
+      "line": 89
+    },
+    {
+      "name": "OSCTF_PORT_RANGE_END",
+      "field": "PortRangeEnd",
+      "type": "int",
+      "default": "32767",
+      "required": false,
+      "doc": "",
+      "constraints": [],
+      "line": 90
+    },
+    {
+      "name": "OSCTF_INSTANCE_TTL",
+      "field": "InstanceTTL",
+      "type": "time.Duration",
+      "default": "3600s",
+      "required": false,
+      "doc": "Per-team instance scheduler (v0.2). See docs/v0.2/08-deployment.md.\n\ndefault per-team TTL",
+      "constraints": [
+        "OSCTF_INSTANCE_TTL must be >= 0",
+        "OSCTF_INSTANCE_MAX_TTL must be >= OSCTF_INSTANCE_TTL and >= OSCTF_INSTANCE_EXTEND"
+      ],
+      "line": 93
+    },
+    {
+      "name": "OSCTF_INSTANCE_EXTEND",
+      "field": "InstanceExtend",
+      "type": "time.Duration",
+      "default": "1800s",
+      "required": false,
+      "doc": "added per Extend",
+      "constraints": [
+        "OSCTF_INSTANCE_EXTEND must be > 0",
+        "OSCTF_INSTANCE_MAX_TTL must be >= OSCTF_INSTANCE_TTL and >= OSCTF_INSTANCE_EXTEND"
+      ],
+      "line": 94
+    },
+    {
+      "name": "OSCTF_INSTANCE_MAX_TTL",
+      "field": "InstanceMaxTTL",
+      "type": "time.Duration",
+      "default": "14400s",
+      "required": false,
+      "doc": "max total lifetime",
+      "constraints": [
+        "OSCTF_INSTANCE_MAX_TTL must be >= OSCTF_INSTANCE_TTL and >= OSCTF_INSTANCE_EXTEND"
+      ],
+      "line": 95
+    },
+    {
+      "name": "OSCTF_TEAM_INSTANCE_QUOTA",
+      "field": "TeamInstanceQuota",
+      "type": "int",
+      "default": "3",
+      "required": false,
+      "doc": "concurrent per team",
+      "constraints": [
+        "OSCTF_TEAM_INSTANCE_QUOTA must be >= 1"
+      ],
+      "line": 96
+    },
+    {
+      "name": "OSCTF_INSTANCE_REAP_AFTER",
+      "field": "InstanceReapAfter",
+      "type": "time.Duration",
+      "default": "900s",
+      "required": false,
+      "doc": "reap stuck pending/error rows older than this (frees leaked ports)",
+      "constraints": [
+        "OSCTF_INSTANCE_REAP_AFTER must be 0 (disabled) or >= 120s (it must exceed the deploy timeout)"
+      ],
+      "line": 97
+    },
+    {
+      "name": "OSCTF_FLAG_PREFIX",
+      "field": "FlagPrefix",
+      "type": "string",
+      "default": "osctf",
+      "required": false,
+      "doc": "per-instance flag prefix",
+      "constraints": [],
+      "line": 98
+    },
+    {
+      "name": "OSCTF_DOCKER_HOST",
+      "field": "DockerHost",
+      "type": "string",
+      "default": null,
+      "required": false,
+      "doc": "",
+      "constraints": [],
+      "line": 100
+    },
+    {
+      "name": "OSCTF_SEED_EXAMPLES",
+      "field": "SeedExamples",
+      "type": "bool",
+      "default": "true",
+      "required": false,
+      "doc": "",
+      "constraints": [],
+      "line": 101
+    },
+    {
+      "name": "OSCTF_EXAMPLES_DIR",
+      "field": "ExamplesDir",
+      "type": "string",
+      "default": "examples",
+      "required": false,
+      "doc": "",
+      "constraints": [],
+      "line": 102
+    },
+    {
+      "name": "OSCTF_TRUST_PROXY",
+      "field": "TrustProxy",
+      "type": "bool",
+      "default": "false",
+      "required": false,
+      "doc": "",
+      "constraints": [],
+      "line": 103
+    },
+    {
+      "name": "OSCTF_ALLOW_UNISOLATED_INSTANCES",
+      "field": "AllowUnisolatedInstances",
+      "type": "bool",
+      "default": "false",
+      "required": false,
+      "doc": "AllowUnisolatedInstances overrides the fail-closed refusal to start CONTAINER challenges when the Docker daemon does not enforce per-team network isolation (Docker Desktop; issue #2). Default false = refuse, so one team cannot reach another team's instance by accident. Set true ONLY for a local trial / dev — never a real event; when set, the platform logs loudly at boot and on every unisolated deploy (docs/v0.2/03-runtime.md).",
+      "constraints": [],
+      "line": 110
+    },
+    {
+      "name": "OSCTF_WS_MAX_CONNS",
+      "field": "WSMaxConns",
+      "type": "int",
+      "default": "20000",
+      "required": false,
+      "doc": "Live-scoreboard WebSocket admission control. The endpoint is public and unauthenticated; these caps stop a client from opening connections until the process dies. Caps and the handshake rate key on the authenticated user where a session exists, falling back to the client IP for anonymous connections — so a campus/venue NAT of logged-in players is not throttled as a single IP (the shared-IP class of GitHub issue #1). Raise the per-connection cap for large events with many anonymous scoreboard viewers behind one NAT.\n\nglobal live-connection ceiling",
+      "constraints": [
+        "OSCTF_WS_MAX_CONNS / OSCTF_WS_MAX_CONNS_PER_CLIENT / OSCTF_WS_HANDSHAKE_BURST must be >= 0 (0 disables that limit)"
+      ],
+      "line": 119
+    },
+    {
+      "name": "OSCTF_WS_MAX_CONNS_PER_CLIENT",
+      "field": "WSMaxConnsPerConn",
+      "type": "int",
+      "default": "256",
+      "required": false,
+      "doc": "per user (or per anon IP)",
+      "constraints": [
+        "OSCTF_WS_MAX_CONNS / OSCTF_WS_MAX_CONNS_PER_CLIENT / OSCTF_WS_HANDSHAKE_BURST must be >= 0 (0 disables that limit)"
+      ],
+      "line": 120
+    },
+    {
+      "name": "OSCTF_WS_HANDSHAKE_BURST",
+      "field": "WSHandshakeBurst",
+      "type": "int",
+      "default": "600",
+      "required": false,
+      "doc": "handshakes per client per window",
+      "constraints": [
+        "OSCTF_WS_MAX_CONNS / OSCTF_WS_MAX_CONNS_PER_CLIENT / OSCTF_WS_HANDSHAKE_BURST must be >= 0 (0 disables that limit)",
+        "OSCTF_WS_HANDSHAKE_WINDOW must be > 0 when OSCTF_WS_HANDSHAKE_BURST is set"
+      ],
+      "line": 121
+    },
+    {
+      "name": "OSCTF_WS_HANDSHAKE_WINDOW",
+      "field": "WSHandshakeWindow",
+      "type": "time.Duration",
+      "default": "60s",
+      "required": false,
+      "doc": "",
+      "constraints": [
+        "OSCTF_WS_HANDSHAKE_WINDOW must be > 0 when OSCTF_WS_HANDSHAKE_BURST is set"
+      ],
+      "line": 122
+    },
+    {
+      "name": "OSCTF_PLUGIN_MAX_INFLIGHT",
+      "field": "PluginMaxInflight",
+      "type": "int",
+      "default": "64",
+      "required": false,
+      "doc": "Plugin in-flight budget. PerPlugin bounds one plugin; Total is the global cap claimed from the shared fd accountant (a blocked call pins its inbound fd), so WebSockets and plugins divide one fd budget with the reserve counted once. QueueWait is how long a call queues at a full cap before it sheds 503.",
+      "constraints": [
+        "OSCTF_PLUGIN_MAX_INFLIGHT / OSCTF_PLUGIN_MAX_INFLIGHT_TOTAL must be >= 1 (a plugin needs at least one in-flight slot)"
+      ],
+      "line": 128
+    },
+    {
+      "name": "OSCTF_PLUGIN_MAX_INFLIGHT_TOTAL",
+      "field": "PluginMaxInflightTotal",
+      "type": "int",
+      "default": "256",
+      "required": false,
+      "doc": "",
+      "constraints": [
+        "OSCTF_PLUGIN_MAX_INFLIGHT / OSCTF_PLUGIN_MAX_INFLIGHT_TOTAL must be >= 1 (a plugin needs at least one in-flight slot)"
+      ],
+      "line": 129
+    },
+    {
+      "name": "OSCTF_PLUGIN_QUEUE_WAIT",
+      "field": "PluginQueueWait",
+      "type": "time.Duration",
+      "default": "1s",
+      "required": false,
+      "doc": "",
+      "constraints": [],
+      "line": 130
+    },
+    {
+      "name": "OSCTF_PLUGIN_DRAIN_TIMEOUT",
+      "field": "PluginDrainTimeout",
+      "type": "time.Duration",
+      "default": "30s",
+      "required": false,
+      "doc": "",
+      "constraints": [],
+      "line": 131
+    },
+    {
+      "name": "OSCTF_PLUGINS_ENABLED",
+      "field": "PluginsEnabled",
+      "type": "bool",
+      "default": "true",
+      "required": false,
+      "doc": "Plugin discovery + supervision. Enabled=false is pure-core mode (== v0.2); a default deployment has no plugins dir, which is a silent no-op. RuntimeDir (pidfiles for the boot orphan sweep) defaults to an OS-temp subdir, resolved in main when empty.",
+      "constraints": [],
+      "line": 136
+    },
+    {
+      "name": "OSCTF_PLUGINS_DIR",
+      "field": "PluginsDir",
+      "type": "string",
+      "default": "./plugins",
+      "required": false,
+      "doc": "",
+      "constraints": [],
+      "line": 137
+    },
+    {
+      "name": "OSCTF_RUNTIME_DIR",
+      "field": "RuntimeDir",
+      "type": "string",
+      "default": "",
+      "required": false,
+      "doc": "",
+      "constraints": [],
+      "line": 138
+    },
+    {
+      "name": "OSCTF_PLUGIN_HEALTH_STABLE",
+      "field": "PluginHealthStable",
+      "type": "time.Duration",
+      "default": "60s",
+      "required": false,
+      "doc": "",
+      "constraints": [],
+      "line": 139
+    },
+    {
+      "name": "OSCTF_PLUGIN_RESTART_CAP",
+      "field": "PluginRestartCap",
+      "type": "int",
+      "default": "5",
+      "required": false,
+      "doc": "",
+      "constraints": [],
+      "line": 140
+    },
+    {
+      "name": "OSCTF_PLUGIN_START_TIMEOUT",
+      "field": "PluginStartTimeout",
+      "type": "time.Duration",
+      "default": "30s",
+      "required": false,
+      "doc": "",
+      "constraints": [],
+      "line": 141
+    },
+    {
+      "name": "OSCTF_PLUGIN_SCORING_FALLBACK",
+      "field": "PluginScoringFallback",
+      "type": "bool",
+      "default": "true",
+      "required": false,
+      "doc": "PluginScoringFallback controls how a plugin-scored solve is valued when its plugin is down at solve time (#9). Default ON: record the static value so the participant sees a real number and the board is right — the recommended default (docs/v0.1/10-deployment.md), since it avoids a participant-visible 0. OFF records 'pending' (resolves to 0 until the repair worker fills the plugin's value on recovery) for deployments that must never show a fallback value.",
+      "constraints": [],
+      "line": 147
+    },
+    {
+      "name": "OSCTF_TOKEN_RATE_BURST",
+      "field": "TokenRateBurst",
+      "type": "int",
+      "default": "6000",
+      "required": false,
+      "doc": "API-token rate limit, keyed by TOKEN IDENTITY (not IP or account). Automation traffic is legitimately unlike a browser's, and the venue-NAT lesson (issue #1) applies to bots: an IP-keyed limit throttles a CI runner or many tokens behind one egress IP. Generous by default (100 req/s sustained); 0 disables.",
+      "constraints": [],
+      "line": 153
+    },
+    {
+      "name": "OSCTF_TOKEN_RATE_WINDOW",
+      "field": "TokenRateWindow",
+      "type": "time.Duration",
+      "default": "60s",
+      "required": false,
+      "doc": "",
+      "constraints": [],
+      "line": 154
+    },
+    {
+      "name": "OSCTF_TOKEN_DEFAULT_TTL",
+      "field": "TokenDefaultTTL",
+      "type": "time.Duration",
+      "default": "2160h",
+      "required": false,
+      "doc": "Token lifetime policy: a create without an explicit lifetime gets the default; a requested lifetime above the max is rejected. Tokens are never immortal — a permanent admin-scoped credential is exactly what a security product should not mint by default.\n\n90 days",
+      "constraints": [],
+      "line": 159
+    },
+    {
+      "name": "OSCTF_TOKEN_MAX_TTL",
+      "field": "TokenMaxTTL",
+      "type": "time.Duration",
+      "default": "8760h",
+      "required": false,
+      "doc": "365 days",
+      "constraints": [],
+      "line": 160
+    },
+    {
+      "name": "OSCTF_CORS_DEV_ORIGIN",
+      "field": "CORSDevOrigin",
+      "type": "string",
+      "default": null,
+      "required": false,
+      "doc": "",
+      "constraints": [],
+      "line": 162
+    },
+    {
+      "name": "OSCTF_LOG_FORMAT",
+      "field": "LogFormat",
+      "type": "string",
+      "default": "json",
+      "required": false,
+      "doc": "",
+      "constraints": [
+        "OSCTF_LOG_FORMAT must be 'json' or 'text'"
+      ],
+      "line": 164
+    },
+    {
+      "name": "OSCTF_LOG_LEVEL",
+      "field": "LogLevel",
+      "type": "string",
+      "default": "info",
+      "required": false,
+      "doc": "",
+      "constraints": [
+        "OSCTF_LOG_LEVEL must be one of debug|info|warn|error"
+      ],
+      "line": 165
+    }
+  ],
+  "composeOnly": [
+    "MINIO_ROOT_PASSWORD",
+    "MINIO_ROOT_USER",
+    "OSCTF_DOCKER_GID",
+    "POSTGRES_DB",
+    "POSTGRES_PASSWORD",
+    "POSTGRES_USER"
+  ],
+  "undocumentedInEnvExample": [
+    "OSCTF_ALLOW_UNISOLATED_INSTANCES",
+    "OSCTF_AUTH_PROVISION",
+    "OSCTF_EXAMPLES_DIR",
+    "OSCTF_PLUGINS_DIR",
+    "OSCTF_PLUGINS_ENABLED",
+    "OSCTF_PLUGIN_DRAIN_TIMEOUT",
+    "OSCTF_PLUGIN_HEALTH_STABLE",
+    "OSCTF_PLUGIN_MAX_INFLIGHT",
+    "OSCTF_PLUGIN_MAX_INFLIGHT_TOTAL",
+    "OSCTF_PLUGIN_QUEUE_WAIT",
+    "OSCTF_PLUGIN_RESTART_CAP",
+    "OSCTF_PLUGIN_SCORING_FALLBACK",
+    "OSCTF_PLUGIN_START_TIMEOUT",
+    "OSCTF_RUNTIME_DIR",
+    "OSCTF_TOKEN_DEFAULT_TTL",
+    "OSCTF_TOKEN_MAX_TTL",
+    "OSCTF_TOKEN_RATE_BURST",
+    "OSCTF_TOKEN_RATE_WINDOW",
+    "OSCTF_V0_SUNSET"
+  ]
+}
