@@ -1,0 +1,85 @@
+---
+title: Plugin lifecycle
+description: An eight-state supervisor with guarded transitions, a two-level in-flight budget, crash-loop quarantine, and an ordered drain — how a failing plugin stays a plugin problem.
+kind: prose
+status: in-progress
+sourceFile: docs/v0.3/03-plugin-loader.md
+---
+
+Every plugin the loader tracks is in exactly one state, and only one of those states serves
+new requests. The state machine exists because the failure modes of an out-of-process
+dependency — hung, dead, half-started, dying — are otherwise indistinguishable at the call
+site.
+
+<Diagram name="04-flow-plugin" caption="Plugin lifecycle: boot off the serving path, guarded transitions, and an ordered drain" />
+
+## The states
+
+| State | Meaning | Serves? |
+|---|---|---|
+| `discovered` | Manifest found and validated; not yet launched | No |
+| `launching` | Process started; handshake, `Info` and `Configure` in progress | No |
+| `ready` | Launched, configured, registered, health passing | **Yes** |
+| `unhealthy` | Was ready; a health check or call failed; supervisor deciding | No |
+| `restarting` | Being torn down and relaunched, with backoff | No |
+| `failed` | Restart cap exhausted — quarantined, not retried | No |
+| `draining` | Reload or shutdown; no new calls, in-flight allowed to finish | In-flight only |
+| `stopped` | Process exited, resources reclaimed, registry entry removed | No |
+
+Anything not in the transition table is a bug the tests reject. Two transitions are worth
+noticing: `discovered → failed` happens when configuration is invalid against the manifest,
+so a misconfigured plugin never launches; and `failed → launching` requires an **explicit**
+operator reload, which is the only exit from quarantine.
+
+State is exposed at the admin plugins endpoint and as an `osctf_plugin_state{name,state}`
+gauge, so both the current state and the last transition are always observable.
+
+## Register on ready, revert before death
+
+A plugin's registration into the challenge-type, scoring, notification or auth registry
+happens when it reaches `ready` — not when it is discovered, and not when it is launched.
+Deregistration happens *before* the process is gone rather than after, so there is no window
+in which a request routes to a plugin that is dying.
+
+For an auth plugin, removal is fail-closed: the entry goes, and a login naming that provider
+then resolves nothing. The built-in email/password provider is protected and unaffected,
+which is why it stays enabled by default as a break-glass path.
+
+## Crash-loop quarantine
+
+Restarts back off, and after <Fact variable="OSCTF_PLUGIN_RESTART_CAP" /> attempts the
+plugin is quarantined. It is not retried automatically.
+
+That is a deliberate refusal to be helpful: a plugin that crashes on every start will crash
+on the hundredth, and a supervisor that keeps trying converts one broken plugin into
+sustained load and an unreadable log. An operator reload is the exit.
+
+A plugin is only considered stably up after
+<Fact variable="OSCTF_PLUGIN_HEALTH_STABLE" />, so a process that starts and immediately
+dies does not reset the restart counter by briefly reaching `ready`.
+
+## The in-flight budget
+
+Two levels. <Fact variable="OSCTF_PLUGIN_MAX_INFLIGHT" of="name" /> bounds a single plugin at
+<Fact variable="OSCTF_PLUGIN_MAX_INFLIGHT" /> concurrent calls;
+<Fact variable="OSCTF_PLUGIN_MAX_INFLIGHT_TOTAL" of="name" /> bounds all plugins together at
+<Fact variable="OSCTF_PLUGIN_MAX_INFLIGHT_TOTAL" />.
+
+The total is claimed from the same file-descriptor accountant the WebSocket cap draws on,
+because a blocked call pins its inbound descriptor — so live scoreboard viewers and plugin
+calls divide one budget with the reserve counted once, rather than each assuming it has the
+whole process to itself.
+
+A call arriving at a full cap queues for <Fact variable="OSCTF_PLUGIN_QUEUE_WAIT" /> and is
+then shed with a 503 and a `Retry-After`. `osctf_plugin_inflight` and
+`osctf_plugin_inflight_shed_total` are the two to watch.
+
+## Shutdown
+
+Ordered, under one shared budget: HTTP drain first, then plugin drain, then background
+workers. <Fact variable="OSCTF_PLUGIN_DRAIN_TIMEOUT" of="name" /> bounds the middle step at
+<Fact variable="OSCTF_PLUGIN_DRAIN_TIMEOUT" />; a plugin that has not finished by then is
+killed and its resources reclaimed.
+
+The ordering is the point. Draining HTTP first means no new work enters the plugins while
+they are being drained, so the drain terminates instead of chasing a moving target.

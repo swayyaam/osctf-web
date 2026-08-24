@@ -1,0 +1,72 @@
+---
+title: Architecture overview
+description: OSCTF is a modular monolith — one Go binary serving the API and dashboard, with Postgres as the source of truth, Redis for ephemeral state, MinIO for attachments, and plugins out of process.
+kind: prose
+sourceFile: docs/v0.1/01-architecture.md
+---
+
+One process serves the JSON API and the embedded React dashboard. The service boundaries
+exist inside it from the start, so a future split does not require a rewrite, but there is
+exactly one thing to deploy today.
+
+<Diagram name="00-overview" caption="The clients, the packages inside the binary, and where state lives" />
+
+## Where state lives
+
+| Store | Holds | If it goes away |
+|---|---|---|
+| **Postgres** | The source of truth: users, teams, challenges, submissions, instances, audit log | Nothing works. This is the event. |
+| **Redis** | Sessions, rate-limit counters, the scoreboard cache | Everyone is logged out; rate limiting fails closed; the board is served from the solve log instead |
+| **MinIO** | Challenge attachments | Attachments 404; everything else is fine |
+| **Docker** | Challenge containers | Instance actions return 503; the rest of the platform keeps working |
+
+That last column is the design in miniature: each dependency degrades to something an
+operator can reason about rather than taking the platform with it. `readyz` returns 503 and
+names the component that is failing.
+
+## Inside the binary
+
+The packages that matter, and the rule each one follows:
+
+- **`config`** parses the environment into one struct and reports *every* invalid variable
+  at once, so fixing three problems is one restart. The <Fact count="configVariables" />
+  variables it reads are the platform's entire configuration surface.
+- **`db`** owns the schema and the generated queries. Correctness that matters — one
+  instance per team, unique ports, valid state transitions — is expressed as constraints
+  rather than as application checks.
+- **`scoring`** is pure functions. No I/O, no clock, exhaustively tested against fixed
+  vectors.
+- **`runtime`** wraps the Docker daemon behind an interface, with a fake implementation so
+  the scheduler and handlers can be tested without containers.
+- **`scheduler`** is the single writer of per-team instance lifecycle.
+- **`plugin`** discovers, supervises and calls out-of-process plugins over gRPC, and is
+  built so that a plugin failing cannot fail the platform.
+
+## The trust boundaries
+
+There are three, and they are not the same kind of thing.
+
+**The Docker socket.** The platform mounts it, which is root-equivalent on the host. This
+is the boundary that decides where you run an event: a dedicated VM, nothing else on it.
+
+**The challenge container.** Hardened — read-only root, all capabilities dropped, per-team
+network — but hardening reduces blast radius rather than sandboxing the daemon.
+
+**The plugin process.** A plugin runs out of process and is not trusted. The auth plugin in
+particular has everything it asserts re-checked by the core before it can become a session,
+because a return path that trusts the component it is validating is not a return path.
+
+## The API
+
+<Fact count="apiPaths" /> paths and <Fact count="apiOperations" /> operations, described by
+an OpenAPI document that the generated server and the TypeScript client are both built
+from. `/api/v1` is canonical; `/api/v0` is a deprecated alias that advertises a sunset date
+in a header and logs a startup warning once that date passes.
+
+There are no API stability promises before v1.0.
+
+## What is not here
+
+No Kubernetes runtime — the interface is abstracted for one, and v0.4 is where it lands.
+No multi-event or multi-tenancy; v0.5. No horizontal scaling of the API. See
+[Roadmap](/roadmap).

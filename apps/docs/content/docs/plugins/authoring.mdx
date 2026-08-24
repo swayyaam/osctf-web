@@ -1,0 +1,81 @@
+---
+title: Authoring a plugin
+description: How to build an OSCTF plugin against the SDK — the manifest, the service to implement, configuration, and the contract test that tells you what you got wrong.
+kind: prose
+status: in-progress
+sourceFile: docs/v0.3/11-plugin-template.md
+---
+
+A plugin is a process that serves one ABI service and completes the handshake. The
+repository ships a Go SDK and a template, and [three reference
+plugins](/docs/plugins/reference-plugins) that are worth reading before writing anything.
+
+## The shape of one
+
+Three things are needed:
+
+1. **A manifest** declaring the plugin's name, its type, and its configuration schema —
+   which keys exist, which are required, which are secret, and what the defaults are.
+2. **An implementation** of one ABI service.
+3. **A binary** in the plugins directory, which defaults to
+   <Fact variable="OSCTF_PLUGINS_DIR" />.
+
+The loader discovers it, validates the manifest, launches it, handshakes, calls `Info` to
+learn its capabilities, calls `Configure`, and registers it.
+
+## Configuration
+
+Declare every key in the manifest. At load, each resolves from an environment variable named
+for the plugin and the key, then the manifest default, then an error if it is required and
+still unset.
+
+Marking a key secret keeps its value out of logs and out of the admin surface. Do that for
+anything that would be a credential.
+
+<Callout lead="Invalid configuration quarantines at load.">
+  A plugin whose config does not satisfy its own manifest schema is never launched. That is
+  deliberate: an operator finding out at boot is a startup error, and finding out at the
+  first participant request is an incident.
+</Callout>
+
+## Implementing a service
+
+Which service you implement decides what you can extend:
+
+- **`ChallengeType`** — `ValidateConfig` runs at author time and must fail closed; `CheckFlag`
+  decides correctness. The plugin is **never given the challenge's flag**; it is given the
+  submitted string, the challenge config, and the instance config, and it answers correct or
+  not.
+- **`Scoring`** — `Value` must be a pure, deterministic function of the parameters and the
+  solve count. It is called on the write path and never on the scoreboard read path.
+- **`Notification`** — `Subscriptions` says which events you want, with `*` for all;
+  `Notify` receives them. An empty list means nothing, and a failed or absent call means
+  everything, because a notifier that silently receives nothing is worse than one that
+  receives too much.
+- **`Auth`** — see the return-path contract in [the ABI](/docs/plugins/abi). Everything you
+  assert is re-checked.
+
+## The rules your implementation must follow
+
+**Be fast, or be bounded.** Every call the host makes has a deadline. A `Notify` gets around
+two seconds. Exceeding it is a drop, counted and logged.
+
+**Be idempotent where you can.** A restart replays registration; a notification may be
+retried.
+
+**Do not hold state the platform needs.** A plugin is expected to die and come back. Anything
+that must survive belongs in the platform's database, not in your process.
+
+**Acknowledge honestly.** `NotifyAck` has a `handled` field. Returning `handled: false` is
+not an error — it is counted separately, because a notifier that silently no-ops on events
+is worth an operator seeing.
+
+## Testing it
+
+The SDK ships a contract test — `VerifyChallengeType` and its siblings — that exercises a
+plugin against the host's expectations and reports what a correctness-deciding plugin gets
+wrong. Run it before deploying anything that decides whether a flag is right.
+
+Then run it against the platform with a real challenge, and check the admin plugin panel:
+state and last transition are exposed there and as an `osctf_plugin_state` gauge, so a
+plugin that is quarantined says so rather than merely being quiet.

@@ -1,0 +1,91 @@
+---
+title: Per-team instances
+description: The differentiator — how OSCTF gives each team its own container with its own flag, and how the lifecycle, quota, port allocation and sharing detection work.
+kind: prose
+sourceFile: docs/v0.2/04-scheduler.md
+---
+
+A challenge with `instancing: per_team` is deployed once per team, on that team's own
+network, with a flag that belongs to that team. This is the reason to run OSCTF rather than
+a platform that hands everyone the same instance.
+
+## The lifecycle
+
+A player presses **Start**. The scheduler takes a per-team lock, checks the quota, allocates
+a host port, writes the instance row, mints a flag, and asks the runtime to deploy. When the
+container is healthy the player gets connection information built from
+`connection_template`.
+
+An instance lives for <Fact variable="OSCTF_INSTANCE_TTL" />. **Extend** adds
+<Fact variable="OSCTF_INSTANCE_EXTEND" />, up to a total lifetime of
+<Fact variable="OSCTF_INSTANCE_MAX_TTL" />. **Stop** destroys it immediately and returns
+the port.
+
+An expiry ticker runs every 30 seconds and destroys anything past `expires_at`, so
+worst-case overrun is half a minute — irrelevant for TTLs measured in hours. At the end of
+the event, every per-team instance is destroyed; shared instances are deliberately left
+running for a practice window.
+
+## Quota and ports
+
+<Fact variable="OSCTF_TEAM_INSTANCE_QUOTA" of="name" /> caps concurrent instances per team
+at <Fact variable="OSCTF_TEAM_INSTANCE_QUOTA" />. Peak concurrent containers across the
+event is therefore `teams × quota`, bounded by how many container challenges you actually
+ship.
+
+Every concurrent instance takes one host port from
+<Fact variable="OSCTF_PORT_RANGE_START" />–<Fact variable="OSCTF_PORT_RANGE_END" />, and
+the **database enforces that range** with a check constraint. It is a hard ceiling, not a
+soft one: allocation past it fails rather than degrading.
+
+## Correctness lives in the database
+
+The scheduler holds a mutex, but the mutex is an optimisation — it prevents wasted
+concurrent deploys. The guarantees come from the schema:
+
+- A partial unique index on `(challenge_id, team_id)` makes at most one instance per team
+  per challenge, and a separate one covers shared instances.
+- Port allocation retries on a unique-violation, so two simultaneous starts cannot take the
+  same port.
+- Losing the insert race is not an error: the winner's existing instance and flag are
+  returned, so `Start` is idempotent and a team never ends up with two flags for one
+  challenge.
+
+That ordering matters because the background sweeps — expiry, reap, reconcile — all take the
+same per-team lock, so none of them can race a player pressing Start.
+
+## Per-team flags
+
+With `flag_mode: per_instance`, the scheduler mints a flag at Start, before deploy, using
+`crypto/rand` — 24 bytes, at least 128 bits of entropy, rendered as Crockford base32 wrapped in
+the configured prefix, which defaults to <Fact variable="OSCTF_FLAG_PREFIX" />.
+
+It is shaped like a static flag on purpose, so a participant cannot tell dynamic from
+static by looking. It is written to the instance row and injected as the `FLAG` environment
+variable, and the runtime never knows which mode it is in.
+
+## Sharing detection
+
+When a submitted flag matches an instance flag belonging to a **different** team, the
+platform records a sharing signal against the audit log and increments
+`osctf_flag_sharing_signals_total`.
+
+Three properties of that, all deliberate:
+
+- **The submitter is told nothing.** The response is an ordinary "incorrect flag". Telling
+  them whose flag it was would help a cheater triangulate.
+- **Detection only.** No auto-ban, no auto-zero, no auto-hide. Organisers see the signal and
+  decide.
+- **The signal never carries the flag.** The audit record holds team identifiers and
+  nothing else, because a flag in an audit log is a flag that has left the database.
+
+A signal is strong evidence that the exact bytes of another team's flag were submitted. It
+is not a verdict — a team can be framed by a flag that leaked — and the platform surfaces
+rather than adjudicates.
+
+## What this costs
+
+Per-team instances multiply everything: memory, ports, container start time, and the number
+of things that can be in a bad state at once. `osctf_instances` broken down by state is the
+gauge that tells you whether the runtime is keeping up. Budget it before the event with the
+arithmetic in [Running an event](/docs/running-an-event).

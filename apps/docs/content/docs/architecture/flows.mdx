@@ -1,0 +1,67 @@
+---
+title: Request flows
+description: The four request paths that carry an event's load — flag submission, scoreboard read, per-team instance lifecycle, and plugin lifecycle — and the ordering decisions inside each.
+kind: prose
+sourceFile: docs/architecture/README.md
+---
+
+Four flows carry essentially all of an event's load. Each diagram is rendered from the
+editable canvas in the platform repository, which is the source of truth — if a picture and
+the canvas ever disagree, the canvas wins.
+
+## Flag submission
+
+<Diagram name="01-flow-submission" caption="Flag submission: the plugin verdict is computed before the transaction, never inside the row lock" />
+
+Three ordering decisions here are worth understanding, because each one prevents a
+participant-visible failure:
+
+**A plugin challenge-type's verdict is computed *before* the transaction opens.** A plugin
+call never happens inside a row lock. A slow or hung plugin therefore cannot hold a lock
+that every other submission for that challenge is waiting on.
+
+**Inside `SELECT … FOR UPDATE`, the deleted and swapped checks run before the solved and
+attempt checks.** A challenge changed mid-submit costs the participant no attempt — they
+are not penalised for the organiser editing something underneath them.
+
+**The point value is recorded after commit**, and the event-bus and notification tails are
+asynchronous. A notification plugin that is down cannot fail a solve.
+
+## Scoreboard read
+
+<Diagram name="02-flow-scoreboard" caption="Scoreboard read: read-repair makes the served board equal the solve log by construction" />
+
+The board is a cache, and the interesting property is what happens when the cache is wrong
+or absent. Read-repair makes *served equals the solve log* true by construction rather than
+by timing.
+
+Plugin-scored solves are **locked at solve time** and read from a per-solve record, so the
+served board equals a from-scratch recompute over the log **even with every plugin down**.
+A background worker backfills missing or pending records off the read path.
+
+That is why the read path is structurally free of plugin calls: not because plugins are
+avoided there by convention, but because the value it needs was already written.
+
+[Scoreboard](/docs/architecture/scoreboard) covers freeze and degradation in detail.
+
+## Per-team instance lifecycle
+
+<Diagram name="03-flow-instance" caption="Per-team instances: locking, quota, database-arbitrated port allocation, hardening, and the background sweeps" />
+
+Per-team locking, quota enforcement, database-arbitrated port allocation, container
+hardening, and three background sweeps — expiry, reap and reconcile — that all take the same
+per-team lock, so none of them can race a player pressing Start.
+
+[Per-team instances](/docs/challenges/per-team-instances) walks through it.
+
+## Plugin lifecycle
+
+<Diagram name="04-flow-plugin" caption="Plugin lifecycle: boot off the serving path, an eight-state supervisor, and an ordered drain" />
+
+Boot runs in a goroutine and never gates HTTP serving — a plugin that hangs at startup
+delays nothing a participant can see. An eight-state supervisor with guarded transitions
+handles register-on-ready and revert-before-death, a two-level in-flight budget bounds how
+much of the process one plugin can occupy, and shutdown is ordered: HTTP drain, then plugin
+drain, then background workers, under one shared budget.
+
+[Plugin lifecycle](/docs/plugins/lifecycle) has the state table.

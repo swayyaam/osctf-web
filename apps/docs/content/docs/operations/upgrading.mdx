@@ -1,0 +1,58 @@
+---
+title: Upgrading
+description: Pull, rebuild, restart — migrations run on boot. What to check before doing that during an event, and what the version numbers promise.
+kind: prose
+sourceFile: docs/guides/install.md
+---
+
+```bash
+git pull && docker compose up -d --build
+```
+
+Migrations run at boot. v0.x has shipped no destructive migration, and a release that
+included one would say so.
+
+## Before you run that
+
+**Take a backup.** Every time, and especially mid-event. See
+[Backup and restore](/docs/operations/backup-restore).
+
+**Read the changelog entry** for the versions you are crossing. The
+[changelog](/changelog) is split by release, and upgrade notes appear under the release
+that needs them.
+
+**Check the configuration diff.** New releases add environment variables. The generated
+[configuration reference](/docs/install) is built from the configuration struct rather than
+from the example file, which matters because the example file does not list every variable
+the platform reads.
+
+## During an event
+
+Upgrading mid-event restarts the platform, which means:
+
+- Every session is dropped — Redis is restarted too unless you are careful, and sessions
+  live there.
+- Every live scoreboard connection reconnects.
+- Per-team instances survive if their containers do, and the reconciler adopts them by
+  label. If the container is gone, the row is cleaned up and the team presses Start again.
+
+None of that is dangerous. All of it is visible to participants. Prefer a break.
+
+## What the version numbers mean
+
+**Before v1.0, nothing is promised.** Not the API, not the plugin ABI, not the
+`challenge.yaml` schema. v0.x releases can and do change interfaces.
+
+`/api/v1` is the canonical surface today; `/api/v0` is a deprecated alias that advertises a
+sunset date in a `Sunset` header. The date is the *earliest* advertised removal rather than
+a commitment to remove on that day, and the platform logs a startup warning once it has
+passed — because an advertised date nobody tracks is worse than none.
+
+**v1.0 is where the stability contract starts**: API v1 and the plugin API frozen under
+semantic versioning, with migration guides and upgrade-path guarantees. See
+[Roadmap](/roadmap).
+
+## Rolling back
+
+Restore the backup. Migrations carry rollback sections, but rolling a schema backwards
+across a release is not a tested path, and the dump is.

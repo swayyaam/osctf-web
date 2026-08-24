@@ -17,6 +17,17 @@ export { Separator, type SeparatorProps } from "./primitives/separator";
 
 export { AppShell, type AppShellProps } from "./layout/app-shell";
 
+/*
+ * The palette is deliberately ABSENT from this barrel.
+ *
+ * Re-exporting it here pulls cmdk and Radix into the client graph of anything that
+ * imports this package — including a server component, because a `"use client"` module
+ * reached through a barrel still becomes a client reference. That put ~25 KB into every
+ * page's first load while the palette itself was correctly code-split.
+ *
+ * It lives at `@osctf/ui/palette`, which only the dynamic import reaches.
+ */
+
 export {
   THEMES,
   THEME_INIT_SCRIPT,

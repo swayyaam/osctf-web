@@ -1,0 +1,65 @@
+---
+title: Scoreboard
+description: The scoreboard is served from a cache that is provably equal to the solve log — read-repair, freeze semantics, and what it does when Redis is unavailable.
+kind: prose
+sourceFile: docs/v0.2/00-overview.md
+---
+
+The scoreboard is the most-read surface in an event and the one whose wrongness is most
+visible. Its design goal is not speed but a guarantee: **what is served equals a
+from-scratch recompute over the solve log**, by construction rather than by timing.
+
+<Diagram name="02-flow-scoreboard" caption="Scoreboard read: read-repair, and a read path with no plugin call in it" />
+
+## Read-repair
+
+The board is cached in Redis. Rather than trusting the cache and hoping invalidation is
+correct, the read path repairs what it finds: a read that detects a stale or missing entry
+recomputes and rewrites it before serving.
+
+That turns cache correctness from a scheduling problem — did the invalidation run, did it
+run in time — into a property of the read itself. `osctf_scoreboard_stale_reads_total` and
+`osctf_scoreboard_stale_served_total` count how often that happens, and a stale *read* is
+routine while a stale *served* is not.
+
+## Why no plugin can affect it
+
+A plugin-scored solve's value is locked at solve time and recorded on the submission row.
+The board reads records. There is no code path from a scoreboard read to a plugin call.
+
+The consequence is worth stating plainly: **the board is correct with every plugin down.**
+Not degraded, not approximate — equal to a recompute. A background worker fills in records
+that could not be written at solve time, and it runs off the read path.
+
+## Freeze
+
+At `freeze_at`, the board stops showing new movement. Solves after the freeze still count,
+are still recorded, and still affect the final standings — they are simply not displayed.
+The database enforces the ordering: `freeze_at` must be after `starts_at` and at or before
+`ends_at`, so an event cannot be configured to freeze before it begins.
+
+A freeze is therefore not a moment of fragility. It changes what is rendered, not what is
+computed.
+
+## When Redis is unavailable
+
+The board keeps serving, from the solve log, and increments
+`osctf_scoreboard_degraded_served_total`. It is slower and it is correct.
+
+This is the general shape of the platform's dependency handling: Redis going away costs
+sessions and rate limiting, and makes the board slower. It does not make the board wrong,
+and it does not take the platform down.
+
+## The live connection
+
+Each live scoreboard viewer holds a WebSocket, and each WebSocket is a file descriptor.
+<Fact variable="OSCTF_WS_MAX_CONNS" of="name" /> defaults to
+<Fact variable="OSCTF_WS_MAX_CONNS" /> but is **clamped at startup** to a share of the
+process's `RLIMIT_NOFILE` — the configured value is a ceiling, not a promise. Raise the host
+limit before raising the cap.
+
+Admission is keyed on the authenticated user where a session exists, falling back to client
+IP for anonymous viewers, so a venue full of logged-in players behind one NAT is not
+throttled as a single client. `osctf_ws_rejections_total` is labelled by which limit
+rejected — `global`, `per_key` or `handshake_rate` — and those three mean different things:
+the first is capacity, the second one noisy client, the third a reconnect loop.

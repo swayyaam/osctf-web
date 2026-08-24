@@ -1,0 +1,60 @@
+---
+title: Backup and restore
+description: Postgres holds the event and MinIO holds the attachments — how to back both up, what you can safely lose, and how to restore.
+kind: prose
+sourceFile: docs/guides/install.md
+---
+
+Two stores need backing up. One of them is the event.
+
+## What matters
+
+**Postgres is the event.** Users, teams, challenges, submissions, the audit log, the solve
+history the scoreboard is recomputed from. Losing it loses the competition.
+
+**MinIO holds attachments.** Losing it means challenge files 404. Recoverable if you still
+have the challenge sources; annoying rather than fatal.
+
+**Redis holds nothing durable.** Sessions, rate-limit counters and the scoreboard cache.
+Losing it logs everyone out and makes the next board read slower. Do not back it up; do
+understand that a Redis restart mid-event is a mass logout, which is worth telling
+participants rather than letting them discover.
+
+## Backing up
+
+```bash
+docker compose exec -T postgres pg_dump -U osctf osctf > backup-$(date +%F-%H%M).sql
+```
+
+```bash
+docker run --rm -v osctf_miniodata:/data -v "$PWD":/backup alpine \
+  tar czf /backup/minio-$(date +%F-%H%M).tar.gz -C /data .
+```
+
+Take one before the event starts, one after it ends, and — if the event runs longer than a
+few hours — one partway through. The mid-event backup is the one people skip and then wish
+they had.
+
+## Restoring
+
+Bring the stack down, restore the volume, restore the dump into a fresh database, and bring
+it back up. Migrations run on boot, so a dump from an older version is migrated forward as
+part of starting.
+
+Restoring **into a running platform is not supported** and will race the schedulers. Stop
+first.
+
+## What a restore does not bring back
+
+Running challenge containers. The reconciler will find containers with no corresponding
+database row and destroy them, and rows whose containers are gone will be cleaned up. That
+is correct behaviour — the instances were ephemeral by design — but it means a restore
+mid-event asks every team to press Start again.
+
+Sessions, for the same reason Redis is not backed up: everyone logs in again.
+
+## Verifying a backup
+
+Restore it somewhere else and check that the scoreboard renders. A dump that has never been
+restored is a hypothesis, not a backup — and the scoreboard is a good end-to-end check
+because it exercises the solve log, the challenge rows and the team rows at once.

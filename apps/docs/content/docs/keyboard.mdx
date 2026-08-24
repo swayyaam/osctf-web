@@ -1,0 +1,47 @@
+---
+title: Keyboard
+description: Every keyboard shortcut on this site, and the command palette that also contains all of them.
+kind: prose
+---
+
+Everything here is also a palette action. The keyboard is an accelerator, never the only
+path to anything — press <kbd>⌘K</kbd> and type instead if you would rather.
+
+## Shortcuts
+
+| Key | Does |
+|---|---|
+| <kbd>⌘K</kbd> / <kbd>Ctrl</kbd>+<kbd>K</kbd> | Open the command palette |
+| <kbd>/</kbd> | Focus search — the same palette, ready to type |
+| <kbd>g</kbd> <kbd>h</kbd> | Go home |
+| <kbd>g</kbd> <kbd>d</kbd> | Go to the documentation index |
+| <kbd>g</kbd> <kbd>r</kbd> | Go to the roadmap |
+| <kbd>j</kbd> / <kbd>k</kbd> | Next / previous page in the sidebar |
+| <kbd>[</kbd> / <kbd>]</kbd> | Previous / next page in reading order |
+| <kbd>y</kbd> | Copy a link to the heading you are looking at |
+| <kbd>t</kbd> | Toggle the theme |
+| <kbd>?</kbd> | Show this page |
+| <kbd>Esc</kbd> | Close the palette |
+
+Inside the palette, results move with <kbd>↑</kbd> / <kbd>↓</kbd> or
+<kbd>Ctrl</kbd>+<kbd>p</kbd> / <kbd>Ctrl</kbd>+<kbd>n</kbd>. Bare letters cannot move a
+selection while a search input has focus — they type — which is why <kbd>j</kbd> and
+<kbd>k</kbd> walk the sidebar rather than the result list.
+
+## Rules the handler follows
+
+**Nothing fires while you are typing.** An input, a textarea or a contenteditable swallows
+every shortcut — <kbd>/</kbd> in particular would make a search box unusable otherwise.
+
+**Nothing fires alongside a modifier**, except the palette's own <kbd>⌘K</kbd>. <kbd>t</kbd>
+toggles the theme; <kbd>⌘T</kbd> opens a browser tab, and it still does.
+
+**Chords lapse.** After <kbd>g</kbd> you have a little over a second to press the second
+key. If you do not, the chord is forgotten rather than sitting armed and surprising you
+later.
+
+## Reading order
+
+<kbd>[</kbd> and <kbd>]</kbd> walk the sidebar's depth-first order — the same order the
+previous/next links at the foot of each page follow. "Next" therefore always means the next
+thing you would reach by scrolling the sidebar downwards, across section boundaries.

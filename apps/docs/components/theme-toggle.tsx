@@ -1,6 +1,6 @@
 "use client";
 
-import { useTheme } from "@osctf/ui";
+import { useTheme } from "@osctf/ui/theme";
 
 /**
  * An icon-only control with an accessible label. It renders no icon until the client

@@ -1,0 +1,73 @@
+---
+title: Plugins overview
+description: OSCTF extends through out-of-process plugins over gRPC — what is a plugin, what deliberately is not, and the failure model that keeps a broken plugin from taking the platform with it.
+kind: prose
+status: in-progress
+sourceFile: docs/v0.3/00-overview.md
+---
+
+A plugin is a separate process the platform launches, talks to over gRPC, supervises, and
+can lose without going down itself. The plugin system is on `main` and not yet in a
+released version.
+
+## What is a plugin
+
+<Fact count="pluginServices" /> services are defined in the ABI, and all
+<Fact count="pluginServices" /> are wired into the host's registrar:
+
+| Service | Extends |
+|---|---|
+| `ChallengeType` | How a flag is checked, and how a challenge's config is validated at author time |
+| `Scoring` | A new scoring mode beyond static and dynamic |
+| `Notification` | Delivery of platform events to somewhere else |
+| `Auth` | Additional login providers, by password or by redirect |
+
+[Interfaces](/docs/plugins/abi) covers each in detail.
+
+## What is deliberately not a plugin
+
+The scoreboard read path, the submission transaction, session issuing, and anything the
+correctness of an event depends on. The rule is visible in the design rather than merely
+stated: a plugin-scored solve's value is locked at solve time so the board never calls a
+plugin, and an auth plugin's assertions are re-checked by the core before they can become a
+session.
+
+## The failure model
+
+This is the part worth reading before writing one.
+
+**A plugin call never happens inside a database lock.** A challenge-type verdict is computed
+before the submission transaction opens, so a hung plugin cannot hold a lock every other
+submission is queued behind.
+
+**Every call is bounded.** A hung plugin yields a deadline error mapped to a 504; an
+unreachable one yields 502 or a configured fallback. The host never blocks indefinitely on a
+plugin.
+
+**In-flight work is budgeted twice.** <Fact variable="OSCTF_PLUGIN_MAX_INFLIGHT" of="name" />
+bounds one plugin at <Fact variable="OSCTF_PLUGIN_MAX_INFLIGHT" />; 
+<Fact variable="OSCTF_PLUGIN_MAX_INFLIGHT_TOTAL" of="name" /> bounds all of them together at
+<Fact variable="OSCTF_PLUGIN_MAX_INFLIGHT_TOTAL" />, claimed from the same file-descriptor
+accountant the WebSocket cap draws on. A call queues at a full cap for
+<Fact variable="OSCTF_PLUGIN_QUEUE_WAIT" /> and is then shed with a 503 and a `Retry-After`.
+
+**A crash-looping plugin is quarantined** rather than retried forever, after
+<Fact variable="OSCTF_PLUGIN_RESTART_CAP" /> attempts. The only exit from quarantine is an
+explicit operator reload.
+
+**Boot never gates serving.** Plugin startup runs in a goroutine; a plugin that hangs
+launching delays nothing a participant can see.
+
+## Turning it off
+
+<Fact variable="OSCTF_PLUGINS_ENABLED" of="name" /> defaults to
+<Fact variable="OSCTF_PLUGINS_ENABLED" />, and with no plugins directory present that is a
+silent no-op — a default deployment runs exactly as it did before plugins existed. Set it
+false for a pure-core deployment.
+
+<Callout lead="A plugin is trusted code.">
+  It runs beside the platform with the platform's own reach. An auth plugin with the
+  `password` capability receives the plaintext credential a user types for it — credentials
+  people reuse elsewhere. The platform logs a loud warning when one loads. Vet a plugin's
+  source and supply chain the way you would vet the core binary.
+</Callout>

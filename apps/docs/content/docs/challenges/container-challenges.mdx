@@ -1,0 +1,96 @@
+---
+title: Container challenges
+description: How OSCTF deploys, hardens and isolates a challenge container — the controls applied to every instance, what egress:false actually blocks, and why non-Linux hosts are refused.
+kind: prose
+sourceFile: docs/v0.2/03-runtime.md
+---
+
+A challenge with `kind: container` is deployed by the platform through the host Docker
+daemon. Every instance gets the same hardening, whether it is shared or per-team, unless a
+field explicitly opts out.
+
+## What every instance gets
+
+| Control | Effect |
+|---|---|
+| `no-new-privileges` | A setuid binary inside cannot gain privileges |
+| All capabilities dropped | No `CAP_NET_RAW`, no `CAP_SYS_ADMIN`, nothing |
+| Memory, swap, CPU and PID limits | From `mem_limit_mb` and `cpu_millis`, both bounded by the database |
+| Read-only root filesystem | Default on; the challenge writes only where it is told it may |
+| `/tmp` as tmpfs | `rw,noexec,nosuid`, 64 MiB |
+| `writable_paths` as tmpfs | Each `rw,nosuid` and capped, default 64 MiB |
+| Restart policy | `on-failure`, three attempts |
+| Per-team network | Its own bridge, for a per-team instance |
+
+A challenge that needs a *large* or *persistent* writable area is out of scope by design.
+That is a property of the task, not a limitation to work around.
+
+<Callout lead="Hardening is not a sandbox.">
+  The platform holds the Docker socket, and that is the trust boundary. Everything above
+  reduces the blast radius *inside* a challenge container; none of it constrains the
+  daemon. Kernel-exploit challenges can escape a plain container — gVisor and rootless
+  operation are open questions, not shipped mitigations.
+</Callout>
+
+## Per-team networks
+
+Each team's containers sit on their own Docker bridge, labelled so the reconciler can find
+and garbage-collect them. A bridge is removed once its last instance is destroyed.
+
+On **native Linux Docker**, the `DOCKER-ISOLATION-STAGE` iptables chains block cross-bridge
+traffic. A container on team A's network cannot reach one on team B's — verified against a
+real daemon, and true even though every instance publishes a host port.
+
+On **Docker Desktop** this does not hold. The Desktop VM's port forwarding makes a
+published container reachable across bridges, and every instance publishes a port so
+players can connect. There is no fix inside the platform; it is a property of the VM.
+
+So the platform runs a startup isolation self-check and, when it cannot confirm the daemon
+enforces cross-network isolation, **refuses to start container challenges at all**.
+Unverified counts as refused, so no startup window can leak an unisolated deploy. The only
+override is <Fact variable="OSCTF_ALLOW_UNISOLATED_INSTANCES" of="name" />, default
+<Fact variable="OSCTF_ALLOW_UNISOLATED_INSTANCES" />, logged loudly at boot and on every
+unisolated deploy.
+
+<Diagram name="03-flow-instance" caption="Per-team instance lifecycle: locking, quota, port allocation, hardening, and the background sweeps" />
+
+## What `egress: false` actually does
+
+It is **not** Docker's `internal: true`. An internal bridge has no gateway, and Docker
+silently discards the container's published-port bindings — the host port is allocated and
+shown to players while nothing listens on it. That bug shipped in v0.2.0 and made every
+`egress: false` challenge unreachable.
+
+Egress is instead disabled with the bridge option
+`com.docker.network.bridge.enable_ip_masquerade=false`: outbound packets leave
+unmasqueraded so replies cannot route back, while inbound port mapping still works.
+
+The difference is worth knowing precisely:
+
+| From inside an `egress: false` container | `internal: true` | What OSCTF does |
+|---|---|---|
+| Players reach the published port | never — the bug | yes |
+| Another team's container, unpublished port | blocked | blocked |
+| A **published** port — the platform API, other instances, host services | blocked | **reachable** |
+| The internet, on Linux | blocked | blocked |
+| The internet, on Docker Desktop | blocked | **reachable** — the VM re-NATs |
+
+The per-team isolation guarantee is unaffected, because that is cross-bridge traffic to
+unpublished ports. What opens up is anything already published on the host — which players
+can reach from their own machines anyway. The exception is a host service bound to
+`0.0.0.0` that your firewall does not expose.
+
+<Callout lead="Firewall the event host.">
+  Do not rely on the challenge bridge to hide a host service. `egress: false` is a
+  convenience for challenge design, not a network control.
+</Callout>
+
+## Reconciliation
+
+A background sweep lists containers and networks labelled `osctf.managed=true`, destroys
+containers with no corresponding database row, and removes team bridges with nothing
+attached. It is idempotent and tolerates a connection failure by skipping the pass rather
+than erroring the ticker — a Docker blip does not take the platform down.
+
+`osctf_unadopted_containers` and `osctf_unadopted_networks` are the gauges to watch. A
+number that climbs and does not fall means the sweep is not keeping up, or is failing.

@@ -1,0 +1,48 @@
+import { type CorpusPage, buildSearchDocuments, readMdxDirectory } from "@osctf/agent/node";
+import { siteNav, trail } from "@osctf/content";
+import { join } from "node:path";
+
+import { assertNavigationResolves } from "@/lib/nav-check";
+import { rootPages, source } from "@/lib/source";
+
+/**
+ * The search corpus, built at compile time and served as one static JSON file.
+ *
+ * `force-static` matters: it is generated during the build and written to disk, so it costs
+ * nothing per request and needs no runtime. The palette fetches it on first `⌘K` and never
+ * on a content page.
+ */
+export const dynamic = "force-static";
+
+/** Where a page sits in the navigation tree, e.g. `Operations`. */
+function contextFor(href: string): string {
+  const labels = trail(siteNav.nodes, href).map((n) => n.title);
+  return labels.length > 1 ? labels.slice(0, -1).join(" › ") : "Docs";
+}
+
+export function GET(): Response {
+  // Built on every build, so a sidebar entry for a page nobody wrote fails here.
+  assertNavigationResolves();
+
+  const read = (dir: string, prefix: string): Map<string, string> =>
+    new Map(
+      readMdxDirectory(join(process.cwd(), "content", dir)).map((f) => [
+        `${prefix}${f.slug}`.replace(/\/$/, ""),
+        f.markdown,
+      ]),
+    );
+
+  const markdown = new Map([...read("docs", "/docs/"), ...read("pages", "/")]);
+
+  const pages: CorpusPage[] = [...source.getPages(), ...rootPages.getPages()].map((page) => ({
+    href: page.url,
+    title: page.data.title,
+    description: page.data.description ?? "",
+    context: contextFor(page.url),
+    markdown: markdown.get(page.url) ?? "",
+  }));
+
+  return Response.json(buildSearchDocuments(pages), {
+    headers: { "cache-control": "public, max-age=0, s-maxage=3600, stale-while-revalidate=86400" },
+  });
+}

@@ -1,0 +1,51 @@
+---
+title: Reporting a vulnerability
+description: How to report a security issue in OSCTF, what is in scope, and what is a known accepted risk rather than a finding.
+kind: prose
+sourceFile: SECURITY.md
+---
+
+Report privately, through the process in
+[`SECURITY.md`](https://github.com/swayyaam/OSCTF/blob/main/SECURITY.md) in the platform
+repository. Please do not open a public issue for a security problem.
+
+## Before you report
+
+Check the [threat model](/docs/security/threat-model) first. Several properties that look
+like vulnerabilities are documented, accepted risks, and a report about one of them costs
+you time and tells the project nothing new:
+
+- **The Docker socket is mounted**, and that is root-equivalent on the host. It is the
+  design, and the mitigation is running on a dedicated VM.
+- **A challenge container can reach other published ports on the host.** `egress: false`
+  blocks outbound internet, not the host's own published services. Firewalling the event
+  host is the control.
+- **Container escape via a kernel exploit** is possible. Hardening reduces blast radius; it
+  does not sandbox the daemon.
+- **Redis holds sessions with no volume**, so a restart logs everyone out.
+- **Per-team isolation does not hold on Docker Desktop** — which is why the platform refuses
+  container challenges there rather than pretending it does.
+
+## What is very much in scope
+
+Anything that breaks a property the platform claims:
+
+- Cross-team reachability **on native Linux Docker**, where isolation is asserted.
+- A flag appearing anywhere outside its container — a response body, a log line, an audit
+  record, a metric label, an error message.
+- Authentication or session handling: session fixation, a replayable external-login
+  callback, a CSRF bypass, privilege escalation to admin.
+- A plugin reaching something the ABI's trust boundary says it cannot.
+- Anything that lets a participant read another team's flag, submissions, or instance.
+
+## What helps a report land
+
+The affected version or commit, whether the host is native Linux Docker or Docker Desktop,
+and the smallest reproduction you can manage. If it involves a challenge container, the
+`challenge.yaml` matters — `egress`, `instancing` and `flag_mode` change what is reachable.
+
+## Coordinated disclosure
+
+The project's stated process governs. Please give it a chance to ship a fix before
+publishing, and expect the fix to be credited in the [changelog](/changelog) under the
+release that carries it.

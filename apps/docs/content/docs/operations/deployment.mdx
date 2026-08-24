@@ -1,0 +1,78 @@
+---
+title: Deployment
+description: Docker Compose on a dedicated Linux host, behind a TLS terminator, with optional Prometheus and Grafana — plus the settings that decide whether it survives an event.
+kind: prose
+sourceFile: docs/v0.1/10-deployment.md
+---
+
+Deployment is Docker Compose on a host you administer. There is no Kubernetes runtime, no
+Helm chart, and no horizontal scaling of the API — those are v0.4 on the
+[roadmap](/roadmap), and the runtime interface is abstracted for them.
+
+## The shape
+
+One platform container, plus Postgres, Redis and MinIO. The platform mounts the host Docker
+socket to launch challenge containers, which is why the host must be dedicated.
+
+Optional Compose profiles under `deploy/` add a Caddy reverse proxy and a
+Prometheus/Grafana pair.
+
+## TLS
+
+Terminate TLS in front of the platform and set `OSCTF_BASE_URL` to the `https://` origin.
+The platform reads the scheme from that URL rather than guessing: it is what sets the
+session cookie's `Secure` flag and what the CSRF origin check compares against.
+
+Setting `OSCTF_BASE_URL` to an `http://` origin on a site actually served over HTTPS gives
+you a non-`Secure` session cookie and confusing CSRF failures. It is the most consequential
+single line in the configuration.
+
+If the platform sits behind a proxy, set `OSCTF_TRUST_PROXY` so client IPs are read from the
+forwarded headers. Without it, every rate limit keyed on client IP sees the proxy's address
+— which means one shared bucket for the entire event.
+
+## Capacity
+
+Around 2 vCPU and 4 GB covers the platform stack at roughly 100 participants. Challenge
+containers are additional and are the part that actually scales:
+
+```
+peak containers = teams × quota, bounded by the number of container challenges
+peak memory     = peak containers × average mem_limit_mb
+ports used      = peak containers
+```
+
+Ports are the hard ceiling. The range defaults to
+<Fact variable="OSCTF_PORT_RANGE_START" />–<Fact variable="OSCTF_PORT_RANGE_END" /> and is
+enforced by a database constraint, so exceeding it fails rather than degrades. Open that
+range on the firewall.
+
+## File descriptors
+
+Every live scoreboard connection is a file descriptor, and so is every blocked plugin call.
+<Fact variable="OSCTF_WS_MAX_CONNS" of="name" /> defaults to
+<Fact variable="OSCTF_WS_MAX_CONNS" /> but is clamped at startup to a share of
+`RLIMIT_NOFILE`. Raise the host limit — `LimitNOFILE=65536` is a reasonable starting point —
+before raising the cap, because the configured number is a ceiling and not a promise.
+
+## The database pool
+
+The Postgres pool uses the driver's default, which is `max(4, NumCPU)`. The platform does
+not override it and the example environment file sets nothing. If you need a larger pool,
+that is a connection-string parameter rather than a platform setting.
+
+## Observability
+
+```bash
+docker compose --profile observability up -d
+```
+
+The platform exposes <Fact count="metrics" /> `osctf_*` metrics. Logs are structured, and
+every line carries a `request_id` that matches the `X-Request-Id` header a participant can
+read off a failure — which turns "it broke" into a single log query.
+
+## Before you call it deployed
+
+Run through the pre-flight checklist in [Running an event](/docs/running-an-event). The two
+that catch the most: `readyz` returning 200, and the boot log showing that the isolation
+self-check passed rather than that container challenges are being refused.

@@ -1,0 +1,107 @@
+---
+title: Install
+description: A full OSCTF installation on a dedicated Linux host — prerequisites, the Docker group id, TLS, observability, and the settings that matter before a real event.
+kind: prose
+sourceFile: docs/guides/install.md
+---
+
+This is the installation an actual event needs. It assumes a dedicated Linux host and
+covers the settings the [Quickstart](/docs/quickstart) skips. Read
+[Running an event](/docs/running-an-event) afterwards for the operational timeline.
+
+## Prerequisites
+
+- A **Linux** host with Docker Engine 24 or newer and the Compose plugin. macOS works for
+  development but cannot enforce per-team network isolation, so it is not a venue for a
+  real event.
+- **A dedicated virtual machine.** OSCTF mounts the host Docker socket, which is
+  root-equivalent on the host. Do not run an event on a machine that does anything else.
+- Roughly 2 vCPU and 4 GB for the platform stack at around 100 participants. Challenge
+  containers are on top of that — budget the sum of `mem_limit_mb` across everything you
+  expect to be deployed at once.
+- The challenge host-port range open on the firewall. It defaults to
+  <Fact variable="OSCTF_PORT_RANGE_START" />–<Fact variable="OSCTF_PORT_RANGE_END" />, and
+  the database enforces the same bound on every allocated port.
+
+## 1. Configure
+
+```bash
+git clone https://github.com/swayyaam/OSCTF && cd OSCTF
+cp .env.example .env
+```
+
+At minimum set:
+
+| Variable | Why it matters |
+|---|---|
+| `OSCTF_BASE_URL` | The public origin players use. Drives the session cookie's `Secure` flag and the CSRF origin check. Getting it wrong breaks login in ways that look like a database problem. |
+| `OSCTF_ADMIN_EMAIL` | The seeded administrator. |
+| `OSCTF_ADMIN_PASSWORD` | **Change it.** The shipped value is `change-me-now`. |
+| `OSCTF_DOCKER_GID` | Linux only. Without it, every container challenge fails at instance-start time. |
+
+Every variable the platform reads, with its type, default and validation rules, is on the
+[configuration reference](/docs/introduction) — the full generated table lands with the
+reference pages.
+
+<Callout lead="A note on .env.example.">
+  The example file does not list every variable the platform reads. Nineteen of them —
+  most of the plugin supervision settings, the API-token limits, and the isolation
+  override — exist in the configuration struct without appearing in the example. The
+  generated reference is built from the struct, so it shows all of them.
+</Callout>
+
+## 2. Record the Docker group id
+
+```bash
+echo "OSCTF_DOCKER_GID=$(stat -c '%g' /var/run/docker.sock)" >> .env
+```
+
+The platform container joins that group to reach the daemon. This is the single most
+common reason a first container challenge fails to deploy.
+
+## 3. Build the example images
+
+```bash
+make examples
+```
+
+Example challenges of `kind: container` are built locally rather than pulled from a
+registry. Standard challenges, and the platform itself, work without this step.
+
+## 4. Launch
+
+```bash
+docker compose up -d --build --wait
+docker compose ps
+curl -fsS http://localhost:8080/readyz
+```
+
+`--wait` holds until the health checks pass. `readyz` returns 503 until Postgres, Redis and
+MinIO are all reachable, and names the one that is not.
+
+## 5. Put it behind TLS
+
+For anything reachable by other people, terminate TLS in front of the platform and set
+`OSCTF_BASE_URL` to the `https://` origin. The repository ships a Caddy configuration under
+`deploy/` as an optional Compose profile. Setting the base URL to an `https://` origin is
+what makes the session cookie `Secure`; the platform reads the scheme rather than guessing.
+
+## 6. Observability, optionally
+
+```bash
+docker compose --profile observability up -d
+```
+
+That brings up Prometheus and Grafana with the configurations in `deploy/`. The platform
+exposes <Fact count="metrics" /> `osctf_*` metrics; the generated
+[monitoring reference](/docs/operations/deployment) lists each with its type and labels.
+
+## Isolation, one more time
+
+On native Linux Docker the `DOCKER-ISOLATION-STAGE` iptables chains block cross-bridge
+traffic, so a container on team A's network cannot reach one on team B's — verified against
+a real daemon, and true even though every instance publishes a host port.
+
+The platform runs a startup self-check and refuses container challenges on any daemon where
+it cannot confirm this. That refusal is the safety property; treat a host where you need to
+override it as a host that cannot run your event.

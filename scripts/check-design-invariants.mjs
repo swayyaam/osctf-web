@@ -15,6 +15,7 @@
  *         --built  also check the compiled stylesheet in apps/docs/.next
  */
 import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
+import { gzipSync } from "node:zlib";
 import { join, relative, extname } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -231,6 +232,62 @@ if (CHECK_BUILT) {
               `markup draws one`,
           );
         }
+      }
+    }
+  }
+}
+
+// --------------------------------------------------------------------------------
+// 8. The first load of a content page carries no palette, no overlay library, no search.
+//
+//    The framework floor is Next's own client runtime, which no amount of discipline
+//    removes; what IS controllable is everything above it. This asserts two things:
+//    that the app's own JavaScript stays small, and that the heavy interactive surfaces
+//    stay in chunks nothing preloads.
+// --------------------------------------------------------------------------------
+if (CHECK_BUILT) {
+  const next = join(ROOT, "apps", "docs", ".next");
+  const manifestPath = join(next, "app-build-manifest.json");
+
+  if (!existsSync(manifestPath)) {
+    report("bundle", manifestPath, 1, "no app build manifest — run `pnpm build` first");
+  } else {
+    const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+    const DEFERRED = ["@radix-ui", "cmdk", "orama", "CommandPrimitive"];
+    /** Next's own runtime, measured once so the app's share can be reported separately. */
+    const FRAMEWORK_KB = 103;
+    const APP_BUDGET_KB = 30;
+
+    for (const [route, files] of Object.entries(manifest.pages)) {
+      const js = files.filter((f) => f.endsWith(".js") && existsSync(join(next, f)));
+      let bytes = 0;
+
+      for (const file of js) {
+        const source = readFileSync(join(next, file));
+        bytes += gzipSync(source, { level: 9 }).length;
+        const text = source.toString("utf8").toLowerCase();
+        for (const marker of DEFERRED) {
+          if (text.includes(marker.toLowerCase())) {
+            report(
+              "deferred-must-stay-deferred",
+              join(next, file),
+              1,
+              `${marker} is in the first load of ${route}. Import it through its own entry ` +
+                `point and reach it with a runtime import(), never through the package barrel.`,
+            );
+          }
+        }
+      }
+
+      const appKb = Math.max(0, bytes / 1024 - FRAMEWORK_KB);
+      if (appKb > APP_BUDGET_KB) {
+        report(
+          "js-budget",
+          manifestPath,
+          1,
+          `${route} ships ${appKb.toFixed(1)} KB of application JavaScript (gzip), over the ` +
+            `${String(APP_BUDGET_KB)} KB budget. Total first load ${(bytes / 1024).toFixed(1)} KB.`,
+        );
       }
     }
   }

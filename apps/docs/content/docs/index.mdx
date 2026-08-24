@@ -1,0 +1,79 @@
+---
+title: Documentation
+description: Everything needed to install OSCTF, author challenges for it, run an event on it, extend it with plugins, and operate it safely.
+kind: prose
+sourceFile: docs/README.md
+---
+
+These pages cover installing OSCTF, authoring challenges, running an event, extending the
+platform with plugins, and operating it safely. Reference material — every environment
+variable, endpoint, metric and schema constraint — is extracted from the platform
+repository rather than written by hand, so it cannot drift from the code it describes.
+
+## Start here
+
+If you have never run OSCTF, read [Introduction](/docs/introduction) for what it is and
+the two constraints that decide whether it fits your environment, then
+[Quickstart](/docs/quickstart) to get a stack up in about five minutes.
+
+If you are preparing an actual event rather than a trial, the quickstart is not enough —
+go to [Install](/docs/install) and then [Running an event](/docs/running-an-event).
+
+## What is here
+
+<Callout lead="Getting started.">
+  [Introduction](/docs/introduction), [Quickstart](/docs/quickstart),
+  [Install](/docs/install), [Running an event](/docs/running-an-event), and every
+  [keyboard shortcut](/docs/keyboard) this site has.
+</Callout>
+
+<Callout lead="Challenges.">
+  The [`challenge.yaml` format](/docs/challenges/authoring), how
+  [container challenges](/docs/challenges/container-challenges) are hardened, and
+  [per-team instances](/docs/challenges/per-team-instances) — the thing that
+  distinguishes OSCTF from a CTFd-class platform.
+</Callout>
+
+<Callout lead="Architecture.">
+  The [system overview](/docs/architecture/overview), the
+  [request flows](/docs/architecture/flows) that carry the load,
+  [scoring](/docs/architecture/scoring), the
+  [scoreboard's consistency model](/docs/architecture/scoreboard), and the
+  [database](/docs/architecture/database).
+</Callout>
+
+<Callout lead="Plugins.">
+  What is and is not a plugin, the [ABI](/docs/plugins/abi), how to
+  [write one](/docs/plugins/authoring), the
+  [three reference plugins](/docs/plugins/reference-plugins), and the
+  [supervisor](/docs/plugins/lifecycle) that keeps a broken plugin from taking the platform
+  with it.
+</Callout>
+
+<Callout lead="Operations and security.">
+  [Deployment](/docs/operations/deployment), [backup and restore](/docs/operations/backup-restore),
+  [upgrading](/docs/operations/upgrading), [troubleshooting](/docs/operations/troubleshooting),
+  the [threat model](/docs/security/threat-model), and how to
+  [report a vulnerability](/docs/security/disclosure).
+</Callout>
+
+## How to read the status badges
+
+Nothing on this site describes unbuilt work as though it exists. Every feature carries a
+status derived from the platform repository:
+
+| Badge | What it means |
+|---|---|
+| `Shipped` | Listed under a released version heading in the changelog |
+| `In progress` | On `main`, under the `Unreleased` heading |
+| `Design only` | A specification exists in `docs/`, with no implementing code |
+| `Roadmap` | Named as a phase in the project description, not yet specified |
+
+The platform's own changelog says of its AI-challenge work: *"No code — a design, not
+shipped functionality."* That distinction survives being rendered here.
+
+## Searching
+
+Press <kbd>⌘K</kbd> (or <kbd>Ctrl</kbd>+<kbd>K</kbd>) anywhere. It searches every page and
+every section, and it is also how you reach every command this site has —
+[the full list is here](/docs/keyboard).

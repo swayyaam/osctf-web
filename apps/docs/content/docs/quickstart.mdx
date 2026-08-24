@@ -1,20 +1,21 @@
 ---
 title: Quickstart
-description: Clone OSCTF, bring the stack up with Docker Compose, and log in as the seeded administrator.
+description: Clone OSCTF, bring the stack up with Docker Compose, and log in as the seeded administrator — about five minutes on a host that already runs Docker.
 kind: prose
 sourceFile: docs/guides/install.md
 ---
 
-Cloning the repository, bringing the stack up with Docker Compose and logging in as the
-seeded administrator takes about five minutes on a host that already runs Docker. This page
-is the shortest path to a running platform; the full install guide covers the parts a real
-event needs.
+This is the shortest path to a running platform. It is enough for a local trial and for
+authoring challenges; it is **not** enough for a real event — for that, read
+[Install](/docs/install) and [Running an event](/docs/running-an-event).
 
 ## Before you start
 
-You need Docker with the Compose plugin, and roughly 4 GB of free memory. On Linux you also
-need the group id of the Docker socket, because the platform container must be able to talk
-to the daemon.
+Docker Engine 24 or newer with the Compose plugin, and roughly 4 GB of free memory for the
+platform stack. Challenge containers are extra.
+
+On Linux you also need the group id of the Docker socket, because the platform container
+must be able to talk to the daemon.
 
 ## Bring it up
 
@@ -23,15 +24,19 @@ git clone https://github.com/swayyaam/OSCTF && cd OSCTF
 cp .env.example .env
 ```
 
-Set `OSCTF_ADMIN_PASSWORD` in `.env` to something you generated. The shipped value is
-`change-me-now`, and it must not survive the first boot of anything reachable by other
-people.
+Open `.env` and change `OSCTF_ADMIN_PASSWORD`. The shipped value is `change-me-now`, and
+the platform logs a loud warning if it is left that way. Set `OSCTF_BASE_URL` to the origin
+players will actually use — it drives the session cookie's `Secure` flag and the CSRF
+origin check, so `http://localhost:8080` is right locally and wrong anywhere else.
 
-On Linux, record the Docker group id as well:
+On Linux, record the Docker group id:
 
 ```bash
 echo "OSCTF_DOCKER_GID=$(stat -c '%g' /var/run/docker.sock)" >> .env
 ```
+
+Container challenges will fail to start without it. Docker Desktop does not use this
+setting — but it also refuses container challenges for a different reason, covered below.
 
 Then start the stack and wait for it to report healthy:
 
@@ -39,11 +44,38 @@ Then start the stack and wait for it to report healthy:
 docker compose up -d --build --wait
 ```
 
+That builds the image, starts Postgres, Redis and MinIO, runs the database migrations, and
+seeds an administrator, a placeholder event, and <Fact count="exampleChallenges" /> example
+challenges.
+
 ## Verify
 
 ```bash
 curl -fsS http://localhost:8080/healthz
+curl -fsS http://localhost:8080/readyz
 ```
 
-A successful response means the API is up and its database migrations have run. Log in at
-the base URL with the administrator address and password from `.env`.
+`healthz` answers if the process is up. `readyz` answers only when Postgres, Redis and
+MinIO are all reachable, and on failure the body names which one is not — that is the one
+to check first.
+
+Then open the base URL and log in with the address and password from `.env`.
+
+## If you are on macOS or Windows
+
+Standard challenges work. **Container challenges will be refused**, and that refusal is
+correct rather than a misconfiguration: Docker Desktop cannot enforce per-team network
+isolation once a host port is published, so the platform fails closed instead of quietly
+letting one team reach another's instance.
+
+To try container challenges locally anyway, set
+<Fact variable="OSCTF_ALLOW_UNISOLATED_INSTANCES" of="name" />`=true`. It is logged loudly
+at boot and on every unisolated deploy. Do not carry that setting into an event.
+
+## Next
+
+Build the example container images with `make examples` if you want to try them — they are
+built locally rather than pulled from a registry. Then read
+[Authoring challenges](/docs/challenges/authoring), or go straight to
+[Per-team instances](/docs/challenges/per-team-instances) for the part that makes this
+platform different.

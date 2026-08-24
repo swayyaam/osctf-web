@@ -1,10 +1,7 @@
-import { AppShell } from "@osctf/ui";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { SiteHeader } from "@/components/site-header";
-import { SiteNav } from "@/components/site-nav";
-import { TableOfContents } from "@/components/table-of-contents";
+import { MdxPage } from "@/components/mdx-page";
 import { source } from "@/lib/source";
 
 interface Params {
@@ -25,28 +22,23 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   };
 }
 
-/**
- * The route is composition only: fetch the page, hand its body to the renderer, and put
- * the shell's slots around it. Every transform this page needs already happened in a
- * package.
- */
+/** Composition only: fetch the page and hand it to the shared frame. */
 export default async function DocsPage({ params }: Params): Promise<React.JSX.Element> {
   const page = source.getPage((await params).slug);
   if (!page) notFound();
 
-  const { body: Body, toc } = page.data;
+  const { body, toc, title, description, kind, status, sourceFile } = page.data;
 
   return (
-    <AppShell
-      header={<SiteHeader />}
-      sidebar={<SiteNav />}
-      aside={<TableOfContents items={toc} />}
-    >
-      <h1 className="text-2xl font-semibold tracking-tight">{page.data.title}</h1>
-      <p className="mt-2 text-muted-foreground">{page.data.description}</p>
-      <div className="prose-osctf mt-8">
-        <Body />
-      </div>
-    </AppShell>
+    <MdxPage
+      href={page.url}
+      title={title}
+      description={description ?? ""}
+      toc={toc}
+      Body={body}
+      wide={kind === "reference-table" || kind === "api-operation"}
+      {...(status === undefined ? {} : { status })}
+      {...(sourceFile === undefined ? {} : { sourceFile })}
+    />
   );
 }

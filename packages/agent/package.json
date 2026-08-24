@@ -5,15 +5,17 @@
   "type": "module",
   "license": "Apache-2.0",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./node": "./src/node.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "vitest run --passWithNoTests",
+    "test": "vitest run",
     "lint": "eslint .",
     "clean": "rm -rf node_modules"
   },
   "dependencies": {
+    "@orama/orama": "3.1.18",
     "@osctf/content": "workspace:*",
     "@osctf/registry": "workspace:*"
   },

@@ -7,3 +7,4 @@
  * without scraping HTML.
  */
 export { type McpTool, type McpToolResult, createToolRegistry } from "./tool";
+export { type SearchDocument, type SearchHit, SearchIndex } from "./search";

@@ -1,0 +1,69 @@
+---
+title: Plugin ABI
+description: The gRPC contract between the platform and a plugin — the handshake, the four services, how capabilities are advertised, and where the trust boundary sits.
+kind: prose
+status: in-progress
+sourceFile: docs/v0.3/02-plugin-abi.md
+---
+
+The ABI is a protobuf file in the platform repository. A plugin is any process that serves
+one of its services and completes the handshake; the language it is written in is not the
+platform's business.
+
+The [interfaces reference](/docs/plugins/reference-plugins) renders every service, RPC and
+message directly from that file, so it cannot describe a contract the code does not have.
+
+## The handshake
+
+The loader discovers a plugin from its manifest, validates the manifest, launches the
+process, completes a handshake, calls `Info`, calls `Configure`, and only then registers it
+as able to serve. A failure anywhere in that sequence means the plugin never receives a real
+request.
+
+`Info` is also where a plugin advertises its **capabilities** — the optional parts of a
+service it implements. An `Auth` plugin declares `password`, `redirect`, or both; a
+`ChallengeType` plugin declares `check`. A capability probe that fails is treated as *no
+capabilities*, and registration is refused: a provider whose capabilities could not be read
+is one the host cannot safely route logins to.
+
+## Configuration
+
+Each config key resolves in order: an environment variable named for the plugin and key,
+then the manifest's declared default, and finally an error if the key is required and still
+unset. A plugin whose configuration is invalid against its manifest schema is **quarantined
+at load** and never launched — failing at load rather than at the first call is the
+difference between a startup error and a participant-visible one.
+
+## The trust boundary
+
+A plugin is a separate process, and the platform does not trust what it returns.
+
+The clearest case is `Auth`. A plugin asserts an identity; that assertion goes through the
+core's external resolver before it can become a session. The adapters between the ABI and
+the resolver are deliberately thin and carry no policy of their own, because policy in two
+places is how a return-path check gets bypassed.
+
+The core also keeps the parts an attacker would want:
+
+- The plugin is **told** where to send the browser and is handed its own state back. It does
+  not choose the CSRF value, because that would put the protection inside the component the
+  contract says not to trust.
+- State is minted by the core, stored with a short TTL, and **single-use**.
+- State is bound to an `HttpOnly` cookie and both must match. Server-side state alone would
+  still accept a callback replayed into a victim's browser.
+- Every callback failure returns the **same** redirect with the same generic error. A
+  redirect target is not the place to reveal whether an account exists, is banned, or was
+  refused by policy.
+
+## Versioning
+
+The ABI is versioned and the handshake refuses a mismatch rather than negotiating one.
+There are no stability promises before v1.0; v1.0 is where the plugin API is frozen under
+semantic versioning.
+
+## Calls, from the host's side
+
+Every host-to-plugin call goes through a caller that applies the readiness gate and the
+in-flight budget. A call to a plugin that is not `ready` does not reach the process at all —
+it takes the per-type fallback or error path immediately, which is why a plugin being down
+looks like a fast, well-defined failure rather than a timeout.

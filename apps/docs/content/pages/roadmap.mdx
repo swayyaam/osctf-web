@@ -1,0 +1,96 @@
+---
+title: Roadmap
+description: What OSCTF has shipped, what is on main, and what is planned — with each phase's exit criterion, and an honest label on the parts that are a design rather than a feature.
+kind: prose
+sourceFile: docs/project-desc.md
+---
+
+The project works in phases, and a phase is not done when its features merge — it is done
+when its exit criterion is demonstrated. Versions before v1.0 make no stability promises;
+v1.0 is where the contract starts.
+
+Every status below is derived from the platform repository: a released version heading in
+the changelog, the `Unreleased` section, a specification with no implementing code, or a
+named-but-unspecced phase.
+
+## Shipped
+
+**v0.1 — MVP.** Authentication, teams, a challenge board, flag submission with scoring, a
+live scoreboard, an admin panel, and a container runtime for shared instances.
+
+**v0.2 — Dynamic per-team instances.** The differentiator: per-team containers on per-team
+networks, a scheduler with TTL, extend, quota and automatic teardown, per-instance flags,
+and sharing detection. Hardened across three point releases —
+**v0.2.1** (security), **v0.2.2** (concurrency), **v0.2.3** (scoreboard consistency by
+construction), and **v0.2.4** (Redis-unavailability hardening).
+
+There are <Fact count="releases" /> released versions. The [changelog](/docs/introduction)
+has the detail for each.
+
+## In progress, on `main`
+
+**v0.3 — Extensibility.** The canonical `/api/v1` surface with `/api/v0` kept as a
+deprecated alias, and the out-of-process plugin system: discovery, an eight-state
+supervisor, a two-level in-flight budget, and an ordered drain.
+
+All <Fact count="pluginServices" /> plugin services — challenge type, scoring, notification
+and auth — are defined in the ABI and wired into the host's registrar.
+
+<Callout lead="The README lags here.">
+  It lists auth plugins as remaining work. The registrar on `main` dispatches `auth` and
+  supports both the password and redirect capabilities, and the redirect login routes are
+  modelled in the OpenAPI document. This site reports what the code does; where the two
+  disagree, the code wins.
+</Callout>
+
+Remaining for v0.3: a supported first-party plugin set, and API v1's full stability
+guarantees.
+
+**Exit criterion:** a third party can extend the platform without forking it.
+
+## Specified, not built
+
+**v0.3.1 — Client tooling.** A CLI and an MCP server for the platform API are specified
+under `docs/v0.3.1/`. Neither exists: `cmd/` contains one binary with three subcommands —
+`serve`, `migrate` and `seed`.
+
+**AI-security challenges.** A challenge family whose target is a live LLM agent — a system
+prompt, optional tools, an optional retrieval corpus — attacked over multiple turns through
+prompt injection, indirect injection, tool abuse, guardrail bypass and system-prompt
+extraction, instead of submitting a static flag. It is designed as a `ChallengeType` plugin
+rather than a core change.
+
+The design covers the scoring model — deterministic preferred over graded, and why — plus
+cost and isolation limits and the ABI extensions it would need. The platform's own changelog
+is unambiguous about its status: *"No code — a design, not shipped functionality."*
+
+## Planned
+
+**v0.4 — Kubernetes.** A Kubernetes backend for the challenge-runtime interface, an operator
+with challenge and instance custom resources, Helm charts, horizontal scaling of the API
+behind a load balancer, and support for externalised managed Postgres and Redis.
+
+**v0.5 — Multi-event.** Multiple concurrent events on one deployment, organisation and
+tenant boundaries, and per-event isolation of challenges, teams and scoreboards.
+
+**Exit criterion for the phase:** the platform runs an event nobody had to hand-hold.
+
+## v1.0 and after
+
+v1.0 is a stability promise rather than a feature release: API v1 and the plugin API frozen
+under semantic versioning, migration guides from CTFd-class platforms, production hardening,
+and backup, restore and upgrade-path guarantees.
+
+**Exit criterion:** community-authored content outnumbers first-party content, and no
+breaking change has shipped since v1.0.
+
+## Open questions the project has not settled
+
+**Instance isolation depth.** Are plain containers enough for hostile pwn challenges, or is
+gVisor or Firecracker needed earlier than the scaling phase? Kernel-exploit challenges can
+escape a plain container today, and the current answer is operational — run them on a host
+you can discard.
+
+**Proxying instance traffic.** Publishing a host port per instance is what makes a container
+reachable, and also what makes other published ports reachable from inside one. Proxying
+through the platform would sever both. Deferred, not done.

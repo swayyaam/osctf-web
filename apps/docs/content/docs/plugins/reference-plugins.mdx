@@ -1,0 +1,55 @@
+---
+title: Reference plugins
+description: Three plugins ship in the repository as worked examples — a regex flag checker, a webhook notifier, and a first-blood notifier — each demonstrating a different service.
+kind: prose
+status: in-progress
+sourceFile: docs/v0.3/05-first-party-plugins.md
+---
+
+Three plugins live in the platform repository under `plugins/`. They exist to be read: each
+is small, each demonstrates one ABI service end to end, and each is a reasonable starting
+point for a real one.
+
+## `regex-flag-plugin`
+
+A `ChallengeType` plugin that accepts a flag matching a regular expression rather than an
+exact string.
+
+Worth reading for two reasons. It shows `ValidateConfig` doing real author-time work —
+rejecting a pattern that does not compile, at the moment the challenge is written rather
+than at the moment a participant submits. And it shows the trust model: the plugin receives
+the submitted string and the challenge's configured pattern, and **never the challenge's own
+flag**.
+
+## `webhook-plugin`
+
+A `Notification` plugin that posts platform events to an HTTP endpoint.
+
+The interesting parts are its `Subscriptions` — declaring which events it wants rather than
+receiving everything and filtering — and its handling of a slow endpoint. A `Notify` call has
+a deadline of roughly two seconds; exceeding it is a delivery drop, counted in
+`osctf_plugin_events_dropped_total`. A webhook pointed at something slow is a webhook that
+drops events, and the metric is how an operator finds out.
+
+## `first-blood-plugin`
+
+A `Notification` plugin that reacts only to the first solve of each challenge.
+
+It is the smallest useful demonstration of selective subscription and of the `handled`
+acknowledgement: it receives solve events, acts on the first for a given challenge, and
+returns `handled: false` for the rest. Those are not errors — they are counted in
+`osctf_plugin_events_unhandled_total`, which is the signal that a notifier is receiving
+events it does not care about.
+
+## What they are not
+
+They are examples, not a supported plugin set. A first-party plugin *set* — with support
+guarantees — is part of the v0.3 milestone that has not landed. Treat these as code to learn
+from and adapt.
+
+## Running one
+
+Build it, put the binary in <Fact variable="OSCTF_PLUGINS_DIR" />, and restart. The loader
+discovers it on scan. Check the admin plugin panel or the `osctf_plugin_state` gauge to
+confirm it reached `ready`; anything else means the handshake, `Info` or `Configure` step
+failed, and the state names which.

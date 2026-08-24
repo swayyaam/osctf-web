@@ -1,0 +1,110 @@
+---
+title: Authoring challenges
+description: A challenge is one challenge.yaml file plus whatever it needs to run — this is the field reference, the two scoring models, and the decisions that are hard to change later.
+kind: prose
+sourceFile: docs/guides/authoring.md
+---
+
+A challenge is a directory containing `challenge.yaml` and, for a container challenge,
+the source and Dockerfile that build its image. The platform seeds every challenge under
+`OSCTF_EXAMPLES_DIR` on boot; the repository ships
+<Fact count="exampleChallenges" /> of them, which are the fastest way to see a working
+file of each kind.
+
+## The minimum
+
+```yaml
+slug: sanity-check
+title: Sanity Check
+category: misc
+difficulty: intro
+description: |
+  Submit the flag shown below. This exists so you can prove submission works
+  before the event starts.
+flag: "osctf{welcome}"
+scoring: static
+points_initial: 50
+visible: true
+```
+
+`slug` is the identifier in URLs and in the API, and it is unique. `category` and
+`difficulty` are constrained by the database to fixed sets — the generated
+[format reference](/docs/challenges/container-challenges) lists the exact values, which is
+better than trusting this sentence.
+
+## Scoring
+
+Two models ship, chosen per challenge by the `scoring` field.
+
+**Static** is worth `points_initial`, always.
+
+**Dynamic** decays with the number of valid solves:
+
+```
+value(solves) = max(min, round(initial - (initial - min) × solves² / decay²))
+```
+
+`decay` is the solve count at which the value reaches `min`. Everyone holding the challenge
+is re-valued as more teams solve it, which is the standard CTF behaviour: an early solver's
+points fall as the challenge turns out to be easier than expected.
+
+With `initial: 500, min: 100, decay: 50`, five solves is worth 496, ten is 484, twenty-five
+is 400, and fifty is 100 and stays there.
+
+A plugin can register additional scoring modes. The database deliberately has **no**
+constraint on the `scoring` column for that reason — validation happens at write time
+against the live registry instead. See [Scoring](/docs/architecture/scoring).
+
+## Flags
+
+`flag` is the static flag, compared on submission. For a container challenge with
+`flag_mode: per_instance`, the platform ignores it and mints a unique flag per team
+instead — see [Per-team instances](/docs/challenges/per-team-instances).
+
+<Callout lead="Flags are secrets from birth.">
+  A flag is never serialised in any API response, participant or admin. It is never written
+  to a log, an audit record, a metric label or an error message. The only place it leaves
+  the database is the `FLAG` environment variable inside the challenge container.
+</Callout>
+
+## Container challenges
+
+Set `kind: container` and the challenge becomes something the platform deploys:
+
+```yaml
+kind: container
+image: osctf/example-per-team-web:0.2
+internal_port: 8000
+connection_template: "http://{host}:{port}"
+instancing: per_team
+flag_mode: per_instance
+instance_ttl_seconds: 3600
+egress: false
+```
+
+`image` must exist on the host — example images are built with `make examples` rather than
+pulled. `internal_port` is the port inside the container; the platform allocates the host
+port and substitutes both into `connection_template`.
+
+[Container challenges](/docs/challenges/container-challenges) covers the hardening applied
+to every one of these, and what `egress: false` does and does not prevent.
+
+## Decisions that are hard to change later
+
+**`instancing`.** `shared` means one instance everyone connects to; `per_team` means one
+per team. Switching an existing challenge from shared to per-team mid-event will strand
+whatever the shared instance was holding.
+
+**`flag_mode`.** `per_instance` is what makes flag sharing detectable. It only makes sense
+with `instancing: per_team` — a shared instance has one flag by definition.
+
+**Resource limits.** `mem_limit_mb` and `cpu_millis` are bounded by the database, and the
+defaults are modest. A challenge that needs a large or persistent writable area is a design
+smell for a CTF task: the container root filesystem is read-only, and `writable_paths` each
+mount as a small capped tmpfs.
+
+## Testing one
+
+Deploy it as an administrator before the event, connect to it, and solve it. The admin
+instance panel shows the runtime's error verbatim when a deploy fails, which is almost
+always either an image that was never built or a Docker socket the platform cannot reach.

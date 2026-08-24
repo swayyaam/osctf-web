@@ -1,0 +1,102 @@
+---
+title: Troubleshooting
+description: Symptom, cause and fix for the failures that actually happen — a failing readyz, a challenge that will not deploy, mass logouts, and a quarantined plugin.
+kind: prose
+sourceFile: docs/guides/install.md
+---
+
+Every symptom below has been seen. They are ordered by how often they happen on the day.
+
+## A container challenge will not deploy
+
+**Look at the admin instance panel** — it shows the runtime's error verbatim, which is
+almost always one of three things.
+
+*The image was never built.* Example challenges are built locally rather than pulled:
+`make examples`. A missing image is the most common first-deploy failure.
+
+*The Docker socket is unreachable.* On Linux the platform container must be in the socket's
+group:
+
+```bash
+echo "OSCTF_DOCKER_GID=$(stat -c '%g' /var/run/docker.sock)" >> .env
+```
+
+Then restart. Without it, every container challenge fails at start.
+
+*Container challenges are being refused.* Check the boot log. On a daemon that cannot
+enforce per-team network isolation — Docker Desktop, in practice — the platform refuses them
+by design. That is not a fault to fix; it is a host that cannot run the event. For a local
+trial only, <Fact variable="OSCTF_ALLOW_UNISOLATED_INSTANCES" of="name" />`=true`.
+
+Instance actions return 503 when the runtime is down, and the rest of the platform keeps
+working.
+
+## `readyz` returns 503
+
+The response body **names the failing component** — `postgres`, `redis` or `minio`. Check
+that one:
+
+```bash
+docker compose logs postgres
+```
+
+`healthz` answering while `readyz` does not means the process is up and a dependency is not,
+which is the distinction the two endpoints exist to draw.
+
+## Everyone got logged out
+
+Redis restarted. Sessions live there, and Redis has no volume by default — this is
+documented and accepted rather than a bug. Add a Redis volume if session durability across
+restarts matters to you.
+
+If it happened without a restart, check `osctf_ratelimiter_unavailable_total`: a non-zero
+and climbing value means Redis is unreachable, rate limiting is failing closed, and logins
+are being refused rather than merely forgotten.
+
+## Nobody can log in, and Redis is fine
+
+Check `OSCTF_BASE_URL`. If it does not match the origin players are actually using, the
+CSRF origin check rejects the login and the session cookie may not be `Secure` when it must
+be. This failure looks like a database problem and is not.
+
+Also check the per-IP login limits if a whole venue is affected at once —
+<Fact variable="OSCTF_LOGIN_IP_BURST" of="name" /> defaults to
+<Fact variable="OSCTF_LOGIN_IP_BURST" /> per <Fact variable="OSCTF_LOGIN_IP_WINDOW" />,
+which is generous precisely so a shared NAT is not throttled, but it can be tightened past
+usefulness.
+
+## Instances are stuck pending or erroring
+
+`osctf_instances` broken down by state is the gauge. Stuck rows are reaped after
+<Fact variable="OSCTF_INSTANCE_REAP_AFTER" />, which also frees the ports they were holding.
+The reaper deliberately trails the deploy timeout so a mid-deploy row is never mistaken for
+a leak.
+
+If ports are exhausted, the arithmetic is in [Deployment](/docs/operations/deployment):
+`teams × quota` against the configured range.
+
+## A plugin stopped working
+
+Check the admin plugin panel or the `osctf_plugin_state` gauge. The state names the problem:
+
+- `failed` — crash-looping and quarantined after
+  <Fact variable="OSCTF_PLUGIN_RESTART_CAP" /> attempts. It will not be retried; an explicit
+  operator reload is the only exit.
+- `unhealthy` — a health check or call failed; the supervisor is deciding.
+- Never left `discovered` — configuration is invalid against the manifest, so it was
+  quarantined at load and never launched.
+
+Watch `osctf_plugin_inflight_shed_total` too: a rising value means calls are being shed at a
+full budget, which is a slow plugin rather than a dead one.
+
+## Finding one participant's failure
+
+Every log line carries a `request_id`, and it is returned to the client as `X-Request-Id`.
+Ask for that header, then:
+
+```bash
+docker compose logs platform | grep <request-id>
+```
+
+That turns "it broke for me" into the exact request.

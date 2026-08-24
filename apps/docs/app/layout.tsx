@@ -2,6 +2,7 @@ import { themeColorHex } from "@osctf/tokens";
 import { THEME_INIT_SCRIPT } from "@osctf/ui";
 import type { Metadata, Viewport } from "next";
 
+import { PaletteProvider } from "@/components/palette/palette-provider";
 import { mono, sans } from "@/lib/fonts";
 import { project, siteUrl } from "@/lib/site";
 
@@ -42,7 +43,15 @@ export default function RootLayout({
         */}
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        {/*
+          Mounted once, at the root, so every page has the palette without any page
+          knowing about it. The component itself is dynamically imported and loads
+          nothing until the first ⌘K.
+        */}
+        <PaletteProvider />
+      </body>
     </html>
   );
 }

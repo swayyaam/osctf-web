@@ -1,0 +1,62 @@
+---
+title: Database
+description: Postgres is the source of truth, and the guarantees that matter are constraints in the schema rather than checks in application code.
+kind: prose
+sourceFile: docs/v0.1/04-database.md
+---
+
+The schema is <Fact count="tables" /> tables managed by ordered migrations. The design
+principle throughout: if a rule can be a constraint, it is a constraint. Application code
+can forget a check; the database cannot.
+
+## Where the guarantees are
+
+**At most one instance per team per challenge**, and at most one shared instance per
+challenge. Two partial unique indexes, distinguished by whether `team_id` is null. The
+scheduler holds a mutex too, but that is an optimisation to avoid wasted work — losing the
+insert race is handled by returning the winner's row, which is what makes `Start`
+idempotent.
+
+**Unique host ports**, allocated by retrying on unique-violation rather than by locking a
+counter.
+
+**The host port range.** A check constraint bounds every allocated port. Configuration and
+the schema are kept in lock-step deliberately, so a misconfigured range fails at write time
+rather than producing an instance nobody can reach.
+
+**Event window ordering.** `starts_at` before `ends_at`, and `freeze_at` — when set — after
+the start and at or before the end.
+
+**Resource limits.** `mem_limit_mb` and `cpu_millis` are range-checked, so a challenge
+cannot be authored with limits the runtime would reject later.
+
+## Two columns with no constraint, on purpose
+
+`challenges.type` and `challenges.scoring` have **no** check constraint, and one of them
+used to. A migration added a check on `scoring`; a later one dropped it.
+
+That is not drift. The valid sets are **runtime registries** that a plugin extends, so a
+fixed list in the schema would make installing a plugin require a migration. Validation
+happens at write time against the live registry instead.
+
+<Callout lead="This is why the schema reference is replayed, not grepped.">
+  Reading the migration directory for `CHECK (…)` finds constraints that no longer exist —
+  including one restored only in a rollback section. The reference on this site applies the
+  migrations in order and reports the state a freshly-migrated database is actually in.
+</Callout>
+
+## Migrations
+
+Ordered, forward-only in practice, and run on boot. Each carries a rollback section, and
+v0.x has shipped no destructive migration — releases call out any that would be.
+
+Because migrations run at startup, an upgrade is `git pull && docker compose up -d --build`.
+Take a backup first anyway; see [Upgrading](/docs/operations/upgrading).
+
+## Flags in the schema
+
+`instances.flag` and `challenges.flag` hold secrets. They are never serialised into any API
+response, participant or admin — the admin instance panel shows state, port, owner and
+expiry, and not the flag. A lookup by flag value exists solely to map a submitted string to
+an owning team for the [sharing signal](/docs/challenges/per-team-instances), and its row is
+used for the identifier and discarded.

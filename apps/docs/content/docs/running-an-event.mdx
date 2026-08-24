@@ -1,0 +1,94 @@
+---
+title: Running an event
+description: The operational timeline for an OSCTF event — what to settle a week out, the pre-flight checklist for the morning of, what to watch while it runs, and how it ends.
+kind: prose
+sourceFile: docs/guides/running-an-event.md
+---
+
+An event has four phases, and most of the failures happen because something from an
+earlier one was left until the day. This page is the timeline, with the checks that catch
+each class of problem while there is still time to fix it.
+
+## A week out
+
+**Settle the host.** Native Linux Docker, a dedicated VM, firewall open on
+<Fact variable="OSCTF_PORT_RANGE_START" />–<Fact variable="OSCTF_PORT_RANGE_END" />. If
+you are still deciding, decide now — moving hosts on the day means rebuilding every
+challenge image.
+
+**Size it.** Peak concurrent containers is `teams × quota`, bounded by the number of
+container challenges you actually ship. Peak memory is that count times the average
+`mem_limit_mb`. Each concurrent instance takes one host port, so the port range is a hard
+ceiling on simultaneous instances.
+
+**Decide the quota.** <Fact variable="OSCTF_TEAM_INSTANCE_QUOTA" of="name" /> defaults to
+<Fact variable="OSCTF_TEAM_INSTANCE_QUOTA" /> concurrent instances per team. Raising it
+multiplies both memory and port pressure.
+
+**Decide the TTLs.** <Fact variable="OSCTF_INSTANCE_TTL" of="name" /> defaults to
+<Fact variable="OSCTF_INSTANCE_TTL" />, extends by
+<Fact variable="OSCTF_INSTANCE_EXTEND" />, and is capped at
+<Fact variable="OSCTF_INSTANCE_MAX_TTL" />. A TTL longer than the event means nothing is
+ever reclaimed mid-event.
+
+## The day before
+
+**Build and test every container challenge.** Deploy one instance of each as an
+administrator, connect to it, and solve it. An image that does not start is the single most
+common day-of failure, and the admin instance panel shows the runtime's error verbatim.
+
+**Check the port headroom.** Count the container challenges, multiply by teams and quota,
+compare against the range. The database rejects a port outside it, so this is a hard limit
+rather than a degradation.
+
+**Raise the file-descriptor limit.** Every live scoreboard connection is a file descriptor.
+<Fact variable="OSCTF_WS_MAX_CONNS" of="name" /> defaults to
+<Fact variable="OSCTF_WS_MAX_CONNS" />, but it is **clamped at startup** to a share of
+`RLIMIT_NOFILE` — the configured value is a ceiling, not a promise. Set something like
+`LimitNOFILE=65536` on the host and size the cap under it.
+
+**Tune the rate limits for your venue.** Registration and login are limited per IP, and the
+defaults are deliberately generous — <Fact variable="OSCTF_REGISTER_IP_BURST" /> per
+<Fact variable="OSCTF_REGISTER_IP_WINDOW" /> — because a hundred players behind one campus
+NAT registering in the first two minutes is a normal event, not an attack. Tighten them for
+a public-internet deployment; loosen nothing for a venue.
+
+**Change the admin password**, if this somehow has not happened yet.
+
+## Pre-flight, the morning of
+
+| Check | Command or place |
+|---|---|
+| Every dependency reachable | `curl -fsS $BASE/readyz` — names the failing component |
+| Isolation verified | Boot logs. A refusal to start container challenges means the daemon failed the self-check |
+| No unisolated override | `grep ALLOW_UNISOLATED .env` should find nothing, or `false` |
+| Event window correct | Admin panel — `starts_at` before `freeze_at` before `ends_at` |
+| Scoreboard renders | Open it in a browser and watch a test solve appear |
+| Backups working | Take one now, per [Backup and restore](/docs/operations/backup-restore) |
+
+## While it runs
+
+Watch four things:
+
+- **`osctf_instances` by state.** A growing `error` or `pending` count means the runtime is
+  struggling; the reaper clears stuck rows after
+  <Fact variable="OSCTF_INSTANCE_REAP_AFTER" />, which frees the leaked ports with them.
+- **`osctf_ws_rejections_total` by limit.** Rejections labelled `global` mean the connection
+  cap was reached; labelled `handshake_rate`, a client is reconnecting in a loop.
+- **`osctf_ratelimiter_unavailable_total`.** Non-zero means Redis is unreachable and rate
+  limiting is failing closed — logins will be refused.
+- **`osctf_flag_sharing_signals_total`.** A signal means the exact bytes of another team's
+  instance flag were submitted. It is evidence, not a verdict: judge it, and note that the
+  submitter is told nothing beyond "incorrect flag".
+
+## Freeze and end
+
+The scoreboard freezes at `freeze_at`: solves after it still count and are still recorded,
+they are simply not shown. The board keeps serving through a Redis outage from the solve
+log, so a freeze is not a moment of fragility.
+
+At `ends_at` the platform destroys **every per-team instance**. Shared instances are left
+running deliberately — organisers commonly keep them for a practice window — and are torn
+down by the operator or by `docker compose down`.
+
+Take a final backup before you tear anything down. The solve log is the event.

@@ -1,39 +1,78 @@
 ---
 title: Introduction
-description: OSCTF is an open-source, self-hostable platform for running cybersecurity competitions, labs and training on infrastructure you control.
+description: OSCTF is an open-source, self-hostable platform for running cybersecurity competitions, labs and training on infrastructure you control, built around per-team isolated challenge instances.
 kind: prose
 sourceFile: README.md
 ---
 
-OSCTF is an open-source, self-hostable platform for running cybersecurity competitions,
-labs and training on infrastructure you control. It is one Go binary — Postgres, Redis and
-S3-compatible object storage alongside it — and it covers an event end to end: authoring
-challenges, accepting flags, scoring, and a live scoreboard.
+OSCTF is one Go binary — with Postgres, Redis and S3-compatible object storage alongside
+it — that covers a capture-the-flag event end to end: authoring challenges, accepting
+flags, scoring, a live scoreboard, and an admin surface. It is
+[Apache-2.0](https://github.com/swayyaam/OSCTF/blob/main/LICENSE) licensed and there is no
+hosted offering; you run it.
 
 ## What makes it different
 
-A container challenge is deployed **once per team**, on its own network, with a flag that is
-unique to that team. Most platforms hand every team the same instance and the same flag, which
-makes flag sharing invisible; here a submitted flag identifies the team it was issued to.
+Most CTF platforms hand every team the *same* challenge instance and the *same* flag.
+OSCTF deploys a container challenge **once per team**, on its own Docker network, with an
+optional flag unique to that team, created on demand and lifecycle-managed by a built-in
+scheduler.
 
-## What it is not
+Two consequences follow, and they are the reason to choose this over a CTFd-class tool:
 
-It is not a hosted service, and there is no managed offering. It is not a Kubernetes
-application — deployment is Docker Compose on a host you administer. There is no
-multi-tenancy: one deployment runs one event.
+- A team cannot break another team's copy of a challenge, because they do not share one.
+- A flag submitted by the team it was *not* issued to is detectable. The platform records
+  a sharing signal against the audit log; it does not adjudicate, and it never tells the
+  submitter what happened.
+
+[Per-team instances](/docs/challenges/per-team-instances) covers the lifecycle, quotas and
+flag model in full.
 
 ## Read this before you install anything
 
-Two constraints decide whether OSCTF fits your environment, and both are easier to learn
+Two constraints decide whether OSCTF fits your environment. Both are much easier to learn
 now than during an event.
 
-**Per-team network isolation is enforced on native Linux Docker only.** On Docker Desktop —
-macOS and Windows — the daemon does not provide the isolation guarantee the scheduler
-requires, so container challenges are **refused** rather than deployed unisolated. The
-refusal is overridable with `OSCTF_ALLOW_UNISOLATED_INSTANCES=true`, which exists for local
-trials and must never be set for a real event: with it on, one team can reach another team's
-instance.
+<Callout lead="Per-team network isolation is enforced on native Linux Docker only.">
+  On Docker Desktop — macOS and Windows — a published host port is reachable across
+  bridges, so team A *can* reach team B's container. This is a property of the Desktop VM
+  and there is no fix inside the platform. OSCTF therefore **refuses to start container
+  challenges** on any daemon whose isolation it cannot verify, and unverified counts as
+  refused. The only override is <Fact variable="OSCTF_ALLOW_UNISOLATED_INSTANCES" of="name" />,
+  which defaults to <Fact variable="OSCTF_ALLOW_UNISOLATED_INSTANCES" /> and exists for
+  local trials. Never set it for a real event.
+</Callout>
 
-**The platform mounts the host Docker socket.** That is root-equivalent access to the host.
-Run it on a dedicated virtual machine, not on a workstation and not beside anything else you
-care about.
+<Callout lead="The platform mounts the host Docker socket.">
+  That is root-equivalent access to the host, and it is the trust boundary — container
+  hardening reduces the blast radius inside a challenge, it does not sandbox the daemon.
+  Run OSCTF on a dedicated virtual machine, not on a workstation and not beside anything
+  you care about.
+</Callout>
+
+## What it is not
+
+It is **not a hosted service.** There is no managed offering and no license key.
+
+It is **not a Kubernetes application.** Deployment is Docker Compose on a host you
+administer. A Kubernetes runtime is on the roadmap for v0.4; the challenge-runtime
+interface is abstracted so a backend can slot in, but none exists today.
+
+It is **not multi-tenant.** One deployment runs one event. Multi-event support is v0.5.
+
+There is **no CLI and no MCP server for the platform API.** A specification exists under
+`docs/v0.3.1/`, and `cmd/` contains one binary with three subcommands: `serve`, `migrate`
+and `seed`.
+
+See [Roadmap](/roadmap) for what is planned and what each phase's exit criterion is.
+
+## How it fits together
+
+One process serves the JSON API and the embedded React dashboard. Postgres is the source
+of truth; Redis holds ephemeral state — sessions, rate limits, the scoreboard cache; MinIO
+stores attachments; the host Docker daemon runs challenge containers; and zero or more
+out-of-process plugins extend it over gRPC.
+
+<Diagram name="00-overview" caption="The clients, the packages inside the binary, and where state lives" />
+
+[Architecture overview](/docs/architecture/overview) walks through each part.

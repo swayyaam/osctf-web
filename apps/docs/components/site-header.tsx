@@ -1,23 +1,26 @@
 import Link from "next/link";
 
 import { project } from "@/lib/site";
+import { PaletteHint } from "./palette/palette-hint";
 import { ThemeToggle } from "./theme-toggle";
 
 /**
  * The header holds at most four things: the wordmark, the palette affordance, a link to
- * the repository, and the theme control. There is no navigation bar, no menu and no
- * call to action — everything else a header would normally carry lives in the command
- * palette, one keystroke away.
+ * the repository, and the theme control. There is no navigation bar, no menu and no call
+ * to action — everything else a header would normally carry lives in the palette, one
+ * keystroke away, which is what lets the visible interface stay this empty.
  */
 export function SiteHeader(): React.JSX.Element {
   return (
     <>
       <Link
         href="/"
-        className="font-mono text-sm font-semibold tracking-tight text-foreground hover:text-primary"
+        className="font-mono text-sm font-semibold tracking-tight text-foreground transition-colors hover:text-primary"
       >
         {project.name}
       </Link>
+
+      <PaletteHint />
 
       <div className="ml-auto flex items-center gap-1">
         <a

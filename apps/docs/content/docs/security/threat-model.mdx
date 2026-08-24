@@ -1,0 +1,76 @@
+---
+title: Threat model
+description: Who OSCTF defends against, what each adversary can reach, and — just as importantly — what is explicitly accepted rather than defended.
+kind: prose
+sourceFile: THREAT_MODEL.md
+---
+
+The platform's full threat model lives in the repository and is the authoritative document.
+This page is the shape of it: the adversaries, the boundaries, and the risks that are
+accepted on purpose rather than overlooked.
+
+## The adversaries
+
+**A participant.** Authenticated, in a team, with a challenge container of their own. They
+can reach their instances, the API as themselves, and whatever a challenge lets them run.
+The interesting question is what they can reach *beyond* that.
+
+**An unauthenticated visitor.** The scoreboard and registration are public. Rate limits on
+registration and login are the main control, and they key on client IP — which is why they
+default generous, because a venue behind one NAT is not an attacker.
+
+**A challenge container.** Hostile by assumption: a pwn challenge is code a participant
+wrote running on your host. Hardening constrains it; it does not sandbox it.
+
+**A plugin.** Trusted code running beside the platform, which is why the platform warns
+loudly when one loads with the ability to see plaintext credentials.
+
+## What is defended
+
+**Cross-team reachability.** Per-team bridges plus Docker's isolation chains, verified at
+startup, with container challenges refused outright on a daemon where the guarantee cannot
+be confirmed. This is the strongest control in the platform and the one most worth checking
+before an event.
+
+**Flag secrecy.** Flags never appear in an API response, a log, an audit record, a metric
+label or an error message. The only place a flag leaves the database is the environment of
+the container that serves it.
+
+**Credential stuffing.** Per-account login limiting is the real guard; per-IP limiting is
+generous because of shared NAT. Password hashing is bounded by a concurrency gate so a burst
+sheds with 503 rather than exhausting host memory — each derivation costs about 64 MiB, so
+an unbounded burst is an OOM.
+
+**Session and CSRF handling.** The session cookie's `Secure` flag and the CSRF origin check
+both derive from `OSCTF_BASE_URL`. External login state is minted by the core, single-use,
+short-TTL, and bound to an `HttpOnly` cookie that must match — so a captured callback URL
+cannot be replayed, and a callback replayed into a victim's browser cannot sign them in as
+the attacker.
+
+**Enumeration through error messages.** Every external-login failure returns the same
+redirect with the same generic error. An unknown provider and a password-only provider are
+the same 404. A sharing signal tells the submitter nothing.
+
+## What is explicitly accepted
+
+This section is why the document is worth reading rather than summarising.
+
+**The Docker socket.** Root-equivalent on the host, mounted by design. The mitigation is
+operational — a dedicated VM — not technical.
+
+**Container escape.** Kernel-exploit challenges can escape a plain container. gVisor and
+rootless operation are open questions, not shipped mitigations. If you run kernel pwn, run
+it somewhere you can throw away.
+
+**Reachability of published ports from inside a challenge.** `egress: false` blocks the
+internet, not other published ports on the host. Firewall the event host; do not rely on the
+challenge bridge.
+
+**Redis durability.** Sessions vanish on restart. Accepted and documented.
+
+**Sharing adjudication.** The platform detects flag sharing and refuses to judge it.
+
+## Read the real document
+
+[`THREAT_MODEL.md`](https://github.com/swayyaam/OSCTF/blob/main/THREAT_MODEL.md) in the
+platform repository is the authority. If it and this page disagree, it wins.

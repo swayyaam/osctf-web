@@ -1,0 +1,75 @@
+---
+title: Scoring
+description: Two built-in scoring engines — static and solve-count decay — plus plugin-provided modes whose value is locked at solve time so the scoreboard never depends on a plugin being up.
+kind: prose
+sourceFile: docs/v0.1/07-scoring.md
+---
+
+Scoring is a pure function of a challenge's parameters and its valid solve count. No I/O,
+no clock, exhaustively tested against fixed vectors — which is what makes a scoreboard
+recomputable from the solve log at any time.
+
+## Static
+
+```
+value(params, solves) = params.initial
+```
+
+Worth what it says, always.
+
+## Dynamic
+
+```
+value(params, solves) = max(min, round(initial - (initial - min) × solves² / decay²))
+```
+
+`solves` is the number of **valid** solves including the one being displayed, so everyone
+holding the challenge sees the same current value and early solvers are re-valued downward
+as more teams solve. `decay` is the solve count at which the value reaches `min`. Rounding
+is half-up.
+
+With `initial: 500, min: 100, decay: 50`:
+
+| Solves | Value |
+|---|---|
+| 0 | 500 |
+| 1 | 500 |
+| 5 | 496 |
+| 10 | 484 |
+| 25 | 400 |
+| 50 | 100 |
+| 80 | 100 — clamped |
+
+Those exact numbers are test vectors in the platform, not illustrations.
+
+## What counts as a valid solve
+
+A correct submission counts toward both solve counts and standings only if, at computation
+time, the team is neither hidden nor banned, and has at least one member who is not hidden.
+The second condition is what keeps an admin test team from moving everyone else's points.
+
+Because validity is evaluated at computation time rather than at submission time, banning a
+team retroactively re-values every challenge they solved. That is deliberate: the board
+should reflect the current judgement of who was competing.
+
+## Plugin scoring modes
+
+A scoring plugin registers a new mode name and provides a `Value` RPC. The database has
+**no check constraint** on the `scoring` column for exactly this reason — an earlier
+migration had one and a later one dropped it, because the valid set is a runtime registry
+that a plugin extends. Validation happens at write time against the live registry.
+
+The important part is what happens on the read path: **nothing**. A plugin-scored solve has
+its value computed once, at solve time, and recorded on the submission row. The scoreboard
+reads that record. The read path is structurally incapable of calling a plugin.
+
+When a plugin is down at solve time, the deployment's fallback policy decides:
+
+| <Fact variable="OSCTF_PLUGIN_SCORING_FALLBACK" of="name" /> | Behaviour |
+|---|---|
+| `true` — the default | Record the static value, labelled `fallback`. The participant sees a real number and the board is right. |
+| `false` | Record `pending`, resolving to 0 until a repair worker fills in the plugin's value on recovery. |
+
+The default is on because a participant-visible zero is worse than a slightly wrong number
+that gets corrected. `osctf_plugin_scores_pending` and `osctf_plugin_scores_missing` are the
+gauges that tell you a repair worker has work to do.
