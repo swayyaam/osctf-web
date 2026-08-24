@@ -1,0 +1,38 @@
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+import bundleAnalyzer from "@next/bundle-analyzer";
+import { createMDX } from "fumadocs-mdx/next";
+
+const withMDX = createMDX();
+const withAnalyzer = bundleAnalyzer({ enabled: process.env.ANALYZE === "true" });
+
+/** @type {import('next').NextConfig} */
+const config = {
+  // Pin the trace root to the workspace. Without it Next walks up until it finds a
+  // lockfile and can land outside the repository entirely.
+  outputFileTracingRoot: join(dirname(fileURLToPath(import.meta.url)), "..", ".."),
+  reactStrictMode: true,
+  poweredByHeader: false,
+  // Every content page is statically generated. There is no client-side data fetching
+  // for content anywhere on this site; the only dynamic routes are the agent endpoints.
+  output: undefined,
+  typedRoutes: true,
+  // Workspace packages ship TypeScript source rather than a build artifact, so there is
+  // no build step between editing a package and seeing it in the app.
+  transpilePackages: [
+    "@osctf/agent",
+    "@osctf/content",
+    "@osctf/registry",
+    "@osctf/seo",
+    "@osctf/tokens",
+    "@osctf/ui",
+  ],
+  eslint: { ignoreDuringBuilds: true },
+  typescript: { ignoreBuildErrors: false },
+  experimental: {
+    optimizePackageImports: ["lucide-react"],
+  },
+};
+
+export default withAnalyzer(withMDX(config));

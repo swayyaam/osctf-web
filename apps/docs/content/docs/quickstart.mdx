@@ -1,0 +1,49 @@
+---
+title: Quickstart
+description: Clone OSCTF, bring the stack up with Docker Compose, and log in as the seeded administrator.
+kind: prose
+sourceFile: docs/guides/install.md
+---
+
+Cloning the repository, bringing the stack up with Docker Compose and logging in as the
+seeded administrator takes about five minutes on a host that already runs Docker. This page
+is the shortest path to a running platform; the full install guide covers the parts a real
+event needs.
+
+## Before you start
+
+You need Docker with the Compose plugin, and roughly 4 GB of free memory. On Linux you also
+need the group id of the Docker socket, because the platform container must be able to talk
+to the daemon.
+
+## Bring it up
+
+```bash
+git clone https://github.com/swayyaam/OSCTF && cd OSCTF
+cp .env.example .env
+```
+
+Set `OSCTF_ADMIN_PASSWORD` in `.env` to something you generated. The shipped value is
+`change-me-now`, and it must not survive the first boot of anything reachable by other
+people.
+
+On Linux, record the Docker group id as well:
+
+```bash
+echo "OSCTF_DOCKER_GID=$(stat -c '%g' /var/run/docker.sock)" >> .env
+```
+
+Then start the stack and wait for it to report healthy:
+
+```bash
+docker compose up -d --build --wait
+```
+
+## Verify
+
+```bash
+curl -fsS http://localhost:8080/healthz
+```
+
+A successful response means the API is up and its database migrations have run. Log in at
+the base URL with the administrator address and password from `.env`.

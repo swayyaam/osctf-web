@@ -1,0 +1,35 @@
+import Link from "next/link";
+
+import { project } from "@/lib/site";
+import { ThemeToggle } from "./theme-toggle";
+
+/**
+ * The header holds at most four things: the wordmark, the palette affordance, a link to
+ * the repository, and the theme control. There is no navigation bar, no menu and no
+ * call to action — everything else a header would normally carry lives in the command
+ * palette, one keystroke away.
+ */
+export function SiteHeader(): React.JSX.Element {
+  return (
+    <>
+      <Link
+        href="/"
+        className="font-mono text-sm font-semibold tracking-tight text-foreground hover:text-primary"
+      >
+        {project.name}
+      </Link>
+
+      <div className="ml-auto flex items-center gap-1">
+        <a
+          href={project.repo}
+          rel="noreferrer noopener"
+          target="_blank"
+          className="rounded-md px-2 py-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
+        >
+          GitHub
+        </a>
+        <ThemeToggle />
+      </div>
+    </>
+  );
+}

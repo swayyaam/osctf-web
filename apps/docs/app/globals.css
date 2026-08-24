@@ -1,0 +1,300 @@
+@import "tailwindcss";
+@import "@osctf/tokens/tokens.css";
+
+/*
+ * Tailwind's automatic source detection stops at node_modules, and every workspace
+ * package reaches this app through a node_modules symlink. Without these, not one class
+ * written in packages/ui is emitted — and the failure is silent: the markup is correct,
+ * the stylesheet simply has no rule for it.
+ */
+@source "../../../packages/ui/src";
+@source "../components";
+@source "../content";
+
+/*
+ * Dark mode is a class on <html>, set before first paint by THEME_INIT_SCRIPT. The
+ * media-query fallback lives in tokens.css so a page still respects the system setting
+ * if JavaScript never runs.
+ */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * The bridge between the token layer and Tailwind. `inline` means these resolve to the
+ * custom property rather than to its value, so a `.dark` further up the tree reprices
+ * every utility with no second set of classes.
+ *
+ * This block is the ONLY place Tailwind learns about colour. Adding a utility here
+ * without a corresponding token in packages/tokens is how a fourth grey gets in.
+ */
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+
+  --font-sans: var(--font-inter), var(--font-sans);
+  --font-mono: var(--font-jetbrains-mono), var(--font-mono);
+
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: var(--radius);
+
+  /* The reading measure, as a container width so prose can say `max-w-measure`. */
+  --container-measure: var(--measure);
+
+  /*
+   * Delete Tailwind's shadow scales outright, then define the one shadow this design
+   * has. `shadow`, `shadow-md`, `drop-shadow-*` and friends then do not exist as
+   * utilities at all — the constraint is enforced by the compiler rather than by
+   * reviewers noticing. (Tailwind scans plain text for candidates, so even the word
+   * "shadow" inside a comment was enough to emit the default utility.)
+   */
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+  --text-shadow-*: initial;
+  --shadow-overlay: var(--overlay-shadow);
+
+  /* Transitions are 120ms everywhere. There is no second duration. */
+  --default-transition-duration: var(--duration);
+  --default-transition-timing-function: var(--easing);
+}
+
+@layer base {
+  *,
+  ::after,
+  ::before {
+    border-color: hsl(var(--border));
+  }
+
+  html {
+    scroll-behavior: smooth;
+    /* Anchored headings must clear the sticky header. */
+    scroll-padding-top: 5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.65;
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Every identifier is monospace: env vars, paths, endpoints, flags. */
+  code,
+  kbd,
+  pre,
+  samp {
+    font-family: var(--font-mono);
+    font-feature-settings: "liga" 0;
+  }
+
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: hsl(var(--primary) / 0.18);
+  }
+}
+
+/*
+ * Prose. One scale, tight headings, generous vertical rhythm, and no boxes.
+ *
+ * This is deliberately hand-written rather than reached for from a typography plugin.
+ * A plugin brings its own opinions about colour, borders, quote marks and code
+ * backgrounds — which is a second design system arriving through the back door, and
+ * the whole point of the token layer is that there is only one.
+ *
+ * Reference tables are the exception to the reading measure and break out to full
+ * width; a forty-row configuration table squeezed into 72ch is unreadable.
+ */
+@layer components {
+  .prose-osctf {
+    max-width: var(--measure);
+  }
+
+  .prose-osctf > * + * {
+    margin-top: 1rem;
+  }
+
+  .prose-osctf h2 {
+    margin-top: 3rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid hsl(var(--border));
+    font-size: 1.3125rem;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.011em;
+  }
+
+  .prose-osctf h3 {
+    margin-top: 2rem;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .prose-osctf h4 {
+    margin-top: 1.5rem;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  /* The anchor appears on hover only. It is never chrome. */
+  .prose-osctf :is(h2, h3, h4) > a[href^="#"] {
+    color: hsl(var(--muted-foreground));
+    opacity: 0;
+    padding-left: 0.4em;
+    font-weight: 400;
+    text-decoration: none;
+  }
+
+  .prose-osctf :is(h2, h3, h4):hover > a[href^="#"],
+  .prose-osctf :is(h2, h3, h4) > a[href^="#"]:focus-visible {
+    opacity: 1;
+  }
+
+  .prose-osctf a:not(:is(h2, h3, h4) > a) {
+    color: hsl(var(--primary));
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+    text-decoration-color: hsl(var(--primary) / 0.35);
+    transition: text-decoration-color var(--duration) var(--easing);
+  }
+
+  .prose-osctf a:not(:is(h2, h3, h4) > a):hover {
+    text-decoration-color: hsl(var(--primary));
+  }
+
+  .prose-osctf :is(ul, ol) {
+    padding-left: 1.25rem;
+  }
+
+  .prose-osctf ul {
+    list-style: disc;
+  }
+
+  .prose-osctf ol {
+    list-style: decimal;
+  }
+
+  .prose-osctf li + li {
+    margin-top: 0.375rem;
+  }
+
+  .prose-osctf li::marker {
+    color: hsl(var(--muted-foreground));
+  }
+
+  /* Inline identifiers: a wash, a hairline, no pill. */
+  .prose-osctf :not(pre) > code {
+    padding: 0.1em 0.3em;
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--radius);
+    background-color: hsl(var(--muted));
+    font-size: 0.875em;
+    white-space: nowrap;
+  }
+
+  /* Code blocks are bordered, never carded, and never shadowed. */
+  .prose-osctf pre {
+    overflow-x: auto;
+    padding: 0.875rem 1rem;
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--radius);
+    background-color: hsl(var(--muted));
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    tab-size: 2;
+  }
+
+  .prose-osctf pre code {
+    display: grid;
+    background: none;
+    border: 0;
+    padding: 0;
+    white-space: pre;
+  }
+
+  /*
+   * Shiki emits both themes as custom properties on every token, so one block of
+   * pre-rendered markup serves light and dark with no second copy and no client script.
+   */
+  .dark .prose-osctf :is(pre, code) span {
+    color: var(--shiki-dark) !important;
+    font-style: var(--shiki-dark-font-style) !important;
+    font-weight: var(--shiki-dark-font-weight) !important;
+  }
+
+  /* Reference tables break the reading measure; that is what makes them readable. */
+  .prose-osctf .table-wrap {
+    max-width: none;
+    overflow-x: auto;
+  }
+
+  .prose-osctf table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+
+  .prose-osctf :is(th, td) {
+    padding: 0.4375rem 0.75rem 0.4375rem 0;
+    border-bottom: 1px solid hsl(var(--border));
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .prose-osctf th {
+    font-weight: 600;
+    color: hsl(var(--muted-foreground));
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  /* A callout is a left hairline and a bold lead word. No fill, no icon, no emoji. */
+  .prose-osctf blockquote {
+    padding-left: 1rem;
+    border-left: 2px solid hsl(var(--border));
+    color: hsl(var(--muted-foreground));
+  }
+
+  .prose-osctf hr {
+    margin-block: 2rem;
+    border: 0;
+    border-top: 1px solid hsl(var(--border));
+  }
+
+  .prose-osctf strong {
+    font-weight: 600;
+    color: hsl(var(--foreground));
+  }
+
+  .prose-osctf img,
+  .prose-osctf svg {
+    max-width: 100%;
+    height: auto;
+  }
+}

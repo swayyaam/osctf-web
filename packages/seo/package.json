@@ -1,0 +1,28 @@
+{
+  "name": "@osctf/seo",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests",
+    "lint": "eslint .",
+    "clean": "rm -rf node_modules"
+  },
+  "dependencies": {
+    "@osctf/content": "workspace:*",
+    "@osctf/registry": "workspace:*"
+  },
+  "devDependencies": {
+    "@osctf/eslint-config": "workspace:*",
+    "@osctf/tsconfig": "workspace:*",
+    "@types/node": "22.19.4",
+    "eslint": "9.39.5",
+    "typescript": "5.9.3",
+    "vitest": "4.1.11"
+  }
+}

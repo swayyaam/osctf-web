@@ -1,0 +1,39 @@
+---
+title: Introduction
+description: OSCTF is an open-source, self-hostable platform for running cybersecurity competitions, labs and training on infrastructure you control.
+kind: prose
+sourceFile: README.md
+---
+
+OSCTF is an open-source, self-hostable platform for running cybersecurity competitions,
+labs and training on infrastructure you control. It is one Go binary — Postgres, Redis and
+S3-compatible object storage alongside it — and it covers an event end to end: authoring
+challenges, accepting flags, scoring, and a live scoreboard.
+
+## What makes it different
+
+A container challenge is deployed **once per team**, on its own network, with a flag that is
+unique to that team. Most platforms hand every team the same instance and the same flag, which
+makes flag sharing invisible; here a submitted flag identifies the team it was issued to.
+
+## What it is not
+
+It is not a hosted service, and there is no managed offering. It is not a Kubernetes
+application — deployment is Docker Compose on a host you administer. There is no
+multi-tenancy: one deployment runs one event.
+
+## Read this before you install anything
+
+Two constraints decide whether OSCTF fits your environment, and both are easier to learn
+now than during an event.
+
+**Per-team network isolation is enforced on native Linux Docker only.** On Docker Desktop —
+macOS and Windows — the daemon does not provide the isolation guarantee the scheduler
+requires, so container challenges are **refused** rather than deployed unisolated. The
+refusal is overridable with `OSCTF_ALLOW_UNISOLATED_INSTANCES=true`, which exists for local
+trials and must never be set for a real event: with it on, one team can reach another team's
+instance.
+
+**The platform mounts the host Docker socket.** That is root-equivalent access to the host.
+Run it on a dedicated virtual machine, not on a workstation and not beside anything else you
+care about.

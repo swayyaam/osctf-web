@@ -1,0 +1,7 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+# Keep the store deterministic: every version in this repo is exact, and pnpm
+# should not silently widen one during an install.
+savePrefix: ""

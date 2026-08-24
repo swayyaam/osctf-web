@@ -1,0 +1,18 @@
+{
+  "name": "@osctf/eslint-config",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "exports": {
+    ".": "./index.js",
+    "./react": "./react.js"
+  },
+  "files": ["index.js", "react.js", "rules"],
+  "dependencies": {
+    "@eslint/js": "9.39.5",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "16.5.0",
+    "typescript-eslint": "8.67.0"
+  }
+}

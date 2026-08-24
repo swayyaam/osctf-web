@@ -1,0 +1,30 @@
+{
+  "name": "@osctf/tokens",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./tokens.css": "./tokens.css"
+  },
+  "scripts": {
+    "generate": "tsx scripts/generate.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "lint": "eslint .",
+    "clean": "rm -rf node_modules"
+  },
+  "devDependencies": {
+    "@osctf/eslint-config": "workspace:*",
+    "@osctf/tsconfig": "workspace:*",
+    "@types/node": "22.19.4",
+    "eslint": "9.39.5",
+    "tsx": "4.21.1",
+    "typescript": "5.9.3",
+    "vitest": "4.1.11"
+  }
+}

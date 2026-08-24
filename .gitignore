@@ -24,6 +24,12 @@ test-results/
 # OS
 .DS_Store
 
-# NOTE: apps/docs/content/generated/ is deliberately NOT ignored. Those sync
-# artifacts are committed so production builds are hermetic — no network access,
-# no submodule, no token needed at build time.
+# Framework codegen
+apps/docs/.source/
+next-env.d.ts
+
+# Generated but COMMITTED, deliberately — do not add these to the list above:
+#   apps/docs/content/generated/   sync artifacts, so production builds are hermetic
+#                                  (no network, no submodule, no token at build time)
+#   packages/tokens/tokens.css     the palette, so a colour change is a reviewable diff
+#   packages/tokens/src/generated/ the accent sampled from public/logo.svg
