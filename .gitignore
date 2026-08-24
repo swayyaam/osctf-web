@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+
+# Build output
+.next/
+.turbo/
+out/
+dist/
+build/
+*.tsbuildinfo
+
+# Deployment
+.vercel/
+
+# Test and coverage output
+coverage/
+playwright-report/
+test-results/
+
+# Environment
+.env*
+!.env.example
+
+# OS
+.DS_Store
+
+# NOTE: apps/docs/content/generated/ is deliberately NOT ignored. Those sync
+# artifacts are committed so production builds are hermetic — no network access,
+# no submodule, no token needed at build time.
