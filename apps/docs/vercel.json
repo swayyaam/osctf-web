@@ -1,9 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
-  "installCommand": "pnpm install --frozen-lockfile",
-  "buildCommand": "pnpm --filter @osctf/docs run build",
-  "outputDirectory": "apps/docs/.next",
   "headers": [
     {
       "source": "/(.*)",
@@ -16,41 +13,74 @@
           "key": "strict-transport-security",
           "value": "max-age=63072000; includeSubDomains; preload"
         },
-        { "key": "x-content-type-options", "value": "nosniff" },
-        { "key": "referrer-policy", "value": "strict-origin-when-cross-origin" },
+        {
+          "key": "x-content-type-options",
+          "value": "nosniff"
+        },
+        {
+          "key": "referrer-policy",
+          "value": "strict-origin-when-cross-origin"
+        },
         {
           "key": "permissions-policy",
           "value": "accelerometer=(), autoplay=(), camera=(), display-capture=(), encrypted-media=(), fullscreen=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), picture-in-picture=(), publickey-credentials-get=(), screen-wake-lock=(), usb=(), xr-spatial-tracking=()"
         },
-        { "key": "cross-origin-opener-policy", "value": "same-origin" },
-        { "key": "cross-origin-resource-policy", "value": "same-origin" },
-        { "key": "x-frame-options", "value": "DENY" }
+        {
+          "key": "cross-origin-opener-policy",
+          "value": "same-origin"
+        },
+        {
+          "key": "cross-origin-resource-policy",
+          "value": "same-origin"
+        },
+        {
+          "key": "x-frame-options",
+          "value": "DENY"
+        }
       ]
     },
     {
       "source": "/_next/static/(.*)",
       "headers": [
-        { "key": "cache-control", "value": "public, max-age=31536000, immutable" }
+        {
+          "key": "cache-control",
+          "value": "public, max-age=31536000, immutable"
+        }
       ]
     },
     {
       "source": "/diagrams/(.*)",
       "headers": [
-        { "key": "cache-control", "value": "public, max-age=3600, stale-while-revalidate=604800" }
+        {
+          "key": "cache-control",
+          "value": "public, max-age=3600, stale-while-revalidate=604800"
+        }
       ]
     },
     {
       "source": "/api/(search|mcp)(.*)",
       "headers": [
-        { "key": "cache-control", "value": "public, max-age=0, s-maxage=300, stale-while-revalidate=3600" },
-        { "key": "cross-origin-resource-policy", "value": "cross-origin" }
+        {
+          "key": "cache-control",
+          "value": "public, max-age=0, s-maxage=300, stale-while-revalidate=3600"
+        },
+        {
+          "key": "cross-origin-resource-policy",
+          "value": "cross-origin"
+        }
       ]
     },
     {
       "source": "/(llms.txt|llms-full.txt)",
       "headers": [
-        { "key": "cache-control", "value": "public, max-age=0, s-maxage=3600, stale-while-revalidate=86400" },
-        { "key": "cross-origin-resource-policy", "value": "cross-origin" }
+        {
+          "key": "cache-control",
+          "value": "public, max-age=0, s-maxage=3600, stale-while-revalidate=86400"
+        },
+        {
+          "key": "cross-origin-resource-policy",
+          "value": "cross-origin"
+        }
       ]
     }
   ]
