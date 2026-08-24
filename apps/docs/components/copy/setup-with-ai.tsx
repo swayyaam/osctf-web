@@ -80,13 +80,21 @@ export function SetupWithAi({
         </div>
       </div>
 
+      {/*
+        The height is reserved whether or not the caveat is shown. The server renders Linux
+        and the client may switch to macOS after hydration, and letting a paragraph appear
+        at that moment moves everything below it — a layout shift for a change the reader
+        did not ask for.
+      */}
+      <div className="mt-3 min-h-[3.25rem]">
       {os === "linux" ? null : (
-        <p className="mt-3 border-l-2 border-border pl-4 text-sm text-muted-foreground">
+        <p className="border-l-2 border-border pl-4 text-sm text-muted-foreground">
           <strong className="text-foreground">On {LABELS[os]}, container challenges are refused.</strong>{" "}
           Per-team network isolation cannot be enforced on Docker Desktop, so the platform fails
           closed. The copied prompt says so and tells the agent to ask before overriding it.
         </p>
       )}
+      </div>
     </div>
   );
 }

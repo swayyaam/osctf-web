@@ -60,8 +60,38 @@ and how to add the next thing. **Read that file before editing a package.**
 | Banned shadcn components are not installed | `scripts/check-design-invariants.mjs` |
 | `packages/ui` does not know its consumer | `scripts/check-design-invariants.mjs` |
 | Link and body text clear WCAG AA in both themes | `packages/tokens` tests |
+| No palette, overlay or search code in a first load | `scripts/check-design-invariants.mjs --built` |
+| Application JavaScript under 30 KB per page | `scripts/check-design-invariants.mjs --built` |
+| The favicon is the same asset the accent was sampled from | `scripts/check-design-invariants.mjs` |
+| Lighthouse 100 on four pages | `scripts/check-lighthouse.mjs` |
 
-Run `pnpm check` before committing; `pnpm check:built` after a build.
+Run `pnpm check` before committing; `pnpm check:built` after a build. CI additionally runs
+the Playwright suite and `pnpm lighthouse`, which fails unless `/`, `/docs/configuration`,
+`/docs/install` and `/api` all score 100 on performance, accessibility, best practices and
+SEO — a budget nobody enforces is a budget that has already been spent.
+
+## The Content-Security-Policy, and what it does not do
+
+`vercel.json` sets `script-src 'self' 'unsafe-inline'` and `style-src 'self' 'unsafe-inline'`.
+That is weaker than the design wanted, and it is a measured conclusion rather than an
+oversight:
+
+- **Scripts.** Next's App Router streams the RSC payload through inline `<script>` tags whose
+  contents are page-specific. A build of this site emits **755 distinct inline scripts across
+  81 pages**, so a hash-based policy would need 755 hashes in the header. A nonce is the other
+  option and forces every page to render dynamically, which loses static generation and the
+  performance budget with it.
+- **Styles.** Shiki emits `--shiki-light` / `--shiki-dark` custom properties as a `style`
+  attribute on every highlighted token, which is how one pre-rendered code block serves both
+  themes with no client JavaScript. There is no hash for a style attribute.
+
+Everything that can be locked down is: `default-src 'self'`, no `object-src`, no
+`base-uri`, no `form-action`, `frame-ancestors 'none'`, and no external origin permitted for
+scripts, styles, fonts, images or connections. There are no third-party requests on any page,
+so the policy has nothing to allow beyond this origin.
+
+Removing `unsafe-inline` needs one of: Next serving the RSC payload without inline scripts,
+or accepting dynamic rendering. Revisit if either changes.
 
 ## Commands
 

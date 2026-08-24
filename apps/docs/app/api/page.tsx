@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { MdxPage } from "@/components/mdx-page";
+import { pageMetadata } from "@/lib/metadata";
 import { rootPages } from "@/lib/source";
 
 const SLUG = ["api"];
@@ -9,11 +10,11 @@ const SLUG = ["api"];
 export function generateMetadata(): Metadata {
   const page = rootPages.getPage(SLUG);
   if (!page) notFound();
-  return {
+  return pageMetadata({
+    path: "/api",
     title: page.data.title,
-    description: page.data.description,
-    alternates: { canonical: "/api" },
-  };
+    description: page.data.description ?? "",
+  });
 }
 
 export default function ApiPage(): React.JSX.Element {

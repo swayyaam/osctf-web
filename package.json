@@ -16,7 +16,9 @@
     "check:built": "node scripts/check-design-invariants.mjs --built",
     "sync": "pnpm --filter @osctf/extractors run sync --",
     "tokens": "pnpm --filter @osctf/tokens run generate",
-    "clean": "turbo run clean && rm -rf node_modules"
+    "clean": "turbo run clean && rm -rf node_modules",
+    "e2e": "pnpm --filter @osctf/docs run e2e",
+    "lighthouse": "node scripts/check-lighthouse.mjs"
   },
   "devDependencies": {
     "turbo": "2.10.11",

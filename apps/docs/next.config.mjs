@@ -30,9 +30,11 @@ const config = {
   ],
   eslint: { ignoreDuringBuilds: true },
   typescript: { ignoreBuildErrors: false },
-  experimental: {
-    optimizePackageImports: ["lucide-react"],
-  },
+  /*
+   * No `optimizePackageImports` for an icon library: the design permits six icons and
+   * needed none. Every control on this site is text or a hairline, so `lucide-react` is
+   * not a dependency at all.
+   */
 
   /**
    * `/docs/install.md` serves the markdown twin of `/docs/install`.
@@ -43,7 +45,12 @@ const config = {
    * place through the middleware.
    */
   async rewrites() {
-    return [{ source: "/:path*.md", destination: "/api/markdown/:path*" }];
+    return [
+      // A regex param, not `:path*`: path-to-regexp refuses a catch-all followed by a
+      // literal, and `/:path*.md` fails at request time rather than at build time — every
+      // request 500s with "Catch-all must be the last part of the URL."
+      { source: "/:path(.*)\\.md", destination: "/api/markdown/:path" },
+    ];
   },
 };
 

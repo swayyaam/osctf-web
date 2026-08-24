@@ -8,13 +8,15 @@ import { PageFooter } from "@/components/page-footer";
 import { PrevNext } from "@/components/prev-next";
 import { SiteHeader } from "@/components/site-header";
 import { SiteNav } from "@/components/site-nav";
+import { JsonLd } from "@/components/seo/json-ld";
 import { StatusBadge } from "@/components/status-badge";
 import { TableOfContents } from "@/components/table-of-contents";
 import { mdxComponents } from "@/components/mdx";
 import { PageActions } from "@/components/copy/page-actions";
 import { buildCopyPayload } from "@osctf/agent";
 import { agentProvenance, findPage } from "@/lib/corpus";
-import { siteUrl } from "@/lib/site";
+import { project, siteUrl } from "@/lib/site";
+import { siteNav, trail } from "@osctf/content";
 import type { FeatureStatus } from "@osctf/content";
 
 export interface MdxPageProps {
@@ -64,6 +66,14 @@ export function MdxPage({
           url: `${siteUrl}${page.path}`,
         };
 
+  const breadcrumbs = [
+    { name: "Documentation", path: "/docs" },
+    ...trail(siteNav.nodes, href).map((node) => ({
+      name: node.title,
+      path: node.kind === "link" ? node.href : (node.href ?? href),
+    })),
+  ];
+
   return (
     <AppShell
       header={<SiteHeader />}
@@ -72,6 +82,26 @@ export function MdxPage({
       wide={wide}
       footer={<PageFooter {...(sourceFile === undefined ? {} : { sourceFile })} />}
     >
+      <JsonLd
+        page={{
+          path: href,
+          title,
+          description,
+          updated: agentProvenance.syncedAt,
+          ...(sourceFile === undefined ? {} : { sourceFile }),
+        }}
+        project={{
+          name: project.name,
+          tagline: project.tagline,
+          repo: project.repo,
+          licence: project.licence,
+        }}
+        breadcrumbs={breadcrumbs}
+        {...(sourceFile === undefined
+          ? {}
+          : { source: { repo: agentProvenance.repo, commit: agentProvenance.commit } })}
+      />
+
       <Breadcrumbs href={href} />
 
       <div className="group/page flex flex-wrap items-center gap-3">

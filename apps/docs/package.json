@@ -13,7 +13,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run --passWithNoTests",
-    "clean": "rm -rf .next node_modules"
+    "clean": "rm -rf .next node_modules",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@modelcontextprotocol/server": "2.0.0",
@@ -36,6 +37,7 @@
     "@osctf/eslint-config": "workspace:*",
     "@osctf/extractors": "workspace:*",
     "@osctf/tsconfig": "workspace:*",
+    "@playwright/test": "1.62.1",
     "@tailwindcss/postcss": "4.3.3",
     "@types/mdx": "2.0.13",
     "@types/node": "22.19.4",

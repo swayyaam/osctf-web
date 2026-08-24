@@ -44,7 +44,7 @@ export default function HomePage(): React.JSX.Element {
         submitted by the team it was not issued to is{" "}
         <Link
           href="/docs/challenges/per-team-instances"
-          className="text-primary underline-offset-4 hover:underline"
+          className="text-primary underline decoration-primary/40 underline-offset-4 transition-[text-decoration-color] hover:decoration-primary"
         >
           detectable rather than invisible
         </Link>
@@ -113,7 +113,7 @@ export default function HomePage(): React.JSX.Element {
         Both are covered in{" "}
         <Link
           href="/docs/introduction"
-          className="text-primary underline-offset-4 hover:underline"
+          className="text-primary underline decoration-primary/40 underline-offset-4 transition-[text-decoration-color] hover:decoration-primary"
         >
           the introduction
         </Link>

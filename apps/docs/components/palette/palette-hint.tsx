@@ -18,11 +18,16 @@ export function PaletteHint(): React.JSX.Element {
     <button
       type="button"
       onClick={open}
-      aria-label="Open the command palette"
+      /*
+       * No aria-label. The accessible name comes from the visible text, which is what makes
+       * it CONTAIN that text by construction — a separate label is two strings that can
+       * drift, and a voice-control user saying "click Search" needs them not to (WCAG 2.5.3).
+       * The shortcut hint is decoration and stays out of the accessibility tree.
+       */
       className="hidden items-center gap-2 rounded-md border border-border px-2 py-1 text-xs text-muted-foreground transition-colors hover:text-foreground sm:flex"
     >
       <span>Search</span>
-      <kbd className="font-mono">⌘K</kbd>
+      <kbd aria-hidden className="font-mono">⌘K</kbd>
     </button>
   );
 }

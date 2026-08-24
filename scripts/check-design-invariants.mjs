@@ -61,8 +61,10 @@ const lines = (file) => readFileSync(file, "utf8").split("\n");
 const COLOR = /(#[0-9a-fA-F]{3,8}\b)|\b(rgba?|hsla?|oklch|oklab|lab|lch)\s*\(/;
 const COLOR_EXEMPT = [
   join(ROOT, "packages", "tokens"),
+  // The brand asset itself, in each place it is served from. Its colour IS the palette.
   join(ROOT, "public", "logo.svg"),
   join(ROOT, "apps", "docs", "public"),
+  join(ROOT, "apps", "docs", "app", "icon.svg"),
   join(ROOT, "scripts"),
 ];
 const isExempt = (f) => COLOR_EXEMPT.some((p) => f.startsWith(p));
@@ -158,17 +160,23 @@ if (existsSync(uiDir)) {
 // --------------------------------------------------------------------------------
 {
   const canonical = join(ROOT, "public", "logo.svg");
-  const served = join(ROOT, "apps", "docs", "public", "logo.svg");
-  if (!existsSync(served)) {
-    report("logo-copy", served, 1, "the app serves no logo");
-  } else if (readFileSync(canonical, "utf8") !== readFileSync(served, "utf8")) {
-    report(
-      "logo-copy",
-      served,
-      1,
-      "differs from public/logo.svg, which is the asset the accent was sampled from — " +
-        "the site would then show one blue and be themed with another",
-    );
+  for (const served of [
+    join(ROOT, "apps", "docs", "public", "logo.svg"),
+    // The favicon. Next serves app/icon.svg as the tab icon, and a tab icon in a different
+    // blue from the page is the same drift as any other second palette.
+    join(ROOT, "apps", "docs", "app", "icon.svg"),
+  ]) {
+    if (!existsSync(served)) {
+      report("logo-copy", served, 1, "missing — the app should serve this copy of the logo");
+    } else if (readFileSync(canonical, "utf8") !== readFileSync(served, "utf8")) {
+      report(
+        "logo-copy",
+        served,
+        1,
+        "differs from public/logo.svg, which is the asset the accent was sampled from — " +
+          "the site would then show one blue and be themed with another",
+      );
+    }
   }
 }
 
