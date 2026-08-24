@@ -1,0 +1,97 @@
+---
+title: For agents
+description: How to point an AI agent at this documentation — an MCP server, a JSON search API, a markdown twin of every page, and the whole corpus as one file.
+kind: prose
+---
+
+This site is built to be read by agents, not merely crawled by them. Four surfaces, in
+rough order of how much they give you.
+
+## MCP server
+
+The richest option. Point an MCP client at the endpoint and it gets five tools: search the
+documentation, read a page, look up a configuration variable, look up an endpoint, and get
+install instructions for a given operating system and intent.
+
+<McpConfig />
+
+Read-only and unauthenticated, because there is nothing to authorise — the tools are handed
+no writable capability at all. Requests are rate-limited per address on a best-effort basis.
+
+| Tool | Answers |
+|---|---|
+| `search_docs` | "Where is anything about X?" Returns ranked excerpts with URLs. |
+| `get_page` | "Give me that page in full." Returns markdown with provenance frontmatter. |
+| `get_config_reference` | "What is the default instance TTL and how do I change it?" |
+| `get_api_reference` | "What does `POST /challenges/{slug}/submit` take and return?" |
+| `get_setup_instructions` | "Install this on my machine." Always returns the isolation caveat for non-Linux hosts. |
+
+<Callout lead="get_setup_instructions refuses to be helpful in one specific way.">
+  Asked for a **real event** on macOS or Windows, it leads with a refusal rather than
+  instructions. Per-team network isolation cannot be enforced on Docker Desktop, container
+  challenges are refused there by design, and the only override removes the guarantee. That
+  is a different host, not a configuration problem to work around.
+</Callout>
+
+## Markdown twins
+
+Every page is available as raw markdown by appending `.md`:
+
+```
+/docs/install      → HTML
+/docs/install.md   → text/markdown
+```
+
+The HTML route honours `Accept: text/markdown` too, so you do not have to know the
+convention:
+
+<Snippet command='curl -H "Accept: text/markdown" {{SITE}}/docs/install' />
+
+Each response carries frontmatter with the title, canonical URL, the source file in the
+platform repository, the commit it was generated from, and when. An agent that fetched a
+page should be able to tell how old the facts in it are.
+
+## The index and the corpus
+
+[`/llms.txt`](/llms.txt) is a curated index: a one-paragraph summary, the two constraints
+that decide whether the platform fits an environment, and every page with a one-line
+description. Generated from the same content the site renders, so it cannot go stale
+against the pages.
+
+[`/llms-full.txt`](/llms-full.txt) is the entire corpus as one plain-text document, in
+reading order, with page boundaries marked. Its header states its own approximate token
+count first, so you can decide whether you can afford the rest before reading it.
+
+## Search API
+
+For agents that prefer plain HTTP to MCP:
+
+<Snippet command='curl "{{SITE}}/api/search?q=OSCTF_INSTANCE_TTL&limit=5"' />
+
+Returns JSON: title, context, group, a matching excerpt, and both the HTML and markdown
+URLs. The same index the site's own command palette queries — pages, their sections, and
+every row of every generated reference table — so an answer here and an answer in the
+browser cannot disagree.
+
+## What to know before acting on any of it
+
+Two constraints matter more than anything else on this site, and both can cost somebody an
+event.
+
+<Callout lead="Per-team network isolation is enforced on native Linux Docker only.">
+  On Docker Desktop, container challenges are **refused** by design, and unverified
+  isolation counts as refused. The only override is
+  <Fact variable="OSCTF_ALLOW_UNISOLATED_INSTANCES" of="name" />, which is for local trials.
+  Setting it for a real event means one team can reach another team&rsquo;s instance.
+</Callout>
+
+<Callout lead="The platform mounts the host Docker socket.">
+  That is root-equivalent access to the host. It belongs on a dedicated virtual machine,
+  and an agent installing it should say so.
+</Callout>
+
+## Provenance
+
+Every generated page and every markdown twin stamps the commit its facts were extracted
+from. If a claim here and the platform repository disagree, the repository wins — and the
+stamp is how you tell whether this site has caught up yet.

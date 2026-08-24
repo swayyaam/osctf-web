@@ -1,11 +1,22 @@
 import { type PaletteAction, createActionRegistry } from "@osctf/ui/palette";
+import { buildMcpConfig } from "@osctf/agent";
 import { siteNav, walkLinks } from "@osctf/content";
+
+import { getPagePayloads } from "@/components/copy/payload-store";
 
 export interface ActionContext {
   navigate: (href: string) => void;
   toggleTheme: () => void;
   /** Site path of the page the reader is on, for page-scoped actions. */
   pathname: string;
+  /** Absolute site origin, from the one domain helper. */
+  siteUrl: string;
+}
+
+/** Copy, and report back — a returned string is shown as inline confirmation. */
+async function copy(text: string, confirmation: string): Promise<string> {
+  await navigator.clipboard.writeText(text);
+  return confirmation;
 }
 
 /**
@@ -106,6 +117,64 @@ export function buildActions(ctx: ActionContext): PaletteAction[] {
       },
     });
   }
+
+  // ---- Copy -------------------------------------------------------------------------
+  //
+  // The page payloads are published by the page itself, so these copy exactly what the `.`
+  // key and the page control copy. An action that assembled its own would be a second
+  // implementation with a second chance to drift.
+  const payloads = getPagePayloads();
+
+  registry.register({
+    id: "copy:page",
+    label: "Copy page as markdown for an AI",
+    group: "Copy",
+    shortcut: ".",
+    detail: "With a provenance header",
+    keywords: ["markdown", "clipboard", "llm", "paste", "context"],
+    available: payloads !== null,
+    run: () => copy(payloads?.page ?? "", "Copied"),
+  });
+
+  registry.register({
+    id: "copy:link",
+    label: "Copy link to this page",
+    group: "Copy",
+    keywords: ["url", "share", "permalink"],
+    available: payloads !== null,
+    run: () => copy(payloads?.url ?? "", "Copied"),
+  });
+
+  registry.register({
+    id: "copy:mcp",
+    label: "Copy MCP server config",
+    group: "Copy",
+    detail: "JSON, for any MCP client",
+    keywords: ["agent", "claude", "model context protocol", "json"],
+    run: () => copy(buildMcpConfig(ctx.siteUrl).json, "Copied"),
+  });
+
+  registry.register({
+    id: "copy:mcp-cli",
+    label: "Copy the claude mcp add command",
+    group: "Copy",
+    detail: "One line",
+    keywords: ["agent", "claude", "cli", "model context protocol"],
+    run: () => copy(buildMcpConfig(ctx.siteUrl).cli, "Copied"),
+  });
+
+  registry.register({
+    id: "open:source",
+    label: "Open this page's source on GitHub",
+    group: "Copy",
+    detail: "The file in the platform repository",
+    keywords: ["github", "edit", "source", "repository"],
+    available: payloads?.sourceUrl != null,
+    run: () => {
+      window.open(payloads?.sourceUrl ?? "", "_blank", "noopener,noreferrer");
+      return undefined;
+    },
+  });
 
   registry.register({
     id: "theme:toggle",

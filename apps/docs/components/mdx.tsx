@@ -13,6 +13,9 @@ import { InvariantsList } from "./reference/invariants-list";
 import { MetricsTable } from "./reference/metrics-table";
 import { PluginInterfaces } from "./reference/plugin-interfaces";
 import { Sizing } from "./reference/sizing";
+import { McpConfig } from "./copy/mcp-config";
+import { SetupPrompt } from "./copy/setup-prompt";
+import { Snippet } from "./copy/snippet";
 import { Term, definitionFor } from "./term";
 
 /**
@@ -75,4 +78,10 @@ export const mdxComponents: MDXComponents = {
   MetricsTable,
   PluginInterfaces,
   Sizing,
+
+  // Copy surfaces. Payloads are built on the server from the same corpus everything else
+  // reads, so what a button copies cannot drift from what the page says.
+  McpConfig,
+  SetupPrompt,
+  Snippet,
 };

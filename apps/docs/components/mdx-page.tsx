@@ -11,6 +11,10 @@ import { SiteNav } from "@/components/site-nav";
 import { StatusBadge } from "@/components/status-badge";
 import { TableOfContents } from "@/components/table-of-contents";
 import { mdxComponents } from "@/components/mdx";
+import { PageActions } from "@/components/copy/page-actions";
+import { buildCopyPayload } from "@osctf/agent";
+import { agentProvenance, findPage } from "@/lib/corpus";
+import { siteUrl } from "@/lib/site";
 import type { FeatureStatus } from "@osctf/content";
 
 export interface MdxPageProps {
@@ -44,6 +48,22 @@ export function MdxPage({
   sourceFile,
   wide = false,
 }: MdxPageProps): React.JSX.Element {
+  // Built here, on the server, so the `.` shortcut and the control copy the same bytes as
+  // the page's own markdown twin — three implementations of "this page as text" would be
+  // three chances to disagree.
+  const page = findPage(href);
+  const payloads =
+    page === null
+      ? null
+      : {
+          page: buildCopyPayload(page, { siteUrl, ...agentProvenance }),
+          sourceUrl:
+            page.sourceFile === undefined
+              ? null
+              : `${agentProvenance.repo}/blob/${agentProvenance.commit}/${page.sourceFile}`,
+          url: `${siteUrl}${page.path}`,
+        };
+
   return (
     <AppShell
       header={<SiteHeader />}
@@ -54,9 +74,10 @@ export function MdxPage({
     >
       <Breadcrumbs href={href} />
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="group/page flex flex-wrap items-center gap-3">
         <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
         {status ? <StatusBadge status={status} /> : null}
+        {payloads === null ? null : <PageActions payloads={payloads} />}
       </div>
       {/*
         The description doubles as the page's self-contained answer to the question in its

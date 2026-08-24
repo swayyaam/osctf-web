@@ -56,6 +56,16 @@ and falls back to fuzzy; see `packages/agent/src/search.ts`.
 chunk is added to the route manifest and preloaded. A plain `import()` inside an effect is
 what actually defers.
 
+**`@osctf/agent` is split in two on purpose.** `markdown.ts` is pure and reachable from the
+main entry, which the browser imports for `SearchIndex`; `corpus.ts` touches `node:fs` and is
+reachable only through `@osctf/agent/node`. One import of the wrong module put Node into
+every page that can open the palette, and the build failed with `node:path` — which is the
+good outcome, but the split is what stops it recurring.
+
+**A barrel re-export drags client modules with it.** A `"use client"` module reached through
+a package barrel becomes a client reference even for a server component that never renders
+it. The palette lives at `@osctf/ui/palette` for that reason, not in the barrel.
+
 ## Before you commit
 
 ```bash

@@ -106,6 +106,15 @@ export function CommandPalette({
 
   const available = actions.filter((a) => a.available !== false);
 
+  /*
+   * ACTIONS RENDER FIRST, above search results.
+   *
+   * Somebody who types "copy" is naming a command, not searching for prose about copying —
+   * and the corpus has plenty of the latter. Ranking a handful of exact-named commands
+   * below forty text matches meant the palette's own features were the hardest thing in it
+   * to reach, which is the opposite of the point.
+   */
+
   return (
     <DialogPrimitive.Root open={open} onOpenChange={handleOpenChange}>
       <DialogPrimitive.Portal>
@@ -144,41 +153,6 @@ export function CommandPalette({
                 Nothing matches that.
               </Command.Empty>
 
-              {(active ? groupBy(results, (r) => r.group) : []).map(([group, items]) => (
-                <Command.Group
-                  key={group}
-                  heading={group}
-                  className="[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-wide [&_[cmdk-group-heading]]:text-muted-foreground"
-                >
-                  {items.map((result) => (
-                    <Command.Item
-                      key={result.id}
-                      value={result.id}
-                      onSelect={() => {
-                        onNavigate(result.href);
-                        handleOpenChange(false);
-                      }}
-                      className={cn(
-                        "flex cursor-default flex-col gap-0.5 rounded-sm px-3 py-2 text-sm",
-                        "data-[selected=true]:bg-accent",
-                      )}
-                    >
-                      <span className="flex items-baseline gap-2">
-                        <span className="truncate">{result.title}</span>
-                        <span className="truncate text-xs text-muted-foreground">
-                          {result.context}
-                        </span>
-                      </span>
-                      {result.excerpt ? (
-                        <span className="truncate text-xs text-muted-foreground">
-                          {result.excerpt}
-                        </span>
-                      ) : null}
-                    </Command.Item>
-                  ))}
-                </Command.Group>
-              ))}
-
               {groupBy(available, (a) => a.group).map(([group, items]) => {
                 const matching = items.filter((action) => matches(action, query));
                 if (matching.length === 0) return null;
@@ -216,6 +190,41 @@ export function CommandPalette({
                   </Command.Group>
                 );
               })}
+
+              {(active ? groupBy(results, (r) => r.group) : []).map(([group, items]) => (
+                <Command.Group
+                  key={group}
+                  heading={group}
+                  className="[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-wide [&_[cmdk-group-heading]]:text-muted-foreground"
+                >
+                  {items.map((result) => (
+                    <Command.Item
+                      key={result.id}
+                      value={result.id}
+                      onSelect={() => {
+                        onNavigate(result.href);
+                        handleOpenChange(false);
+                      }}
+                      className={cn(
+                        "flex cursor-default flex-col gap-0.5 rounded-sm px-3 py-2 text-sm",
+                        "data-[selected=true]:bg-accent",
+                      )}
+                    >
+                      <span className="flex items-baseline gap-2">
+                        <span className="truncate">{result.title}</span>
+                        <span className="truncate text-xs text-muted-foreground">
+                          {result.context}
+                        </span>
+                      </span>
+                      {result.excerpt ? (
+                        <span className="truncate text-xs text-muted-foreground">
+                          {result.excerpt}
+                        </span>
+                      ) : null}
+                    </Command.Item>
+                  ))}
+                </Command.Group>
+              ))}
             </Command.List>
           </Command>
         </DialogPrimitive.Content>

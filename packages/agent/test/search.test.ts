@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { buildSearchDocuments, extractHeadings, slugify, toPlainText } from "../src/corpus";
+import { buildSearchDocuments, extractHeadings, slugify, toPlainText } from "../src/markdown";
 import { SearchIndex } from "../src/search";
 
 const PAGE = `---

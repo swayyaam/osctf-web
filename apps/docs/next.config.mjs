@@ -33,6 +33,18 @@ const config = {
   experimental: {
     optimizePackageImports: ["lucide-react"],
   },
+
+  /**
+   * `/docs/install.md` serves the markdown twin of `/docs/install`.
+   *
+   * A rewrite rather than a route named `.md`: the suffix is a representation of the same
+   * resource, not a different one, and the twin route can then be prerendered like every
+   * other piece of content. `Accept: text/markdown` on the HTML route reaches the same
+   * place through the middleware.
+   */
+  async rewrites() {
+    return [{ source: "/:path*.md", destination: "/api/markdown/:path*" }];
+  },
 };
 
 export default withAnalyzer(withMDX(config));

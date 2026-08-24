@@ -89,6 +89,7 @@ export const siteNav: NavTree = {
       title: "Project",
       children: [
         { kind: "link", title: "API reference", href: "/api", generated: true },
+        { kind: "link", title: "For agents", href: "/for-agents" },
         { kind: "link", title: "Changelog", href: "/changelog", generated: true },
         { kind: "link", title: "Roadmap", href: "/roadmap" },
       ],

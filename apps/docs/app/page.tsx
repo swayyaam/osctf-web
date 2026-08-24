@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { PageFooter } from "@/components/page-footer";
+import { SetupPrompt } from "@/components/copy/setup-prompt";
 import { SiteHeader } from "@/components/site-header";
 import { counts } from "@/lib/generated";
 import { project } from "@/lib/site";
@@ -50,8 +51,15 @@ export default function HomePage(): React.JSX.Element {
         .
       </p>
 
-      <div className="mt-8 flex flex-wrap items-center gap-3">
-        <Button asChild variant="solid">
+      {/*
+        The one page-level action the design allows a filled button for. It copies a
+        complete setup prompt whose body is generated from the install guide, so it cannot
+        name a password or an isolation flag the platform no longer has.
+      */}
+      <SetupPrompt />
+
+      <div className="mt-2 flex flex-wrap items-center gap-3">
+        <Button asChild variant="outline">
           <Link href="/docs/quickstart">Quickstart</Link>
         </Button>
         <Button asChild variant="outline">

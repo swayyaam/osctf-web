@@ -3,6 +3,8 @@
 import type { CommandPaletteProps, PaletteAction, PaletteSearchResult } from "@osctf/ui/palette";
 import { useTheme } from "@osctf/ui/theme";
 import { usePathname, useRouter } from "next/navigation";
+
+import { siteUrl } from "@/lib/site";
 import { type ComponentType, useCallback, useEffect, useRef, useState } from "react";
 
 import { useShortcuts } from "./use-shortcuts";
@@ -63,7 +65,7 @@ export function PaletteProvider(): React.JSX.Element | null {
       setPalette(() => m.CommandPalette);
     });
     void import("./actions").then(({ buildActions }) => {
-      setActions(buildActions({ navigate, toggleTheme: toggle, pathname }));
+      setActions(buildActions({ navigate, toggleTheme: toggle, pathname, siteUrl }));
     });
     void loadSearch().then((fn) => {
       // Stored through a closure so React does not treat it as a state updater.
@@ -75,7 +77,7 @@ export function PaletteProvider(): React.JSX.Element | null {
   useEffect(() => {
     if (!requested.current) return;
     void import("./actions").then(({ buildActions }) => {
-      setActions(buildActions({ navigate, toggleTheme: toggle, pathname }));
+      setActions(buildActions({ navigate, toggleTheme: toggle, pathname, siteUrl }));
     });
   }, [pathname, navigate, toggle]);
 
