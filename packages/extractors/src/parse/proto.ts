@@ -45,6 +45,9 @@ export interface ProtoFile {
   readonly messages: readonly ProtoMessage[];
 }
 
+/** `// ------ Auth`: a divider between sections of the file. It documents nothing. */
+const DIVIDER = /^\s*\/\/\s*-{4,}/;
+
 const stripComment = (line: string): string => line.replace(/^\s*\/\/ ?/, "").trimEnd();
 
 function joinDoc(lines: readonly string[]): string {
@@ -84,6 +87,12 @@ export function parseProto(source: string): ProtoFile {
 
   for (let i = 0; i < lines.length; i += 1) {
     const line = lines[i] ?? "";
+
+    if (DIVIDER.test(line)) {
+      // Whatever came before it belongs to the section it closes.
+      pending = [];
+      continue;
+    }
 
     if (/^\s*\/\//.test(line)) {
       pending.push(stripComment(line));

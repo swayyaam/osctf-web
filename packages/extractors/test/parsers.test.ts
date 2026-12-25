@@ -170,6 +170,24 @@ describe("go metrics", () => {
 });
 
 describe("proto", () => {
+  it("does not mistake a section divider for documentation", () => {
+    const proto = parseProto(
+      [
+        "// Trailing note about the previous section.",
+        "// ---------------------------------- Auth",
+        "service Auth {",
+        "  rpc Info(A) returns (A);",
+        "}",
+        "// ---------------------------------- Scoring",
+        "// Turns solves into points.",
+        "service Scoring {",
+        "  rpc Info(A) returns (A);",
+        "}",
+      ].join("\n"),
+    );
+    expect(proto.services.map((s) => s.comment)).toEqual(["", "Turns solves into points."]);
+  });
+
   it("reads services and their RPCs", async () => {
     const proto = parseProto(await read("internal/plugin/proto/plugin.proto"));
     expect(proto.package).toBe("osctf.plugin.v1");
