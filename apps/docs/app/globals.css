@@ -109,6 +109,11 @@
     -webkit-text-size-adjust: 100%;
   }
 
+  /* The page behind an open modal dialog stays where the reader left it. */
+  html:has(dialog:modal) {
+    overflow: hidden;
+  }
+
   body {
     font-family: var(--font-sans);
     font-size: 1rem;
@@ -151,6 +156,21 @@
  * width; a forty-row configuration table squeezed into 72ch is unreadable.
  */
 @layer components {
+  /*
+   * The line from a section's title to the current page, drawn once on arrival. The path
+   * declares `pathLength={1}`, so one rule fits every length.
+   */
+  .nav-trace {
+    stroke-dasharray: 1;
+    animation: nav-trace var(--duration) var(--easing);
+  }
+
+  @keyframes nav-trace {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+
   .prose-osctf {
     max-width: var(--measure);
   }

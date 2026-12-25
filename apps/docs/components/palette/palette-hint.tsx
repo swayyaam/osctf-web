@@ -1,5 +1,11 @@
 "use client";
 
+export function openPalette(): void {
+  window.dispatchEvent(
+    new KeyboardEvent("keydown", { key: "k", metaKey: true, ctrlKey: true, bubbles: true }),
+  );
+}
+
 /**
  * The palette's entire visual footprint: one hint, showing the platform's own modifier.
  *
@@ -8,16 +14,10 @@
  * open. Clicking is a path to the same door, not a second door.
  */
 export function PaletteHint(): React.JSX.Element {
-  const open = (): void => {
-    window.dispatchEvent(
-      new KeyboardEvent("keydown", { key: "k", metaKey: true, ctrlKey: true, bubbles: true }),
-    );
-  };
-
   return (
     <button
       type="button"
-      onClick={open}
+      onClick={openPalette}
       /*
        * No aria-label. The accessible name comes from the visible text, which is what makes
        * it CONTAIN that text by construction — a separate label is two strings that can

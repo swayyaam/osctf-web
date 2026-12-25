@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { project } from "@/lib/site";
 import { PaletteHint } from "./palette/palette-hint";
+import { SiteMenu } from "./site-menu";
 import { ThemeToggle } from "./theme-toggle";
 
 /**
@@ -9,6 +10,9 @@ import { ThemeToggle } from "./theme-toggle";
  * the repository, and the theme control. There is no navigation bar, no menu and no call
  * to action — everything else a header would normally carry lives in the palette, one
  * keystroke away, which is what lets the visible interface stay this empty.
+ *
+ * A phone has neither the sidebar nor a keystroke, so there, and only there, the palette
+ * affordance gives way to a menu that holds both.
  */
 export function SiteHeader(): React.JSX.Element {
   return (
@@ -32,6 +36,7 @@ export function SiteHeader(): React.JSX.Element {
           GitHub
         </a>
         <ThemeToggle />
+        <SiteMenu />
       </div>
     </>
   );

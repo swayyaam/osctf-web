@@ -203,6 +203,82 @@ test.describe("typography", () => {
   });
 });
 
+test.describe("the sidebar", () => {
+  test("keeps its place when a link is followed", async ({ page }) => {
+    await page.goto("/docs/introduction");
+    const nav = page.getByRole("navigation", { name: "Sections" });
+    const target = nav.getByRole("link", { name: "Threat model" });
+    await target.scrollIntoViewIfNeeded();
+    const before = await nav.evaluate((el) => el.scrollTop);
+    // Without this the test would pass on a column too short to scroll.
+    expect(before).toBeGreaterThan(0);
+
+    await target.click();
+    await expect(page).toHaveURL(/threat-model/);
+    await expect(target).toHaveAttribute("aria-current", "page");
+    await expect(target).toBeInViewport();
+    expect(await nav.evaluate((el) => el.scrollTop)).toBeCloseTo(before, 0);
+  });
+
+  test("shows the current page on a direct visit", async ({ page }) => {
+    await page.goto("/roadmap");
+    const nav = page.getByRole("navigation", { name: "Sections" });
+    await expect(nav.locator('[aria-current="page"]')).toHaveText("Roadmap");
+    await expect(nav.locator('[aria-current="page"]')).toBeInViewport();
+  });
+});
+
+test.describe("the phone menu", () => {
+  test.use({ viewport: { width: 375, height: 812 } });
+
+  test("reaches every section, and closes once a page is chosen", async ({ page }) => {
+    await page.goto("/roadmap");
+    await page.getByRole("button", { name: "Menu" }).click();
+    const menu = page.getByRole("dialog", { name: "Menu" });
+    const nav = menu.getByRole("navigation", { name: "Sections" });
+
+    // Roadmap is the last entry, so the menu has to scroll to show where the reader is.
+    await expect(nav.locator('[aria-current="page"]')).toHaveText("Roadmap");
+    await expect(nav.locator('[aria-current="page"]')).toBeInViewport();
+
+    await nav.getByRole("link", { name: "Quickstart" }).click();
+    await expect(page).toHaveURL(/quickstart/);
+    await expect(menu).toBeHidden();
+    await expect(page.getByRole("heading", { level: 1, name: "Quickstart" })).toBeVisible();
+  });
+
+  test("choosing the page already open closes the menu", async ({ page }) => {
+    await page.goto("/docs/install");
+    await page.getByRole("button", { name: "Menu" }).click();
+    const menu = page.getByRole("dialog", { name: "Menu" });
+    await menu.getByRole("link", { name: "Install" }).click();
+    await expect(menu).toBeHidden();
+  });
+
+  test("closes on Escape and hands focus back", async ({ page }) => {
+    await page.goto("/docs/install");
+    const trigger = page.getByRole("button", { name: "Menu" });
+    await trigger.click();
+    await expect(page.getByRole("dialog", { name: "Menu" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog", { name: "Menu" })).toBeHidden();
+    await expect(trigger).toBeFocused();
+  });
+
+  test("opens search", async ({ page }) => {
+    await page.goto("/docs/install");
+    await page.getByRole("button", { name: "Menu" }).click();
+    await page.getByRole("dialog", { name: "Menu" }).getByRole("button", { name: "Search" }).click();
+    await expect(page.getByPlaceholder(/Search the documentation/)).toBeFocused();
+  });
+
+  test("the header fits a 320px screen", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.goto("/docs/install");
+    await expect(page.getByRole("button", { name: "Menu" })).toBeInViewport({ ratio: 1 });
+  });
+});
+
 test.describe("structure", () => {
   test("every page has exactly one h1, a skip link and structured data", async ({ page }) => {
     await page.goto("/docs/install");
