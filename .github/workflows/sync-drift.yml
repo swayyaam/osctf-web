@@ -37,10 +37,17 @@ jobs:
       - name: Re-extract from the platform
         run: pnpm sync --ref "${{ inputs.ref || 'main' }}"
 
+      # Every run stamps the platform commit into source.json and into the frontmatter of
+      # each prose file. A stamp is not drift, so both are left out of the comparison.
+      # Staging first is what makes a file the platform has just added visible to it.
       - name: Summarise what moved
         id: diff
         run: |
-          if git diff --quiet; then
+          git add --all -- apps/docs/content/generated apps/docs/public/diagrams
+          moved=$(git diff --cached --stat -I "^sourceCommit: '[0-9a-f]*'$" -- \
+            apps/docs/content/generated apps/docs/public/diagrams \
+            ':(exclude)apps/docs/content/generated/source.json')
+          if [ -z "$moved" ]; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
             echo "No drift." >> "$GITHUB_STEP_SUMMARY"
           else
@@ -49,14 +56,11 @@ jobs:
               echo "### Artifacts that changed"
               echo
               echo '```'
-              git diff --stat -- apps/docs/content/generated apps/docs/public/diagrams
+              echo "$moved"
               echo '```'
             } >> "$GITHUB_STEP_SUMMARY"
           fi
 
-      # The sync stamps source.json on every run, so a commit containing only that file
-      # is noise rather than drift; exclude it from the change test above by checking
-      # whether anything else moved.
       - name: Open a pull request
         if: steps.diff.outputs.changed == 'true'
         uses: peter-evans/create-pull-request@v7
