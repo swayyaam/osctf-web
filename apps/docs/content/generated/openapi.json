@@ -14,6 +14,7 @@
     "/admin/instances",
     "/admin/instances/{id}",
     "/admin/plugins",
+    "/admin/plugins/{name}/reload",
     "/admin/stats",
     "/admin/submissions",
     "/admin/teams",
@@ -794,6 +795,52 @@
         },
         {
           "status": "403",
+          "description": ""
+        }
+      ],
+      "security": [
+        "cookieAuth",
+        "tokenAuth"
+      ]
+    },
+    {
+      "path": "/admin/plugins/{name}/reload",
+      "method": "POST",
+      "operationId": "adminReloadPlugin",
+      "summary": "Hot-reload one plugin",
+      "description": "Launches a new instance of the plugin, swaps to it once it is ready, and drains the old one — so an operator can pick up a changed binary or config without restarting the platform.\n\nBlocks until the reload resolves. If the new instance never becomes ready the OLD one is RETAINED and keeps serving, and this returns `503`: a failed reload degrades to \"nothing changed\", never to \"the plugin is gone\". A plugin quarantined at load has no running instance to reload and returns `404`.",
+      "tags": [
+        "admin"
+      ],
+      "deprecated": false,
+      "parameters": [
+        {
+          "name": "name",
+          "in": "path",
+          "required": true,
+          "description": "The plugin's manifest name, as listed by `adminListPlugins`."
+        }
+      ],
+      "requestBody": null,
+      "responses": [
+        {
+          "status": "204",
+          "description": "Reloaded; the new instance is serving."
+        },
+        {
+          "status": "401",
+          "description": ""
+        },
+        {
+          "status": "403",
+          "description": ""
+        },
+        {
+          "status": "404",
+          "description": ""
+        },
+        {
+          "status": "503",
           "description": ""
         }
       ],
@@ -2289,6 +2336,6 @@
     "cookieAuth",
     "tokenAuth"
   ],
-  "pathCount": 44,
-  "operationCount": 54
+  "pathCount": 45,
+  "operationCount": 55
 }

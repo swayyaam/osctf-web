@@ -2,7 +2,7 @@
 title: '02 — MCP Server'
 sourceFile: 'docs/v0.3.1/02-mcp.md'
 sourceRepo: 'https://github.com/swayyaam/OSCTF'
-sourceCommit: 'ad1c59c9338b9209edc0dc8bd10000261b2ce5b8'
+sourceCommit: 'a689becbdc40b85f117472c3a3d683a2b72e2daa'
 generated: true
 ---
 # 02 — MCP Server
@@ -27,7 +27,10 @@ stdio command (`command: osctf`, `args: [mcp]`) can register it in one line.
   `osctf mcp`; JSON-RPC over stdio. (An optional SSE/HTTP transport is out of scope for
   v0.3.)
 - **Auth: API token**, resolved exactly like the CLI (`OSCTF_TOKEN`/`OSCTF_URL` or the
-  selected `osctf` context). The token's **scope bounds the tools** the server exposes —
+  selected `osctf` context). The server learns its own scopes from `GET /auth/me`, which
+  reports the presented token's `scopes` (added for exactly this: before it, a client could
+  only discover its limits by attempting an operation and being refused). The token's
+  **scope bounds the tools** the server exposes —
   a `read`-only token surfaces only read tools; `admin` unlocks admin tools. The server
   advertises its resolved scope in the server `instructions`.
 - The MCP server inherits the platform's authz: it can never do more than the token's user
@@ -52,8 +55,15 @@ safe; write tools are gated by scope and (destructive ones) by a confirmation ar
 | `list_plugins` / `reload_plugin` | plugin admin | admin | Loader state + reload. |
 | `list_teams` / `get_team` | teams | read | — |
 
-Each tool's input schema is derived from the OpenAPI operation's parameters/body (generated,
-not hand-maintained), so the tool surface tracks the API automatically. Outputs are the
+Tools are **hand-written against the generated Go API-v1 client**, using an established Go MCP
+SDK for the protocol layer (decided 2026-08-24 — see the Decision log). The tool list above is
+small and stable, so a generator would cost more than it saves at this size; the anti-drift
+property comes from the fact that every tool calls the generated client, so an API change that
+matters breaks the build rather than silently skewing a schema. If the surface grows past the
+point where that is comfortable, generating the input schemas from the OpenAPI operations is the
+next step, and the tool table is written to make that mechanical.
+
+Outputs are the
 API's JSON, trimmed to what an agent needs, with secrets never included (no flags, no token
 values, no password hashes — same guarantees as the HTTP responses).
 
@@ -88,6 +98,10 @@ Every step is an audited API-v1 call under the agent's token; nothing bypasses t
   client; the server is a mechanical adapter, not a second brain.
 - **Token scope bounds the tool surface.** The safest default: an agent can't even attempt
   what its token can't do.
-- **Generated tool schemas from OpenAPI.** The MCP surface can't drift from the API.
+- **An existing Go MCP SDK for the protocol; tools written by hand** (decided 2026-08-24). The
+  alternative — generating input schemas from the OpenAPI operations — buys a real anti-drift
+  property but needs a generator that does not exist. At ~15 stable tools, calling the generated
+  API client from each tool already makes a breaking API change a compile error, which is most of
+  the benefit. Revisit if the surface grows.
 - **Confirmation on destructive tools.** Matches the platform's "confirm hard-to-reverse
   actions" posture and keeps agent operation reversible-by-default.

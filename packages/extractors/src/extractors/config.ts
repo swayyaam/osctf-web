@@ -27,14 +27,14 @@ export interface EnvBaseline {
  * The drift baseline.
  *
  * The brief asks the sync to fail when `config.go` and `.env.example` disagree. They
- * ALREADY disagree, by nineteen variables, and the platform repo is read-only from here
+ * ALREADY disagree, and the platform repo is read-only from here
  * — so a plain equality check would mean `pnpm sync` never succeeds and the site could
  * never be built at all.
  *
  * A ratchet is the useful version of that check:
  *
  *   - NEW drift fails the sync. That is the property worth having.
- *   - The nineteen known gaps are listed here, explicitly, dated, and visible in code
+ *   - The known gaps are listed here, explicitly, dated, and visible in code
  *     review rather than buried in a passing test.
  *   - A name that gets FIXED upstream also fails the sync, with a message saying to
  *     delete the line. The list can only shrink, and it cannot rot.
@@ -43,7 +43,7 @@ export interface EnvBaseline {
  * not by `config.go`, so their absence from the Go struct is correct rather than drift.
  */
 export const ENV_BASELINE: EnvBaseline = {
-  recordedAt: "2026-08-24",
+  recordedAt: "2026-12-25",
   /** Consumed by docker-compose.yml and the container entrypoint, never by config.go. */
   composeOnly: [
     "MINIO_ROOT_PASSWORD",
@@ -56,24 +56,6 @@ export const ENV_BASELINE: EnvBaseline = {
   /** Declared in config.go, absent from .env.example. This list may only shrink. */
   knownMissingFromEnvExample: [
     "OSCTF_ALLOW_UNISOLATED_INSTANCES",
-    "OSCTF_AUTH_PROVISION",
-    "OSCTF_EXAMPLES_DIR",
-    "OSCTF_PLUGINS_DIR",
-    "OSCTF_PLUGINS_ENABLED",
-    "OSCTF_PLUGIN_DRAIN_TIMEOUT",
-    "OSCTF_PLUGIN_HEALTH_STABLE",
-    "OSCTF_PLUGIN_MAX_INFLIGHT",
-    "OSCTF_PLUGIN_MAX_INFLIGHT_TOTAL",
-    "OSCTF_PLUGIN_QUEUE_WAIT",
-    "OSCTF_PLUGIN_RESTART_CAP",
-    "OSCTF_PLUGIN_SCORING_FALLBACK",
-    "OSCTF_PLUGIN_START_TIMEOUT",
-    "OSCTF_RUNTIME_DIR",
-    "OSCTF_TOKEN_DEFAULT_TTL",
-    "OSCTF_TOKEN_MAX_TTL",
-    "OSCTF_TOKEN_RATE_BURST",
-    "OSCTF_TOKEN_RATE_WINDOW",
-    "OSCTF_V0_SUNSET",
   ],
 };
 

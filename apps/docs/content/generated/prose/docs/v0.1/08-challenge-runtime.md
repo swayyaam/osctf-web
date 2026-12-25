@@ -2,7 +2,7 @@
 title: '08 — Challenge Runtime (Docker)'
 sourceFile: 'docs/v0.1/08-challenge-runtime.md'
 sourceRepo: 'https://github.com/swayyaam/OSCTF'
-sourceCommit: 'ad1c59c9338b9209edc0dc8bd10000261b2ce5b8'
+sourceCommit: 'a689becbdc40b85f117472c3a3d683a2b72e2daa'
 generated: true
 ---
 # 08 — Challenge Runtime (Docker)

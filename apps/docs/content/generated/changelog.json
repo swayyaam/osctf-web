@@ -2,14 +2,34 @@
   "source": "CHANGELOG.md",
   "releases": [
     {
-      "version": "Unreleased",
-      "slug": "unreleased",
-      "title": "",
-      "unreleased": true,
+      "version": "v0.3.0",
+      "slug": "v0-3-0",
+      "title": "Plugin-first, and a stable API",
+      "unreleased": false,
       "sections": [
         {
           "heading": "",
-          "body": ""
+          "body": "The version that makes **plugin-first** real. Until now every extensible interface had exactly\none implementation compiled into the core. v0.3 adds an out-of-process **plugin loader**: a third\nparty registers *additional* implementations — an OIDC login, a scoring curve, a Discord\nnotifier, a new challenge type — as standalone executables the core discovers, launches,\nsupervises, and calls over a versioned gRPC ABI. A plugin author edits nothing in core and opens\nno PR against it.\n\n**A no-plugin deployment behaves exactly as v0.2 did.** Plugins are strictly additive, the\nmigrations are additive, and `/api/v0` keeps answering."
+        },
+        {
+          "heading": "Added — API v1 and API tokens",
+          "body": "- **`/api/v1` is the canonical, semver-governed surface.** `/api/v0` remains as a deprecated\n  alias serving the identical handlers — there is no second handler set that could drift — and\n  carries `Deprecation`/`Sunset` headers (`OSCTF_V0_SUNSET`, default 2027-02-01).\n- **Scoped API tokens** for clients that are not a browser. Created and revoked through the API\n  and the profile page; the plaintext is shown once and only its hash is stored. Scope is\n  intersected with the owner's role, so an `admin` scope on a non-admin account grants nothing,\n  and revocation takes effect on the next request.\n- Every operation the dashboard performs is reachable with a token and **no session cookie** —\n  driven end to end and asserted request-by-request by\n  `handlers.TestFullLifecycleOverBearerWithoutCookies`."
+        },
+        {
+          "heading": "Added — the plugin system",
+          "body": "- **The loader**: discovery from a plugins directory, strict manifest parsing, an eight-state\n  supervisor with restart backoff and quarantine, a two-level in-flight budget, and a\n  cancel-then-kill drain. Boot is asynchronous — the core serves whether or not plugins come up.\n- **A versioned ABI (1.1)** over HashiCorp go-plugin. A major mismatch is refused at the\n  handshake; minor is forward-compatible. An `Info` cross-check at ready quarantines a\n  mispackaged manifest/binary pair at load rather than surfacing it mid-event.\n- **Four plugin types wired into real requests**: challenge-type (verdict computed *before* the\n  transaction, with deleted or swapped challenges failing closed inside the row lock), scoring\n  (locked at solve and recorded per solve, so the scoreboard stays recomputable with every plugin\n  down), notification (a non-blocking event bus with bounded queues where every drop is counted),\n  and auth.\n- **Per-challenge `type_config`**: author-time validation with per-field errors, normalized\n  storage, and the stored config passed to the plugin at submit.\n- **`POST /admin/plugins/{name}/reload`** hot-reloads one plugin. A failed reload is not\n  destructive: the old instance is retained and keeps serving."
+        },
+        {
+          "heading": "Added — external login (auth plugins)",
+          "body": "- **`GET /auth/{provider}/login` and `/callback`**, provider-agnostic. The **core** owns the CSRF\n  state: it mints it, hands it to the provider, and refuses to start a login whose authorize URL\n  does not carry it verbatim. The state is single-use and bound to an `HttpOnly` cookie, so a\n  captured callback can neither be replayed nor replayed into someone else's browser.\n- **The auth return-path contract is enforced, not documented.** An auth plugin asserts an\n  identity; the core decides what it may mean. Provisioning always creates the **lowest role**; a\n  login attaches to an existing account only through a binding the core minted or an email the\n  provider says it **verified**; claims carrying `role`/`admin`/`user_id` are **rejected**, not\n  ignored; and a malformed claim fails closed. `OSCTF_AUTH_PROVISION` selects `invite-only`\n  (default), `open`, or `off`.\n- **`GET /auth/providers`** lists the available login methods, so a client only offers a button\n  for a provider whose plugin is actually loaded.\n- The **`password` capability is surfaced loudly at load**: such a plugin receives the plaintext\n  credential a user typed, which users reuse elsewhere. Trusting one is a decision on the level\n  of trusting the core binary."
+        },
+        {
+          "heading": "Added — the author kit and reference plugins",
+          "body": "- **`plugin/sdk`** (author surface), **`plugin/abi`** (the shared ABI), and\n  **`plugin/sdk/contract`** — `VerifyScoring`, `VerifyNotification`, `VerifyChallengeType`,\n  `VerifyAuth` — which boot a built plugin through the real loader and assert the contract.\n- **Five reference plugins** under `plugins/`, each its own module: a template, `first-blood`\n  (scoring), `webhook` (notification), `regex-flag` (challenge type), and `oidc` (auth).\n- The **exit gate** — build a plugin from a clean checkout, against the published SDK, with no\n  `replace` and no core source on disk — passes for all five."
+        },
+        {
+          "heading": "Added — dashboard",
+          "body": "An admin **Plugins** page (state, quarantine reason, reload), an **API tokens** section in the\nprofile, and **provider login buttons** rendered from the live provider list."
         },
         {
           "heading": "Security & hardening (v0.3 line)",
@@ -22,6 +42,10 @@
         {
           "heading": "Docs (roadmap)",
           "body": "- **AI-security challenges — design landed, not a feature.** A design for a challenge family whose\n  target is a live LLM agent (prompt injection, indirect injection, tool abuse, guardrail bypass,\n  system-prompt extraction), attacked over multiple turns, as a `ChallengeType` plugin. It is written\n  to reconcile against the existing invariants rather than around them: deterministic vs graded scoring\n  (a graded value **cannot** be recomputed, so the deterministic tier is preferred as a technical\n  consequence, not a style choice); async grading as a post-commit path that ships with a repair worker\n  or not at all (INVARIANTS #11); a host-owned session transcript (a plugin holds no hidden session\n  state); a two-meter attempt model; host-cappable **turns** vs uncappable **token spend** (an accepted\n  risk with a real bill); and inert tools in place of a sandbox the platform does not provide. New:\n  [`docs/ai-challenges.md`](docs/ai-challenges.md); a planned adversary in\n  [`THREAT_MODEL.md`](THREAT_MODEL.md) §7; the ABI extension it requires (additive, capability-gated,\n  ABI-minor) in [`docs/v0.3/02-plugin-abi.md`](docs/v0.3/02-plugin-abi.md). **No code — a design, not\n  shipped functionality.**"
+        },
+        {
+          "heading": "Upgrade notes",
+          "body": "- **No action required for a deployment running no plugins.** Migrations 0009 and earlier in this\n  line are additive; existing rows are untouched. `/api/v0` keeps answering, so the shipped\n  dashboard and any existing client keep working.\n- **New configuration** is documented in `.env.example` — the plugin loader's budgets and\n  timings, the API-token TTLs and rate budget, `OSCTF_AUTH_PROVISION`, and `OSCTF_V0_SUNSET`.\n  Every one has a working default.\n- **If you enable plugins**, mount `OSCTF_PLUGINS_DIR` **read-only** to the platform process. A\n  writable plugins directory lets a compromised core drop a binary for the next boot to launch as\n  the platform; the loader now detects and warns about this at startup.\n- **Point `OSCTF_PLUGINS_DIR` at a deployment directory, not at this repository's `plugins/`.**\n  That directory holds the reference plugins' *source*; their executables are build outputs, so\n  the loader would discover five plugins and quarantine every one.\n- **Plan the `/api/v0` removal.** It is a deprecated alias and its `Sunset` header advertises a\n  date. New clients should target `/api/v1`.\n- **Installing an auth plugin is a trust decision on the level of replacing the core binary.**\n  The return-path checks bound the blast radius — a hostile provider still cannot grant admin,\n  take over an account without a binding the core minted, or write roles — but an auth plugin\n  sits inside the authentication trust boundary, and one with the `password` capability receives\n  the plaintext credentials your users type."
         }
       ],
       "line": 6
@@ -45,7 +69,7 @@
           "body": "- **The scoreboard went dark (`500`) when Redis was unavailable.** A cache-read failure returned an\n  error instead of falling back to the authoritative data in Postgres. A live scoreboard read now\n  **degrades to a bounded, counted Postgres recompute** (`osctf_scoreboard_degraded_served_total`) —\n  a slightly slower board instead of no board — while a **frozen** read stays fail-closed, because a\n  frozen snapshot lives only in Redis and has no Postgres authority to fall back to (the two paths\n  behave differently under the same outage, on purpose). Pinned by\n  `scoreboard.TestScoreboardRedisOutageDegradesButFreezeFailsClosedIntegration`."
         }
       ],
-      "line": 58
+      "line": 154
     },
     {
       "version": "v0.2.3",
@@ -70,7 +94,7 @@
           "body": "- **The Go module/build cache never worked.** `setup-go` looked for `go.sum` at the repo\n  root, but ours is `api/go.sum`, so every job on every run re-downloaded every dependency\n  and recompiled the `setup-tools` toolchain (buf, golangci-lint, protoc-gen-*) cold. It is\n  now keyed on `api/go.sum` with the Go version read from `api/go.mod`; the shared cache\n  also warms the tool builds. All GitHub Actions were bumped off the deprecated Node 20\n  runtime (`v4`/`v5` → `v7`).\n- **The CI-pipeline no-op fixes landed after the `v0.2.2` tag** (commit `f2622e7`): the\n  soak step now asserts its own `--- PASS: TestSoak`, the dashboard `typecheck` is no\n  longer a zero-file no-op, and `vitest` fails on zero tests. The `v0.2.2` tag therefore\n  points at a commit whose CI config still contains those no-ops — do not check out\n  `v0.2.2` and trust its pipeline to have exercised what it claims; use `main` or `v0.2.3`."
         }
       ],
-      "line": 87
+      "line": 183
     },
     {
       "version": "v0.2.2",
@@ -91,7 +115,7 @@
           "body": "- **Post-freeze solves could leak into the frozen scoreboard.** `MaybeSnapshotFreeze`\n  checked the frozen-snapshot key outside its mutex and wrote it with a plain `SET`,\n  so at the instant a freeze began two first-accesses — the public scoreboard read\n  path and the background loop — could both compute and write the board, the later\n  overwriting the frozen snapshot with one that included solves landing *after* the\n  freeze, undermining the freeze the scoring rules promise. It now re-checks under the\n  lock and writes with `SETNX`, capturing the frozen board exactly once at freeze\n  onset (the guard is Redis-side, so it holds across replicas, not just in-process).\n  *Reachable via the public scoreboard endpoint.* Surfaced by the Phase 5\n  read-check-write audit.\n- **Max team size bypassable under concurrent joins.** `Join` counted members and\n  then inserted in two separate statements with nothing serializing them, so several\n  users submitting the same invite code at once each read a stale under-limit count\n  and all joined — a team could exceed its configured maximum. Join now locks the\n  team row (`FOR UPDATE`) and does the capacity check and insert in one transaction,\n  the same anchor `submissions.Submit` uses. *Impact:* fairness — oversized teams.\n  *Reachable via the HTTP join endpoint.* Surfaced by the Phase 5 property tests.\n- **Team stranded with a non-member captain under concurrent leaves.** `Leave` read\n  the team (and its `captain_id`) outside its transaction, so two members leaving at\n  once each decided captaincy from a stale value: the second leave, still seeing the\n  pre-transfer captain, removed the member the first leave had just promoted without\n  re-transferring, leaving the team with a `captain_id` pointing to someone no longer\n  on it — no member could then perform captain-only actions. Leave now locks and\n  re-reads the team inside the transaction. Because pre-fix builds may already have\n  written this corruption, a startup consistency check reassigns captaincy to the\n  earliest-joining member of any stranded team, so an affected deployment self-heals\n  on the next boot with no manual database edit. *Impact:* availability — a team with\n  no functional captain. *Reachable via the HTTP leave endpoint.* Surfaced by the\n  Phase 5 property tests.\n- **Event-end teardown was not phase-gated.** `CleanupEnded` destroys every per-team\n  instance; it relied entirely on its caller to invoke it only in the `ended` phase,\n  so a mis-timed call (a ticker bug, a future caller) would wipe every live instance\n  mid-competition without objecting. It now checks the phase itself and is a no-op\n  before the event ends — a sweep this destructive must not depend on the caller\n  getting the timing right. Surfaced by the Phase 7 soak (whose loop was calling it\n  every tick).\n- **Host-port leak via `lost` instances.** When a running per-team instance's\n  container vanished (crash, OOM-kill, daemon restart, manual `docker rm`),\n  reconcile marked the row `lost` but did not free its `host_port`, and the\n  stale-row reaper only swept `pending`/`error` — so an abandoned lost instance\n  held its port for the rest of the event, shrinking the challenge port range\n  until it could exhaust. The reaper now reclaims `lost` rows too (a team that\n  restarts the challenge reuses its row first; the reaper's re-verify skips a row\n  that went back to running). Surfaced by the Phase 7 soak investigation."
         }
       ],
-      "line": 147
+      "line": 243
     },
     {
       "version": "v0.2.1",
@@ -128,7 +152,7 @@
           "body": "This release was assembled from a large branch as grouped, individually-referenceable\ncommits rather than one squash, so `git log` names each fix. The commits are\nself-consistent and readable in isolation, but were **not** each built or tested in\nisolation — only the release HEAD is green across every tier. Do not `git bisect`\nexpecting every intermediate commit to compile."
         }
       ],
-      "line": 216
+      "line": 312
     },
     {
       "version": "v0.2.0",
@@ -153,7 +177,7 @@
           "body": "- Per-instance flags are secrets from birth: never serialized in any API response\n  (participant or admin), never logged, and never placed in audit metadata or\n  metric labels — enforced by leak-scan tests.\n- Per-team network isolation (internal networks) is verified with a real\n  cross-bridge connection probe in the runtime integration tests."
         }
       ],
-      "line": 362
+      "line": 458
     },
     {
       "version": "v0.1.0",
@@ -182,9 +206,9 @@
           "body": "Released under the [Apache License 2.0](LICENSE)."
         }
       ],
-      "line": 417
+      "line": 513
     }
   ],
-  "latest": "v0.2.4",
-  "releaseCount": 6
+  "latest": "v0.3.0",
+  "releaseCount": 7
 }

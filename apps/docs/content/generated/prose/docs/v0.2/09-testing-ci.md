@@ -2,7 +2,7 @@
 title: '09 — Testing & CI'
 sourceFile: 'docs/v0.2/09-testing-ci.md'
 sourceRepo: 'https://github.com/swayyaam/OSCTF'
-sourceCommit: 'ad1c59c9338b9209edc0dc8bd10000261b2ce5b8'
+sourceCommit: 'a689becbdc40b85f117472c3a3d683a2b72e2daa'
 generated: true
 ---
 # 09 — Testing & CI

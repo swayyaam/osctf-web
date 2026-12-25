@@ -2,7 +2,7 @@
 title: '01 — Architecture (v0.3 delta)'
 sourceFile: 'docs/v0.3/01-architecture.md'
 sourceRepo: 'https://github.com/swayyaam/OSCTF'
-sourceCommit: 'ad1c59c9338b9209edc0dc8bd10000261b2ce5b8'
+sourceCommit: 'a689becbdc40b85f117472c3a3d683a2b72e2daa'
 generated: true
 ---
 # 01 — Architecture (v0.3 delta)

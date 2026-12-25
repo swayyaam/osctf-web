@@ -1,9 +1,9 @@
 {
   "repo": "https://github.com/swayyaam/OSCTF",
-  "sha": "ad1c59c9338b9209edc0dc8bd10000261b2ce5b8",
-  "shortSha": "ad1c59c",
-  "tag": null,
-  "syncedAt": "2026-08-24T03:36:43.284Z",
+  "sha": "a689becbdc40b85f117472c3a3d683a2b72e2daa",
+  "shortSha": "a689bec",
+  "tag": "main",
+  "syncedAt": "2026-12-25T00:40:18.169Z",
   "dirty": false,
   "extractors": [
     "config",

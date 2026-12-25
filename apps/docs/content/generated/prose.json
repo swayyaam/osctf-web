@@ -34,7 +34,7 @@
       "file": "generated/prose/README.md",
       "sourceFile": "README.md",
       "title": "OSCTF",
-      "bytes": 10390,
+      "bytes": 10485,
       "headings": 14
     },
     {
@@ -307,21 +307,21 @@
       "file": "generated/prose/docs/v0.3.1/00-overview.md",
       "sourceFile": "docs/v0.3.1/00-overview.md",
       "title": "00 — Overview & Scope (v0.3.1)",
-      "bytes": 8224,
+      "bytes": 8206,
       "headings": 10
     },
     {
       "file": "generated/prose/docs/v0.3.1/01-cli.md",
       "sourceFile": "docs/v0.3.1/01-cli.md",
       "title": "01 — The `osctf` CLI",
-      "bytes": 6281,
-      "headings": 12
+      "bytes": 9056,
+      "headings": 13
     },
     {
       "file": "generated/prose/docs/v0.3.1/02-mcp.md",
       "sourceFile": "docs/v0.3.1/02-mcp.md",
       "title": "02 — MCP Server",
-      "bytes": 4960,
+      "bytes": 6008,
       "headings": 6
     },
     {
@@ -335,14 +335,14 @@
       "file": "generated/prose/docs/v0.3.1/04-milestones.md",
       "sourceFile": "docs/v0.3.1/04-milestones.md",
       "title": "04 — Milestones (Build Plan)",
-      "bytes": 5260,
+      "bytes": 6251,
       "headings": 11
     },
     {
       "file": "generated/prose/docs/v0.3.1/README.md",
       "sourceFile": "docs/v0.3.1/README.md",
       "title": "OSCTF v0.3.1 Build Documentation — Client Tooling (CLI + MCP)",
-      "bytes": 4428,
+      "bytes": 4503,
       "headings": 6
     },
     {
@@ -384,7 +384,7 @@
       "file": "generated/prose/docs/v0.3/05-first-party-plugins.md",
       "sourceFile": "docs/v0.3/05-first-party-plugins.md",
       "title": "05 — First-party Reference Plugins",
-      "bytes": 10285,
+      "bytes": 11940,
       "headings": 8
     },
     {
@@ -398,14 +398,14 @@
       "file": "generated/prose/docs/v0.3/09-testing-ci.md",
       "sourceFile": "docs/v0.3/09-testing-ci.md",
       "title": "09 — Testing & CI",
-      "bytes": 7662,
+      "bytes": 9355,
       "headings": 9
     },
     {
       "file": "generated/prose/docs/v0.3/10-milestones.md",
       "sourceFile": "docs/v0.3/10-milestones.md",
       "title": "10 — Milestones (Build Plan)",
-      "bytes": 9552,
+      "bytes": 9770,
       "headings": 16
     },
     {
@@ -444,5 +444,5 @@
       "headings": 6
     }
   ],
-  "totalBytes": 592850
+  "totalBytes": 601382
 }
