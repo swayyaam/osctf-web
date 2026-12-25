@@ -42,14 +42,13 @@ At minimum set:
 | `OSCTF_DOCKER_GID` | Linux only. Without it, every container challenge fails at instance-start time. |
 
 Every variable the platform reads, with its type, default and validation rules, is on the
-[configuration reference](/docs/introduction) — the full generated table lands with the
-reference pages.
+[configuration reference](/docs/configuration).
 
 <Callout lead="A note on .env.example.">
-  The example file does not list every variable the platform reads. Nineteen of them —
-  most of the plugin supervision settings, the API-token limits, and the isolation
-  override — exist in the configuration struct without appearing in the example. The
-  generated reference is built from the struct, so it shows all of them.
+  The example file leaves out <Fact variable="OSCTF_ALLOW_UNISOLATED_INSTANCES" of="name" />,
+  the isolation override. That one is for local trials and never for a real event. The
+  generated reference is built from the configuration struct, so it shows every variable
+  whether or not the example does.
 </Callout>
 
 ## 2. Record the Docker group id
@@ -96,7 +95,7 @@ docker compose --profile observability up -d
 
 That brings up Prometheus and Grafana with the configurations in `deploy/`. The platform
 exposes <Fact count="metrics" /> `osctf_*` metrics; the generated
-[monitoring reference](/docs/operations/deployment) lists each with its type and labels.
+[monitoring reference](/docs/operations/monitoring) lists each with its type and labels.
 
 ## Isolation, one more time
 

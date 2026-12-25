@@ -24,35 +24,30 @@ and sharing detection. Hardened across three point releases —
 **v0.2.1** (security), **v0.2.2** (concurrency), **v0.2.3** (scoreboard consistency by
 construction), and **v0.2.4** (Redis-unavailability hardening).
 
-There are <Fact count="releases" /> released versions. The [changelog](/docs/introduction)
+**v0.3 — Extensibility.** The canonical `/api/v1` surface with `/api/v0` kept as a
+deprecated alias, scoped API tokens, and the out-of-process plugin system: discovery, an
+eight-state supervisor, a two-level in-flight budget, and an ordered drain. All
+<Fact count="pluginServices" /> plugin services — challenge type, scoring, notification and
+auth — are wired into the host, and each has a
+[reference plugin](/docs/plugins/reference-plugins).
+
+**Exit criterion for v0.3:** a third party can extend the platform without forking it. The
+changelog records it as met: every reference plugin builds from a clean checkout against the
+published SDK, with no core source on disk.
+
+There are <Fact count="releases" /> released versions. The [changelog](/changelog)
 has the detail for each.
 
 ## In progress, on `main`
 
-**v0.3 — Extensibility.** The canonical `/api/v1` surface with `/api/v0` kept as a
-deprecated alias, and the out-of-process plugin system: discovery, an eight-state
-supervisor, a two-level in-flight budget, and an ordered drain.
-
-All <Fact count="pluginServices" /> plugin services — challenge type, scoring, notification
-and auth — are defined in the ABI and wired into the host's registrar.
-
-<Callout lead="The README lags here.">
-  It lists auth plugins as remaining work. The registrar on `main` dispatches `auth` and
-  supports both the password and redirect capabilities, and the redirect login routes are
-  modelled in the OpenAPI document. This site reports what the code does; where the two
-  disagree, the code wins.
-</Callout>
-
-Remaining for v0.3: a supported first-party plugin set, and API v1's full stability
-guarantees.
-
-**Exit criterion:** a third party can extend the platform without forking it.
+**v0.3.1 — The `osctf` CLI.** A command-line client for API v1: signing in, authoring and
+validating challenges, and managing instances, tokens, teams and plugins. The code landed on
+`main` after v0.3.0 was tagged. It is in no release, and the changelog does not list it yet.
 
 ## Specified, not built
 
-**v0.3.1 — Client tooling.** A CLI and an MCP server for the platform API are specified
-under `docs/v0.3.1/`. Neither exists: `cmd/` contains one binary with three subcommands —
-`serve`, `migrate` and `seed`.
+**v0.3.1 — MCP server.** The other half of the same version: an MCP server for the platform
+API, specified under `docs/v0.3.1/` with no implementing code.
 
 **AI-security challenges.** A challenge family whose target is a live LLM agent — a system
 prompt, optional tools, an optional retrieval corpus — attacked over multiple turns through

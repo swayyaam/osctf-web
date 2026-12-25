@@ -2,7 +2,7 @@
 title: Plugin ABI
 description: The gRPC contract between the platform and a plugin — the handshake, the four services, how capabilities are advertised, and where the trust boundary sits.
 kind: prose
-status: in-progress
+status: shipped
 sourceFile: docs/v0.3/02-plugin-abi.md
 ---
 
@@ -10,7 +10,7 @@ The ABI is a protobuf file in the platform repository. A plugin is any process t
 one of its services and completes the handshake; the language it is written in is not the
 platform's business.
 
-The [interfaces reference](/docs/plugins/reference-plugins) renders every service, RPC and
+The [interfaces reference](/docs/plugins/interfaces) renders every service, RPC and
 message directly from that file, so it cannot describe a contract the code does not have.
 
 ## The handshake
@@ -57,7 +57,10 @@ The core also keeps the parts an attacker would want:
 
 ## Versioning
 
-The ABI is versioned and the handshake refuses a mismatch rather than negotiating one.
+The ABI is versioned as major and minor. The handshake refuses a different major outright.
+Minor versions are forward-compatible: the host does not call what an older plugin lacks, and
+uses only what it knows of a newer one.
+
 There are no stability promises before v1.0; v1.0 is where the plugin API is frozen under
 semantic versioning.
 

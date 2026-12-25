@@ -2,13 +2,12 @@
 title: Plugins overview
 description: OSCTF extends through out-of-process plugins over gRPC — what is a plugin, what deliberately is not, and the failure model that keeps a broken plugin from taking the platform with it.
 kind: prose
-status: in-progress
+status: shipped
 sourceFile: docs/v0.3/00-overview.md
 ---
 
 A plugin is a separate process the platform launches, talks to over gRPC, supervises, and
-can lose without going down itself. The plugin system is on `main` and not yet in a
-released version.
+can lose without going down itself. The plugin system shipped in v0.3.0.
 
 ## What is a plugin
 
@@ -22,7 +21,7 @@ released version.
 | `Notification` | Delivery of platform events to somewhere else |
 | `Auth` | Additional login providers, by password or by redirect |
 
-[Interfaces](/docs/plugins/abi) covers each in detail.
+[Interfaces](/docs/plugins/interfaces) covers each in detail.
 
 ## What is deliberately not a plugin
 

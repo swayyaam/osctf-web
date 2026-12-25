@@ -1,14 +1,15 @@
 ---
 title: Reference plugins
-description: Three plugins ship in the repository as worked examples — a regex flag checker, a webhook notifier, and a first-blood notifier — each demonstrating a different service.
+description: The plugins that ship in the repository as worked examples — a regex flag checker, a webhook notifier, a first-blood scoring bonus and an OpenID Connect login — one for each plugin type.
 kind: prose
-status: in-progress
-sourceFile: docs/v0.3/05-first-party-plugins.md
+status: shipped
+sourceFile: plugins/README.md
 ---
 
-Three plugins live in the platform repository under `plugins/`. They exist to be read: each
-is small, each demonstrates one ABI service end to end, and each is a reasonable starting
-point for a real one.
+The platform repository carries one plugin for each type under `plugins/`, plus the template
+an author starts from. They exist to prove that each interface is usable from outside the
+platform: every one is its own Go module, built against the published SDK with no access to
+core source.
 
 ## `regex-flag-plugin`
 
@@ -33,23 +34,45 @@ drops events, and the metric is how an operator finds out.
 
 ## `first-blood-plugin`
 
-A `Notification` plugin that reacts only to the first solve of each challenge.
+A `Scoring` plugin that gives the first solver of a challenge a bonus of half its initial
+value. Everyone after that gets a linear decay by solve count, down to the minimum.
 
-It is the smallest useful demonstration of selective subscription and of the `handled`
-acknowledgement: it receives solve events, acts on the first for a given challenge, and
-returns `handled: false` for the rest. Those are not errors — they are counted in
-`osctf_plugin_events_unhandled_total`, which is the signal that a notifier is receiving
-events it does not care about.
+It is the pure case: no configuration, no logging, no I/O, only a value computed from the
+score the host passes in. It also shows why scoring is locked at solve time. The value is
+computed once per solve and recorded, so later solves never erode the first solver's bonus.
 
-## What they are not
+## `oidc-plugin`
 
-They are examples, not a supported plugin set. A first-party plugin *set* — with support
-guarantees — is part of the v0.3 milestone that has not landed. Treat these as code to learn
-from and adapt.
+An `Auth` plugin that signs people in through any OpenID Connect provider, discovered from
+its issuer URL. It uses the authorization code flow with PKCE.
+
+Read it for what it does not do. It implements the redirect capability and not the password
+one, so it can never be handed a password a user typed. It uses the host's own `state` value
+rather than inventing one. And it reports whether the provider verified an email address
+truthfully, because the core refuses to attach a login to an existing account on an
+unverified one.
+
+## `plugin-template`
+
+The starting point to copy: a minimal `Scoring` plugin with its manifest, build targets and
+contract test already in place. [Authoring a plugin](/docs/plugins/authoring) covers what to
+change.
 
 ## Running one
 
-Build it, put the binary in <Fact variable="OSCTF_PLUGINS_DIR" />, and restart. The loader
-discovers it on scan. Check the admin plugin panel or the `osctf_plugin_state` gauge to
-confirm it reached `ready`; anything else means the handshake, `Info` or `Configure` step
-failed, and the state names which.
+Each directory holds source, not a built plugin, so do not point
+<Fact variable="OSCTF_PLUGINS_DIR" of="name" /> at `plugins/` itself. The loader would find a
+manifest with no executable beside it and quarantine every one.
+
+Build and package the one you want:
+
+```bash
+cd plugins/webhook-plugin
+make package
+```
+
+Copy the resulting directory from `dist/` into your deployment's plugins directory, which
+defaults to <Fact variable="OSCTF_PLUGINS_DIR" />, and restart. Mount that directory read-only
+to the platform. Check the admin plugin panel or the `osctf_plugin_state` gauge to confirm it
+reached `ready`; anything else means the handshake, `Info` or `Configure` step failed, and the
+state names which.

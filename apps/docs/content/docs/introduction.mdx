@@ -60,9 +60,9 @@ interface is abstracted so a backend can slot in, but none exists today.
 
 It is **not multi-tenant.** One deployment runs one event. Multi-event support is v0.5.
 
-There is **no CLI and no MCP server for the platform API.** A specification exists under
-`docs/v0.3.1/`, and `cmd/` contains one binary with three subcommands: `serve`, `migrate`
-and `seed`.
+There is **no released CLI, and no MCP server for the platform API.** The `osctf`
+command-line client is on `main` and not in a release yet. The MCP server is a specification
+under `docs/v0.3.1/` with no code behind it.
 
 See [Roadmap](/roadmap) for what is planned and what each phase's exit criterion is.
 
